@@ -22,6 +22,10 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.joml.Matrix4f;
@@ -85,6 +89,9 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         float walkSpeed = Math.max(0.0f, Math.min(1.0f, state.walkAnimationSpeed));
         boolean inWater = state.isInWater;
         boolean airborne = !player.onGround() && !inWater;
+        boolean gliding = player.isFallFlying();
+        // A worn mob head / Dragon Head covers the head, so the additive Dragon horns would poke through it
+        boolean headCovered = isWearingMobHead(player);
         boolean hurt = state.hasRedOverlay;
 
         // 1. True vanilla mob limb replacements (when cached) + fallback static/animated attachments
@@ -102,7 +109,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
                 if (!mobLimbs.isEmpty()) {
                     for (VanillaMobPartCache.ResolvedLimb mobLimb : mobLimbs) {
                         submitVanillaMobLimb(poseStack, collector, model, slot, entry.genome(), mobLimb,
-                                ageInTicks, walkSpeed, inWater, airborne, hurt, packedLight);
+                                ageInTicks, walkSpeed, inWater, airborne, gliding, hurt, packedLight);
                     }
                 } else if (slot == BodySlot.TAIL) {
                     // Fallback tails (Cow, Pig, Llama, Polar Bear, Panda, Frog, Enderman, Dark Ooze, Chicken back fan)
@@ -111,6 +118,8 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
                         submitAnimatedFallbackTail(poseStack, collector, model, entry.genome(), tailBoxes,
                                 ageInTicks, walkSpeed, inWater, airborne, packedLight);
                     }
+                } else if (slot == BodySlot.HEAD && entry.genome() == Genome.ENDER_DRAGON && headCovered) {
+                    // Dragon horns hidden under a worn Dragon Head / mob head
                 } else {
                     for (ChimeraAttachmentGeometry.Box box : ChimeraAttachmentGeometry.boxesFor(slot, entry.genome())) {
                         boolean isTranslucent = ((box.argb() >>> 24) & 0xFF) < 0xFF;
@@ -134,7 +143,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
                     VanillaMobPartCache.ResolvedLimb saddleLimb = VanillaMobPartCache.getSaddleFor(torso.genome());
                     if (saddleLimb != null) {
                         submitVanillaMobLimb(poseStack, collector, model, BodySlot.TORSO, torso.genome(),
-                                saddleLimb, ageInTicks, walkSpeed, inWater, airborne, false, packedLight);
+                                saddleLimb, ageInTicks, walkSpeed, inWater, airborne, gliding, false, packedLight);
                     }
                 }
             }
@@ -349,6 +358,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             float walkSpeed,
             boolean inWater,
             boolean airborne,
+            boolean gliding,
             boolean hurt,
             int packedLight
     ) {
@@ -381,7 +391,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             poseStack.scale(1.0f + wobble, 1.0f - wobble, 1.0f + wobble);
             poseStack.translate(-tx, -ty, -tz);
         } else {
-            applySecondaryPoseAnim(poseStack, genome, limb, ageInTicks, walkSpeed, inWater, airborne);
+            applySecondaryPoseAnim(poseStack, genome, limb, ageInTicks, walkSpeed, inWater, airborne, gliding);
         }
 
         limb.applyTransform(poseStack);
@@ -433,7 +443,8 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             float ageInTicks,
             float walkSpeed,
             boolean inWater,
-            boolean airborne
+            boolean airborne,
+            boolean gliding
     ) {
         switch (limb.animKind()) {
             case TAIL -> {
@@ -455,6 +466,12 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             }
             case WING_LEFT, WING_RIGHT -> {
                 float dir = (limb.animKind() == VanillaMobPartCache.AnimKind.WING_LEFT) ? 1.0f : -1.0f;
+                if (gliding) {
+                    // Dragon-wing glide: wings locked fully spread (un-swept ~30 deg) with a slow, small soar ripple
+                    float spread = (30.0f + (float) Math.sin(ageInTicks * 0.12f) * 2.5f) * DEG_TO_RAD * dir;
+                    rotateAroundPivotY(poseStack, dir * 2.5f * PX, limb.targetY() * PX, 2.0f * PX, spread);
+                    return;
+                }
                 float freq = airborne ? 0.38f : 0.07f;
                 float ampRad = (airborne ? 26.0f : 6.0f) * DEG_TO_RAD;
                 float flap = (float) Math.sin(ageInTicks * freq) * ampRad * dir;
@@ -464,6 +481,12 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
                 // NONE / EAR_HEAD (handled directly on child ModelParts)
             }
         }
+    }
+
+    private static boolean isWearingMobHead(Player player) {
+        ItemStack worn = player.getItemBySlot(EquipmentSlot.HEAD);
+        return !worn.isEmpty() && worn.getItem() instanceof BlockItem blockItem
+                && blockItem.getBlock() instanceof AbstractSkullBlock;
     }
 
     /** Crisp ~0.4s periodic ear flick every ~3.75s (75 ticks), zero allocations. */

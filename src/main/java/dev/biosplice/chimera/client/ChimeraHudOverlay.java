@@ -2,6 +2,7 @@ package dev.biosplice.chimera.client;
 
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.compat.ChimeraGuard;
+import dev.biosplice.chimera.graft.DragonAbilities;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.GraftEntry;
@@ -13,6 +14,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.Locale;
+
 /**
  * Compact corner HUD readout showing active Chimera injections, display-only Instability,
  * and independent Dark Ooze / White Ooze Corruption bars whenever active.
@@ -21,6 +24,10 @@ public final class ChimeraHudOverlay implements HudElement {
     private static final int BG_COLOR = 0xCC141B26;
     private static final int COL_ACTIVE = 0xFF38D9C0;
     private static final int COL_PAUSED = 0xFF8FA3BA;
+    /** Dragon Breath bar: Ender Dragon genome magenta (ready) / dimmed while recharging. */
+    private static final int BREATH_ACCENT = 0xFFD946EF;
+    private static final int BREATH_RECHARGING = 0xFF9A6AA8;
+    private static final int BREATH_BAR_BG = 0xFF2A1430;
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
@@ -56,6 +63,15 @@ public final class ChimeraHudOverlay implements HudElement {
         String line2 = suppressed ? "MORPHED (PAUSED)" : "Instability: " + state.instability();
         String darkLine = darkCorr > 0 ? (OozeVariant.DARK.hudLabel() + " " + darkCorr + "%") : null;
         String whiteLine = whiteCorr > 0 ? (OozeVariant.WHITE.hudLabel() + " " + whiteCorr + "%") : null;
+        String breathLine = null;
+        float breathFill = 1.0f;
+        if (DragonAbilities.dragonHead(player) != null && !suppressed) {
+            long remaining = ClientDragonAbilities.breathTicksRemaining(mc);
+            breathFill = ClientDragonAbilities.breathRechargeFraction(mc);
+            breathLine = remaining <= 0
+                    ? "Dragon Breath: READY"
+                    : String.format(Locale.ROOT, "Dragon Breath: %.1fs", remaining / 20.0);
+        }
 
         OozeVariant dominant = state.dominantOozeVariant();
         int accent = suppressed ? COL_PAUSED : (state.hasAnyCorruption() ? dominant.uiAccent() : COL_ACTIVE);
@@ -69,6 +85,10 @@ public final class ChimeraHudOverlay implements HudElement {
         }
         if (whiteLine != null) {
             w = Math.max(w, Math.max(font.width(whiteLine), 104));
+            barCount++;
+        }
+        if (breathLine != null) {
+            w = Math.max(w, Math.max(font.width(breathLine), 104));
             barCount++;
         }
         w += 10;
@@ -88,6 +108,31 @@ public final class ChimeraHudOverlay implements HudElement {
         }
         if (whiteLine != null) {
             drawCorruptionBar(graphics, font, x + 5, barTop, w - 10, whiteLine, whiteCorr, OozeVariant.WHITE);
+            barTop += 18;
+        }
+        if (breathLine != null) {
+            drawBar(graphics, font, x + 5, barTop, w - 10, breathLine, breathFill,
+                    breathFill >= 1.0f ? BREATH_ACCENT : BREATH_RECHARGING, BREATH_BAR_BG, BREATH_ACCENT);
+        }
+    }
+
+    /** Same layout as the Corruption bars: label, then a 4px bar 10px below it. */
+    private static void drawBar(
+            GuiGraphicsExtractor graphics,
+            Font font,
+            int x, int y, int barW,
+            String label,
+            float fraction,
+            int labelColor,
+            int bgColor,
+            int fillColor
+    ) {
+        graphics.text(font, label, x, y, labelColor);
+        int barY = y + 10;
+        int fillW = Math.round(barW * Math.max(0f, Math.min(1f, fraction)));
+        graphics.fill(x, barY, x + barW, barY + 4, bgColor);
+        if (fillW > 0) {
+            graphics.fill(x, barY, x + fillW, barY + 4, fillColor);
         }
     }
 

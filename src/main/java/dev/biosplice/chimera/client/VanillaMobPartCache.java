@@ -123,6 +123,14 @@ public final class VanillaMobPartCache {
     private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
     private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
     private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
+    /** Original-art scale/plate overlay painted only inside the dragon body box's UV faces (tools/gen_dragon_overlay.py). */
+    private static final Identifier TEX_DRAGON_SCALE_OVERLAY =
+            Identifier.fromNamespaceAndPath(BioSpliceChimeraMod.MOD_ID, "textures/entity/dragon_scale_overlay.png");
+
+    /** Ender Dragon hull scale (dragon-local X / Y=depth after roll / Z=height after roll). */
+    private static final float DRAGON_HULL_SX = 0.28f;
+    private static final float DRAGON_HULL_SY = 0.20f;
+    private static final float DRAGON_HULL_SZ = 0.18f;
 
     private static final Map<Genome, Map<BodySlot, List<ResolvedLimb>>> CACHE = new EnumMap<>(Genome.class);
     private static ResolvedLimb pigSaddleLimb;
@@ -855,14 +863,32 @@ public final class VanillaMobPartCache {
         // use POSED bounds (child offsets/rotations applied, hidden children skipped) instead of computeBoundsPx's
         // per-cube local boxes, which mis-centred the chains by ~11px and made them hang below the player's limbs.
 
-        // TORSO: fuselage stood upright. rotX = -90 puts the neck end (-Z) at the top and the dorsal spike row (-Y)
-        // on the BACK (+Z); +90 had it upside-down with the spikes on the chest. tz = +0.6 re-centres the 24px-deep
-        // hull (the spikes push the bounds centre 3px dorsal).
-        ModelPart bodyCore = hideChildren(bakeChild(ctx, ModelLayers.ENDER_DRAGON, "body"),
-                "left_wing", "right_wing", "left_front_leg", "right_front_leg", "left_hind_leg", "right_hind_leg");
+        // TORSO: fuselage stood upright. rotX = -90 puts the neck end (-Z) at the top, the dorsal face (-Y) on the
+        // player's BACK (+Z) and the belly (+Y) on the chest; +90 had it upside-down. Only the 24x24x64 hull cube is
+        // kept (the vanilla body's 3 dorsal "scale" cubes are ~1px at this scale and are replaced by the spine below).
+        ModelPart hull = keepOnlyFirstCube(bakeChild(ctx, ModelLayers.ENDER_DRAGON, "body"));
         put(Genome.ENDER_DRAGON, BodySlot.TORSO,
-                buildPosed(bodyCore, TEX_ENDER_DRAGON, true,
-                        0.28f, 0.20f, 0.18f, -90f, 0f, 0f, 0f, 6.0f, 0.6f));
+                buildPosed(hull, TEX_ENDER_DRAGON, true,
+                        DRAGON_HULL_SX, DRAGON_HULL_SY, DRAGON_HULL_SZ, -90f, 0f, 0f, 0f, 6.0f, 0f));
+
+        // Scale/plate overlay: the same hull geometry drawn again with our cutout overlay texture, inflated ~0.1px per
+        // side so it sits just outside the hull (vanilla's body texture is near-uniform dark grey with no scale detail).
+        put(Genome.ENDER_DRAGON, BodySlot.TORSO,
+                buildPosed(hull, TEX_DRAGON_SCALE_OVERLAY, false,
+                        DRAGON_HULL_SX * 1.030f, DRAGON_HULL_SY * 1.042f, DRAGON_HULL_SZ * 1.017f,
+                        -90f, 0f, 0f, 0f, 6.0f, 0f));
+
+        // Spine: 4 tapered spikes cut from the dragon's own grey spike-plate cube (2x6x12, uv 220,53), standing out of
+        // the back. Hull back surface is at z = +2.4px (12px half-depth x 0.20); each spike base is sunk 0.2px into it.
+        float[] spineY = { 1.8f, 4.6f, 7.4f, 10.0f };
+        float[] spineOut = { 0.36f, 0.42f, 0.38f, 0.30f };
+        for (int i = 0; i < spineY.length; i++) {
+            ModelPart spike = keepCubeAt(bakeChild(ctx, ModelLayers.ENDER_DRAGON, "body"), 1);
+            float out = spineOut[i];
+            put(Genome.ENDER_DRAGON, BodySlot.TORSO,
+                    buildPosed(spike, TEX_ENDER_DRAGON, false,
+                            0.55f, out, 0.20f, -90f, 0f, 0f, 0f, spineY[i], 2.4f + 3.0f * out - 0.2f));
+        }
 
         // WINGS: anchored by the wing ROOT (bone pivot at the part origin) on the upper back between the shoulder
         // blades, then raised (rotZ), swept back (rotY) and the membrane pitched down-back (rotX).
@@ -1026,6 +1052,23 @@ public final class VanillaMobPartCache {
         clean.x = part.x; clean.y = part.y; clean.z = part.z;
         clean.xRot = part.xRot; clean.yRot = part.yRot; clean.zRot = part.zRot;
         return clean;
+    }
+
+    /** Fresh {@link ModelPart} holding only root-level cube {@code index} of {@code part} (no children). */
+    private static ModelPart keepCubeAt(ModelPart part, int index) {
+        if (part == null) {
+            return null;
+        }
+        List<ModelPart.Cube> kept = new ArrayList<>(1);
+        part.visit(new PoseStack(), (pose, path, idx, cube) -> {
+            if (path.isEmpty() && idx == index) {
+                kept.add(cube);
+            }
+        });
+        if (kept.isEmpty()) {
+            return null;
+        }
+        return new ModelPart(kept, Collections.emptyMap());
     }
 
     private static ResolvedLimb buildManual(

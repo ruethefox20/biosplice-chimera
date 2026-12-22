@@ -25,7 +25,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 2. Applies a subtle BioSplice-style body hunch and organic limb shudder while a player is actively
  *    undergoing a Dark Ooze morph transition.
  */
-@Mixin(PlayerModel.class)
+// priority > 1000 (default): BioSplice's own PlayerModelMixin also injects at TAIL of setupAnim and unconditionally
+// sets head/body/arms/legs visible again (biosplice$resetModelPartTransforms). Same-priority TAIL callbacks run in
+// mixin-application order, which isn't fixed across launches, so our limb hiding was intermittently undone.
+// A higher priority applies this mixin later, so its TAIL callback runs after BioSplice's reset.
+@Mixin(value = PlayerModel.class, priority = 1500)
 public abstract class ChimeraPlayerModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))
     private void biospliceChimera$applyLimbReplacementAndOozePose(AvatarRenderState state, CallbackInfo ci) {

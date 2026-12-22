@@ -8,7 +8,11 @@ import dev.biosplice.chimera.graft.ChimeraEffectHandler;
 import dev.biosplice.chimera.item.ChimeraManualItem;
 import dev.biosplice.chimera.item.DarkOozeCleanserItem;
 import dev.biosplice.chimera.item.DarkOozeVialItem;
+import dev.biosplice.chimera.graft.DragonAbilities;
 import dev.biosplice.chimera.item.DragonVialItem;
+import dev.biosplice.chimera.network.DragonBreathCooldownPayload;
+import dev.biosplice.chimera.network.DragonBreathPayload;
+import dev.biosplice.chimera.network.DragonTakeoffPayload;
 import dev.biosplice.chimera.menu.ChimeraStationMenu;
 import dev.biosplice.chimera.network.ChimeraGraftPayload;
 import dev.biosplice.chimera.network.ChimeraOozeMorphPayload;
@@ -145,7 +149,10 @@ public final class ChimeraRegistries {
     public static final Item DRAGON_BREATH_VIAL = Registry.register(
             BuiltInRegistries.ITEM,
             DRAGON_BREATH_VIAL_KEY,
-            new DragonVialItem(new Item.Properties().setId(DRAGON_BREATH_VIAL_KEY).stacksTo(1), false)
+            // Crafting (Dragon Head recipe) leaves a biosplice:dirty_vial, like every other vial the mod consumes
+            // (the Chimera Station swaps in a Dirty Vial itself and doesn't go through crafting remainders).
+            new DragonVialItem(new Item.Properties().setId(DRAGON_BREATH_VIAL_KEY).stacksTo(1)
+                    .craftRemainder(BioSpliceRegistries.DIRTY_VIAL), false)
     );
 
     public static final MenuType<ChimeraStationMenu> CHIMERA_STATION_MENU = Registry.register(
@@ -274,7 +281,10 @@ public final class ChimeraRegistries {
         PayloadTypeRegistry.serverboundPlay().register(ChimeraPurgePayload.TYPE, ChimeraPurgePayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ChimeraOozeMorphPayload.TYPE, ChimeraOozeMorphPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ChimeraUnequipPayload.TYPE, ChimeraUnequipPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(DragonTakeoffPayload.TYPE, DragonTakeoffPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(DragonBreathPayload.TYPE, DragonBreathPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ChimeraOozeTransitionPayload.TYPE, ChimeraOozeTransitionPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(DragonBreathCooldownPayload.TYPE, DragonBreathCooldownPayload.STREAM_CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(ChimeraGraftPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
@@ -304,6 +314,16 @@ public final class ChimeraRegistries {
         ServerPlayNetworking.registerGlobalReceiver(ChimeraUnequipPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
             context.server().execute(() -> ChimeraEffectHandler.handleEquipmentUnequip(player));
+        });
+
+        ServerPlayNetworking.registerGlobalReceiver(DragonTakeoffPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
+            context.server().execute(() -> DragonAbilities.handleTakeoff(player));
+        });
+
+        ServerPlayNetworking.registerGlobalReceiver(DragonBreathPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
+            context.server().execute(() -> DragonAbilities.handleBreath(player));
         });
     }
 
