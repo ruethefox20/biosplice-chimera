@@ -106,10 +106,18 @@ public final class ChimeraEffectHandler {
                 if (oldState.hasAnyData()) {
                     newPlayer.setAttached(ChimeraRegistries.CHIMERA_STATE, oldState);
                 }
-            } else if (oldState.equipped().isPresent() && keepsInventory(oldPlayer)) {
-                // Grafts reset, but with keepInventory on the Saddle is kept like any equipment: hand it back after
-                // respawn (with keepInventory off it was already dropped on death, see AFTER_DEATH below).
-                PENDING_EQUIPMENT_RETURN.put(newPlayer.getUUID(), new ItemStack(oldState.equipped().get().item()));
+            } else {
+                // Grafts, corruption, absorbed history and equipment reset, but the Field Manual's "ever spliced"
+                // record is reference knowledge, not an active effect: it always survives death.
+                if (!oldState.splicedHistory().isEmpty()) {
+                    newPlayer.setAttached(ChimeraRegistries.CHIMERA_STATE, new ChimeraState(
+                            Map.of(), 0, 0, List.of(), Optional.empty(), oldState.splicedHistory()));
+                }
+                if (oldState.equipped().isPresent() && keepsInventory(oldPlayer)) {
+                    // With keepInventory on the Saddle is kept like any equipment: hand it back after respawn
+                    // (with keepInventory off it was already dropped on death, see AFTER_DEATH below).
+                    PENDING_EQUIPMENT_RETURN.put(newPlayer.getUUID(), new ItemStack(oldState.equipped().get().item()));
+                }
             }
             LAST_SUPPRESSED.remove(oldPlayer.getUUID());
             PENDING_OOZE_MORPHS.remove(oldPlayer.getUUID());
