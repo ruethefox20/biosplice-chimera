@@ -18,7 +18,8 @@ import java.util.Optional;
 
 /**
  * Immutable per-player Chimera state stored in a synced Fabric Data Attachment:
- * active slot grafts, permanent Dark Ooze corruption (0..100), and full absorbed genome history.
+ * active slot grafts, permanent Dark Ooze corruption (0..100), full absorbed genome history, and the set of every
+ * genome ever spliced (for the Field Manual's discovery status).
  * Every connected client receives updates via {@code AttachmentSyncPredicate.all()}.
  */
 public final class ChimeraState {
@@ -75,7 +76,11 @@ public final class ChimeraState {
                     .optionalFieldOf("absorbed_history", Collections.emptyList())
                     .forGetter(ChimeraState::absorbedHistory),
             EquipmentType.CODEC.optionalFieldOf("equipped")
-                    .forGetter(ChimeraState::equipped)
+                    .forGetter(ChimeraState::equipped),
+            // Absent in saves from before this field existed; the constructor backfills it (see splicedHistory()).
+            Genome.CODEC.listOf()
+                    .optionalFieldOf("spliced_history", Collections.emptyList())
+                    .forGetter(ChimeraState::splicedHistory)
     ).apply(instance, ChimeraState::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ChimeraState> STREAM_CODEC = StreamCodec.of(
@@ -93,6 +98,10 @@ public final class ChimeraState {
                 }
                 buf.writeBoolean(state.equipped.isPresent());
                 state.equipped.ifPresent(eq -> EquipmentType.STREAM_CODEC.encode(buf, eq));
+                buf.writeVarInt(state.splicedHistory.size());
+                for (Genome g : state.splicedHistory) {
+                    Genome.STREAM_CODEC.encode(buf, g);
+                }
             },
             buf -> {
                 int count = buf.readVarInt();
@@ -112,7 +121,12 @@ public final class ChimeraState {
                 Optional<EquipmentType> equipped = buf.readBoolean()
                         ? Optional.of(EquipmentType.STREAM_CODEC.decode(buf))
                         : Optional.empty();
-                return new ChimeraState(map, corruption, whiteCorruption, hist, equipped);
+                int splicedCount = buf.readVarInt();
+                List<Genome> spliced = new ArrayList<>(splicedCount);
+                for (int i = 0; i < splicedCount; i++) {
+                    spliced.add(Genome.STREAM_CODEC.decode(buf));
+                }
+                return new ChimeraState(map, corruption, whiteCorruption, hist, equipped, spliced);
             }
     );
 
@@ -121,6 +135,7 @@ public final class ChimeraState {
     private final int whiteCorruption;
     private final List<Genome> absorbedHistory;
     private final Optional<EquipmentType> equipped;
+    private final List<Genome> splicedHistory;
 
     public ChimeraState(
             Map<BodySlot, GraftEntry> source,
@@ -128,6 +143,17 @@ public final class ChimeraState {
             int whiteCorruption,
             List<Genome> absorbedHistory,
             Optional<EquipmentType> equipped
+    ) {
+        this(source, corruption, whiteCorruption, absorbedHistory, equipped, Collections.emptyList());
+    }
+
+    public ChimeraState(
+            Map<BodySlot, GraftEntry> source,
+            int corruption,
+            int whiteCorruption,
+            List<Genome> absorbedHistory,
+            Optional<EquipmentType> equipped,
+            List<Genome> splicedHistory
     ) {
         if (source == null || source.isEmpty()) {
             this.grafts = Collections.emptyMap();
@@ -150,6 +176,24 @@ public final class ChimeraState {
             this.absorbedHistory = List.copyOf(dedup);
         }
         this.equipped = (equipped != null) ? equipped : Optional.empty();
+
+        // Every genome ever spliced = what was recorded + absorbed history + current grafts. Deriving it here means
+        // saves from before "spliced_history" existed are backfilled on load, and any new graft records itself.
+        LinkedHashSet<Genome> spliced = new LinkedHashSet<>();
+        if (splicedHistory != null) {
+            for (Genome g : splicedHistory) {
+                if (g != null) {
+                    spliced.add(g);
+                }
+            }
+        }
+        spliced.addAll(this.absorbedHistory);
+        for (GraftEntry entry : this.grafts.values()) {
+            if (entry != null && entry.genome() != null) {
+                spliced.add(entry.genome());
+            }
+        }
+        this.splicedHistory = spliced.isEmpty() ? Collections.emptyList() : List.copyOf(spliced);
     }
 
     public Map<BodySlot, GraftEntry> grafts() {
@@ -205,9 +249,18 @@ public final class ChimeraState {
         return this.equipped;
     }
 
+    /** Every genome this player has ever spliced into any slot (incl. Ender Dragon and Ooze), oldest first. */
+    public List<Genome> splicedHistory() {
+        return this.splicedHistory;
+    }
+
+    public boolean hasEverSpliced(Genome genome) {
+        return this.splicedHistory.contains(genome);
+    }
+
     public boolean hasAnyData() {
         return !this.grafts.isEmpty() || this.corruption > 0 || this.whiteCorruption > 0
-                || !this.absorbedHistory.isEmpty() || this.equipped.isPresent();
+                || !this.absorbedHistory.isEmpty() || this.equipped.isPresent() || !this.splicedHistory.isEmpty();
     }
 
     public ChimeraState withEquipped(Optional<EquipmentType> next) {
@@ -215,7 +268,7 @@ public final class ChimeraState {
         if (this.equipped.equals(resolved)) {
             return this;
         }
-        return new ChimeraState(this.grafts, this.corruption, this.whiteCorruption, this.absorbedHistory, resolved);
+        return new ChimeraState(this.grafts, this.corruption, this.whiteCorruption, this.absorbedHistory, resolved, this.splicedHistory);
     }
 
     /**
@@ -232,7 +285,7 @@ public final class ChimeraState {
             nextHistory = new ArrayList<>(this.absorbedHistory);
             nextHistory.add(entry.genome());
         }
-        return new ChimeraState(copy, this.corruption, this.whiteCorruption, nextHistory, this.equipped);
+        return new ChimeraState(copy, this.corruption, this.whiteCorruption, nextHistory, this.equipped, this.splicedHistory);
     }
 
     /**
@@ -245,7 +298,7 @@ public final class ChimeraState {
         EnumMap<BodySlot, GraftEntry> copy = new EnumMap<>(BodySlot.class);
         copy.putAll(this.grafts);
         copy.remove(slot);
-        return new ChimeraState(copy, this.corruption, this.whiteCorruption, this.absorbedHistory, this.equipped);
+        return new ChimeraState(copy, this.corruption, this.whiteCorruption, this.absorbedHistory, this.equipped, this.splicedHistory);
     }
 
     /**
@@ -267,13 +320,13 @@ public final class ChimeraState {
                 return this;
             }
             int next = Math.min(MAX_CORRUPTION, this.whiteCorruption + delta);
-            return new ChimeraState(this.grafts, this.corruption, next, this.absorbedHistory, this.equipped);
+            return new ChimeraState(this.grafts, this.corruption, next, this.absorbedHistory, this.equipped, this.splicedHistory);
         }
         if (this.corruption >= MAX_CORRUPTION) {
             return this;
         }
         int next = Math.min(MAX_CORRUPTION, this.corruption + delta);
-        return new ChimeraState(this.grafts, next, this.whiteCorruption, this.absorbedHistory, this.equipped);
+        return new ChimeraState(this.grafts, next, this.whiteCorruption, this.absorbedHistory, this.equipped, this.splicedHistory);
     }
 
     /**
@@ -287,7 +340,7 @@ public final class ChimeraState {
                 cleaned.put(e.getKey(), e.getValue());
             }
         }
-        return new ChimeraState(cleaned, 0, 0, this.absorbedHistory, this.equipped);
+        return new ChimeraState(cleaned, 0, 0, this.absorbedHistory, this.equipped, this.splicedHistory);
     }
 
     /**
@@ -305,11 +358,13 @@ public final class ChimeraState {
                 && this.whiteCorruption == other.whiteCorruption
                 && this.grafts.equals(other.grafts)
                 && this.absorbedHistory.equals(other.absorbedHistory)
-                && this.equipped.equals(other.equipped);
+                && this.equipped.equals(other.equipped)
+                && this.splicedHistory.equals(other.splicedHistory);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.grafts, this.corruption, this.whiteCorruption, this.absorbedHistory, this.equipped);
+        return Objects.hash(this.grafts, this.corruption, this.whiteCorruption, this.absorbedHistory, this.equipped,
+                this.splicedHistory);
     }
 }

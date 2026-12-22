@@ -60,7 +60,7 @@ public final class ChimeraDeathPersistenceClientGameTest implements FabricClient
 
             // --- persistOnDeath OFF: grafts reset, the equipped Saddle is a real item (drops / kept like equipment) ---
             ChimeraState saddled = new ChimeraState(Map.of(BodySlot.TORSO, new GraftEntry(Genome.HORSE, 0L)), 0, 0,
-                    List.of(), Optional.of(EquipmentType.SADDLE));
+                    List.of(), Optional.of(EquipmentType.SADDLE), List.of(Genome.ENDER_DRAGON, Genome.WOLF));
             try {
                 server.runOnServer(srv -> ChimeraConfig.get().persistOnDeath = false);
 
@@ -75,7 +75,10 @@ public final class ChimeraDeathPersistenceClientGameTest implements FabricClient
                         new AABB(deathPos, deathPos).inflate(6), e -> e.getItem().is(Items.SADDLE)).size());
                 check(droppedSaddles == 1, "persistOnDeath off, keepInventory off: Saddle dropped as an item (" + droppedSaddles + ")");
                 respawn(context);
-                check(!clientState(context).hasAnyData(), "persistOnDeath off: grafts/state reset after respawn");
+                ChimeraState afterOff = clientState(context);
+                check(resetExceptDiscoveries(afterOff), "persistOnDeath off: grafts/corruption/absorbed/equipment reset after respawn");
+                check(afterOff.splicedHistory().containsAll(List.of(Genome.HORSE, Genome.ENDER_DRAGON, Genome.WOLF)),
+                        "persistOnDeath off: 'ever spliced' discoveries survive death (client " + afterOff.splicedHistory() + ")");
                 check(inventorySaddles(server) == 0, "dropped Saddle not also duplicated into the inventory");
                 server.runCommand("kill @e[type=minecraft:item]");
 
@@ -91,12 +94,19 @@ public final class ChimeraDeathPersistenceClientGameTest implements FabricClient
                 check(droppedWithKeep == 0, "keepInventory on: Saddle not dropped (" + droppedWithKeep + ")");
                 respawn(context);
                 check(inventorySaddles(server) == 1, "keepInventory on: Saddle returned to the inventory");
-                check(!clientState(context).hasAnyData(), "keepInventory on, persistOnDeath off: grafts still reset");
+                ChimeraState afterKeep = clientState(context);
+                check(resetExceptDiscoveries(afterKeep), "keepInventory on, persistOnDeath off: grafts still reset");
+                check(afterKeep.hasEverSpliced(Genome.HORSE), "keepInventory on: discoveries survive too");
             } finally {
                 server.runOnServer(srv -> ChimeraConfig.get().persistOnDeath = true);
                 server.runCommand("gamerule keep_inventory false");
             }
         }
+    }
+
+    private static boolean resetExceptDiscoveries(ChimeraState s) {
+        return s.grafts().isEmpty() && s.corruption() == 0 && s.whiteCorruption() == 0
+                && s.absorbedHistory().isEmpty() && s.equipped().isEmpty();
     }
 
     private static void setState(TestServerContext server, ChimeraState state) {

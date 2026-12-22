@@ -107,7 +107,9 @@ public final class ChimeraOozeMorphScreen extends Screen {
         int hFill = !isMorphed ? 0xFF151C26 : (hoverHuman ? 0xFF1F424A : COL_CARD);
         int hBorder = isMorphed ? COL_ACCENT : COL_BORDER;
         graphics.fill(contentX, humanY, contentX + contentW, humanY + humanH, hFill);
-        graphics.outline(contentX, humanY, contentX + contentW, humanY + humanH, hBorder);
+        // outline() takes (x, y, width, height), like the genome cards below; this previously passed the right/bottom
+        // edge coordinates as width/height, so the border ran past the panel's right edge and off the bottom.
+        graphics.outline(contentX, humanY, contentW, humanH, hBorder);
 
         String humanText = isMorphed ? "Human — Return to Human Form (Free)" : "Human (Currently Human)";
         graphics.centeredText(this.font, humanText, contentX + contentW / 2, humanY + 6, isMorphed ? COL_TEXT : COL_MUTED);
