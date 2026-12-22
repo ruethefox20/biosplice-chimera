@@ -10,12 +10,9 @@ For full feature documentation, genome tables, and architecture notes, see **[DO
 
 1. **JDK 25** (required by Minecraft 26.3 / Java 25 classfiles).
 2. **Gradle 9.2+**.
-3. **Sibling `../horizon-mods/` JARs** (not included in this repo; obtain separately):
-   - `biosplice-0.1.0+26.3.jar`
-   - `walkers-fabric-8.4.0.jar`
-   - `pehkui-rebuilt-fabric-3.9.1+26.3.jar`
-   - `azurelib-fabric-26.3-4.1.13.jar`
-4. **`craftedcore >= 8.3.1` for MC 26.3** (required at runtime by Walkers; place into `libs/` for `runClient` and into your Fabric instance's `mods/` folder).
+3. **Local dependency JARs in [`deps/`](deps/README.md)** (git-ignored; obtain separately and check them against the SHA-256 values in `deps/README.md`):
+   - `deps/compile/`: `biosplice-0.1.0+26.3.jar` (**variant B**), `walkers-fabric-8.4.0.jar`, `craftedcore-fabric-8.3.2.jar`
+   - `deps/runtime/`: `pehkui-rebuilt-fabric-3.9.1+26.3.jar`, `azurelib-fabric-26.3-4.1.16.jar`
 
 ## Build Commands
 
@@ -24,3 +21,18 @@ gradle build
 ```
 
 Built JAR outputs to `build/libs/biosplice-chimera-0.1.0+26.3.jar`.
+
+## Testing (dev client, no external launcher)
+
+Every jar in `deps/compile/` and `deps/runtime/` is on the dev client's classpath, so the addon, BioSplice, Walkers,
+CraftedCore, Pehkui and AzureLib all load together. There's nothing to copy into a launcher's `mods/` folder.
+
+```bash
+gradle runClientWorld                       # launches straight into run/saves/"New World"
+gradle runClientWorld -PtestWorld="My World" # another save in run/saves/
+gradle runClient                            # title screen instead
+gradle runClientGameTest                    # automated: opens a world, grafts, saves screenshots to build/run/clientGameTest/screenshots/
+```
+
+Dev worlds live in `run/saves/` (git-ignored). The log line `BioSplice morph-state API: ...` shows which BioSplice
+morph API was detected at startup.

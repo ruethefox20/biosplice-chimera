@@ -52,6 +52,22 @@ processResources {
     }
 }
 
+// Dev clients (run dir: run/). Every jar in deps/compile + deps/runtime is on the runtime classpath, and Fabric
+// Loader loads classpath jars that carry a fabric.mod.json, so the addon + BioSplice + Walkers + CraftedCore +
+// Pehkui + AzureLib all load together. Nothing needs copying into run/mods.
+//   gradle runClient        -> title screen
+//   gradle runClientWorld   -> straight into the singleplayer save run/saves/<testWorld> (default "New World");
+//                              pick another with: gradle runClientWorld -PtestWorld="My World"
+loom {
+    runs {
+        clientWorld {
+            client()
+            configName = 'Minecraft Client (quick-play test world)'
+            programArgs '--quickPlaySingleplayer', (project.findProperty('testWorld') ?: 'New World').toString()
+        }
+    }
+}
+
 // Client game tests (./gradlew runClientGameTest): launches a real client, opens a world and takes
 // in-game screenshots of graft visuals into build/run/clientGameTest/screenshots/.
 fabricApi {
