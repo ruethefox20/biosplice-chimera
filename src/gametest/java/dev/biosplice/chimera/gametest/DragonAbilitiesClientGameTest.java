@@ -19,12 +19,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
@@ -33,7 +31,7 @@ import java.util.List;
 /**
  * Functional checks for the Ender Dragon abilities in a real client + integrated server:
  * Dragon Breath ignition/cooldown, sprint-jump takeoff + glide deploy, glide caps (and no crash past the tick-20
- * elytra-durability step), no firework boost on wings alone, the Dragon Head recipe, plus screenshots.
+ * elytra-durability step), rocket boosting within the rocket ceiling, the Dragon Head recipe, plus screenshots.
  */
 public final class DragonAbilitiesClientGameTest implements FabricClientGameTest {
     private static final double EPS = 1.0e-4;
@@ -45,7 +43,7 @@ public final class DragonAbilitiesClientGameTest implements FabricClientGameTest
             var server = world.getServer();
             server.runCommand("time set noon");
             server.runCommand("weather clear");
-            server.runCommand("gamerule doMobSpawning false");
+            server.runCommand("gamerule spawn_mobs false");
             server.runCommand("gamemode survival @a");
             server.runCommand("effect give @a minecraft:resistance infinite 255 true");
             server.runCommand("effect give @a minecraft:saturation infinite 255 true");
@@ -165,7 +163,9 @@ public final class DragonAbilitiesClientGameTest implements FabricClientGameTest
             if (!wingGliding) {
                 break;
             }
-            maxH = Math.max(maxH, v.horizontalDistance());
+            if (i < 40) {
+                maxH = Math.max(maxH, v.horizontalDistance()); // natural glide only (before the forced over-speed)
+            }
             if (flyTicks > DragonWings.CLIMB_GRACE_TICKS + 1) {
                 maxVyAfterGrace = Math.max(maxVyAfterGrace, v.y);
             }
@@ -178,10 +178,14 @@ public final class DragonAbilitiesClientGameTest implements FabricClientGameTest
                 context.runOnClient(mc -> mc.player.setDeltaMovement(2.5, 0.5, 0.0));
                 context.waitTick();
                 Vec3 capped = context.computeOnClient(mc -> mc.player.getDeltaMovement());
-                check(capped.horizontalDistance() <= DragonWings.MAX_HORIZONTAL_SPEED + EPS,
-                        String.format("forced 2.5 b/t clamped to %.3f b/t", capped.horizontalDistance()));
+                check(capped.horizontalDistance() < 2.5 && capped.horizontalDistance() > DragonWings.MAX_HORIZONTAL_SPEED,
+                        String.format("forced 2.5 b/t bleeds instead of snapping (%.3f b/t after 1 tick)", capped.horizontalDistance()));
                 check(capped.y <= -DragonWings.MIN_SINK_SPEED + EPS,
                         String.format("forced climb (+0.5) clamped to sink (vy %.3f)", capped.y));
+                context.waitTicks(25);
+                double settled = context.computeOnClient(mc -> mc.player.getDeltaMovement().horizontalDistance());
+                check(settled <= DragonWings.MAX_HORIZONTAL_SPEED + EPS,
+                        String.format("over-speed bled back to the unpowered cap (%.3f b/t)", settled));
             }
         }
         int serverFlyTicks = server.computeOnServer(srv -> srv.getPlayerList().getPlayers().get(0).getFallFlyingTicks());
@@ -189,16 +193,35 @@ public final class DragonAbilitiesClientGameTest implements FabricClientGameTest
         check(maxH <= DragonWings.MAX_HORIZONTAL_SPEED + EPS, String.format("horizontal speed capped (max %.3f b/t)", maxH));
         check(maxVyAfterGrace <= -DragonWings.MIN_SINK_SPEED + EPS, String.format("always sinking after launch window (max vy %.3f)", maxVyAfterGrace));
 
-        // Firework rockets must not boost a wings-only glide
+        // Firework rockets boost a wings-only glide like an elytra, up to the rocket ceiling
+        server.runCommand("execute as @p at @s run tp @s ~ ~40 ~");
+        context.waitTicks(3);
+        context.getInput().holdKeyFor(options -> options.keyJump, 3);
+        context.waitTicks(3);
+        context.runOnClient(mc -> mc.player.setXRot(0f));
         server.runCommand("item replace entity @p weapon.mainhand with minecraft:firework_rocket 4");
         context.waitTicks(2);
-        context.getInput().pressMouse(1); // right click = use
-        context.waitTicks(4);
-        int rockets = server.computeOnServer(srv -> {
-            ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
-            return p.level().getEntitiesOfClass(FireworkRocketEntity.class, new AABB(p.blockPosition()).inflate(32)).size();
-        });
-        check(rockets == 0, "no firework rocket boost while gliding on dragon wings (rockets=" + rockets + ")");
+        context.getInput().pressKey(options -> options.keyUse); // the Use binding (pressMouse(1) never fired an item use)
+        double maxBoosted = 0;
+        for (int i = 0; i < 20; i++) {
+            context.waitTick();
+            context.runOnClient(mc -> mc.player.setXRot(0f));
+            maxBoosted = Math.max(maxBoosted, context.computeOnClient(mc -> mc.player.getDeltaMovement().horizontalDistance()));
+            if (i == 10) {
+                context.takeScreenshot("dragon_rocket_boost");
+            }
+        }
+        boolean rocketSeen = context.computeOnClient(mc -> DragonWings.isRocketBoosted(mc.player));
+        check(maxBoosted > DragonWings.MAX_HORIZONTAL_SPEED + 0.2,
+                String.format("rocket boosts past the unpowered cap (max %.3f b/t)", maxBoosted));
+        check(maxBoosted <= DragonWings.ROCKET_MAX_HORIZONTAL_SPEED + EPS,
+                String.format("rocket boost stays within the rocket ceiling (max %.3f b/t <= %.1f)", maxBoosted, DragonWings.ROCKET_MAX_HORIZONTAL_SPEED));
+        check(rocketSeen, "rocket boost registered on the gliding player");
+        context.waitTicks(45); // rocket burns out (~1-2 s) + carry window + bleed
+        boolean stillGliding = context.computeOnClient(mc -> DragonWings.isWingGliding(mc.player));
+        double after = context.computeOnClient(mc -> mc.player.getDeltaMovement().horizontalDistance());
+        check(!stillGliding || after <= DragonWings.MAX_HORIZONTAL_SPEED + EPS,
+                String.format("after the rocket, speed returns to the unpowered cap (%.3f b/t)", after));
         server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
         context.waitTicks(120); // land
     }

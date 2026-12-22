@@ -3,7 +3,7 @@
   "package": "dev.biosplice.chimera.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "FireworkRocketItemDragonGlideMixin",
+    "FireworkRocketEntityDragonBoostMixin",
     "LivingEntityDragonGlideMixin"
   ],
   "injectors": {

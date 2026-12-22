@@ -6,6 +6,7 @@
   "environment": "*",
   "entrypoints": {
     "fabric-client-gametest": [
+      "dev.biosplice.chimera.gametest.ChimeraDeathPersistenceClientGameTest",
       "dev.biosplice.chimera.gametest.ChimeraVisualClientGameTest",
       "dev.biosplice.chimera.gametest.DragonAbilitiesClientGameTest"
     ]
