@@ -18,6 +18,7 @@
     ]
   },
   "mixins": [
+    "biosplice_chimera.mixins.json",
     {
       "config": "biosplice_chimera.client.mixins.json",
       "environment": "client"

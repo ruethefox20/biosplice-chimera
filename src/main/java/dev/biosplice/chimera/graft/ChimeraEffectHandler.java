@@ -10,6 +10,7 @@ import dev.biosplice.chimera.state.EquipmentType;
 import dev.biosplice.chimera.state.GraftEntry;
 import dev.biosplice.chimera.state.OozeVariant;
 import dev.tocraft.walkers.api.PlayerShape;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -18,8 +19,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -31,7 +32,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -40,6 +40,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
@@ -87,6 +90,8 @@ public final class ChimeraEffectHandler {
 
     private static final Map<UUID, Boolean> LAST_SUPPRESSED = new HashMap<>();
     private static final Map<UUID, PendingOozeMorph> PENDING_OOZE_MORPHS = new HashMap<>();
+    /** keepInventory + persistOnDeath off: equipment to hand back to the respawned player. */
+    private static final Map<UUID, ItemStack> PENDING_EQUIPMENT_RETURN = new HashMap<>();
 
     private ChimeraEffectHandler() {
     }
@@ -96,18 +101,57 @@ public final class ChimeraEffectHandler {
 
         // Conditional death persistence controlled by config/biosplice_chimera.json -> persistOnDeath
         ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> {
+            ChimeraState oldState = ChimeraRegistries.getState(oldPlayer);
             if (alive || ChimeraConfig.get().persistOnDeath) {
-                ChimeraState oldState = ChimeraRegistries.getState(oldPlayer);
                 if (oldState.hasAnyData()) {
                     newPlayer.setAttached(ChimeraRegistries.CHIMERA_STATE, oldState);
                 }
+            } else if (oldState.equipped().isPresent() && keepsInventory(oldPlayer)) {
+                // Grafts reset, but with keepInventory on the Saddle is kept like any equipment: hand it back after
+                // respawn (with keepInventory off it was already dropped on death, see AFTER_DEATH below).
+                PENDING_EQUIPMENT_RETURN.put(newPlayer.getUUID(), new ItemStack(oldState.equipped().get().item()));
             }
             LAST_SUPPRESSED.remove(oldPlayer.getUUID());
             PENDING_OOZE_MORPHS.remove(oldPlayer.getUUID());
         });
 
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
-                reconcilePlayerState(newPlayer, ChimeraGuard.isSuppressed(newPlayer)));
+        // persistOnDeath off: the Saddle lives in Chimera state, not the inventory, so vanilla never drops it. Drop it
+        // here like vanilla drops equipment on death (unless keepInventory, in which case COPY_FROM hands it back).
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (!(entity instanceof ServerPlayer player) || ChimeraConfig.get().persistOnDeath) {
+                return;
+            }
+            ChimeraState state = ChimeraRegistries.getState(player);
+            if (state.equipped().isEmpty() || keepsInventory(player)) {
+                return;
+            }
+            // No need to clear it from the dead player's state: with persistOnDeath off that state is discarded on respawn.
+            ItemEntity drop = player.createItemStackToDrop(new ItemStack(state.equipped().get().item()), true, false);
+            if (drop != null) {
+                player.level().addFreshEntity(drop);
+            }
+        });
+
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            ItemStack returned = PENDING_EQUIPMENT_RETURN.remove(newPlayer.getUUID());
+            if (returned != null && !newPlayer.getInventory().add(returned)) {
+                ItemEntity overflow = newPlayer.createItemStackToDrop(returned, false, true);
+                if (overflow != null) {
+                    newPlayer.level().addFreshEntity(overflow);
+                }
+            }
+            // COPY_FROM runs on the new ServerPlayer before it's connected/added to the level, so the setAttached there
+            // updates the server copy but never reaches the client: the respawned client player started empty (station,
+            // HUD and attachment models all showed a wiped state, while server-side effects were fine). Fabric's
+            // setAttached skips syncing when the value is equal, so re-setting the same state does nothing; clear it and
+            // set it again now that the player is live, which sends two real changes and leaves the client in sync.
+            ChimeraState carried = ChimeraRegistries.getState(newPlayer);
+            if (carried.hasAnyData()) {
+                newPlayer.removeAttached(ChimeraRegistries.CHIMERA_STATE);
+                newPlayer.setAttached(ChimeraRegistries.CHIMERA_STATE, carried);
+            }
+            reconcilePlayerState(newPlayer, ChimeraGuard.isSuppressed(newPlayer));
+        });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayer player = handler.getPlayer();
@@ -118,12 +162,17 @@ public final class ChimeraEffectHandler {
             UUID id = handler.getPlayer().getUUID();
             LAST_SUPPRESSED.remove(id);
             PENDING_OOZE_MORPHS.remove(id);
+            PENDING_EQUIPMENT_RETURN.remove(id);
         });
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             LAST_SUPPRESSED.clear();
             PENDING_OOZE_MORPHS.clear();
         });
+    }
+
+    private static boolean keepsInventory(ServerPlayer player) {
+        return player.level().getGameRules().get(GameRules.KEEP_INVENTORY);
     }
 
     /**

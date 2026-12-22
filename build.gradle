@@ -23,26 +23,19 @@ repositories {
     }
 }
 
-def horizonModsDir = file('../horizon-mods')
+// Single source of truth for local dependency jars: see deps/README.md (jars are git-ignored; hashes are in the README).
+//   deps/compile/   -> compiled against AND on the dev runtime classpath (BioSplice variant B, Walkers, CraftedCore)
+//   deps/runtime/   -> dev runtime only (Pehkui, AzureLib)
+//   deps/reference/ -> NOT on any classpath (e.g. legacy BioSplice variant A, kept for ABI comparison only)
+def depsDir = file('deps')
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-    // Read-only local reference JARs from sibling ../horizon-mods/
-    // (MC 26.3 JARs are unobfuscated, so standard implementation/compileOnly works directly.)
-    implementation files(
-        new File(horizonModsDir, 'biosplice-0.1.0+26.3.jar'),
-        new File(horizonModsDir, 'walkers-fabric-8.4.0.jar')
-    )
-
-    // Required at runtime by BioSplice/Walkers (drop craftedcore >= 8.3.1 into libs/ to runClient)
-    runtimeOnly files(
-        new File(horizonModsDir, 'pehkui-rebuilt-fabric-3.9.1+26.3.jar'),
-        new File(horizonModsDir, 'azurelib-fabric-26.3-4.1.13.jar')
-    )
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation fileTree(dir: new File(depsDir, 'compile'), include: ['*.jar'])
+    runtimeOnly fileTree(dir: new File(depsDir, 'runtime'), include: ['*.jar'])
 }
 
 processResources {
@@ -56,6 +49,22 @@ processResources {
             'minecraft_version': project.minecraft_version,
             'loader_version': project.loader_version
         )
+    }
+}
+
+// Dev clients (run dir: run/). Every jar in deps/compile + deps/runtime is on the runtime classpath, and Fabric
+// Loader loads classpath jars that carry a fabric.mod.json, so the addon + BioSplice + Walkers + CraftedCore +
+// Pehkui + AzureLib all load together. Nothing needs copying into run/mods.
+//   gradle runClient        -> title screen
+//   gradle runClientWorld   -> straight into the singleplayer save run/saves/<testWorld> (default "New World");
+//                              pick another with: gradle runClientWorld -PtestWorld="My World"
+loom {
+    runs {
+        clientWorld {
+            client()
+            configName = 'Minecraft Client (quick-play test world)'
+            programArgs '--quickPlaySingleplayer', (project.findProperty('testWorld') ?: 'New World').toString()
+        }
     }
 }
 
