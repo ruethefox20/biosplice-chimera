@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "biosplice_chimera",
+  "version": "${version}",
+  "name": "BioSplice: Chimera (V1 Prototype)",
+  "description": "Standalone Fabric 26.3 addon adding a Chimera Grafting Station and single-use Injection Chimera Vials (Head/Legs/Tail) on top of BioSplice.",
+  "authors": [
+    "BioSplice Chimera Prototype"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.biosplice.chimera.BioSpliceChimeraMod"
+    ],
+    "client": [
+      "dev.biosplice.chimera.client.BioSpliceChimeraClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "biosplice_chimera.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*",
+    "biosplice": "*",
+    "walkers": "*"
+  }
+}

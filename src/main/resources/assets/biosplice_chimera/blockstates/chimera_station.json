@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "biosplice_chimera:block/chimera_station"
+    }
+  }
+}

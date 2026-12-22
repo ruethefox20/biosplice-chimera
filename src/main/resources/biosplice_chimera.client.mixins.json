@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.biosplice.chimera.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ChimeraPlayerModelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

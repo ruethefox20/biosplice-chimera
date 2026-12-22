@@ -1,0 +1,12 @@
+{
+  "block.biosplice_chimera.chimera_station": "Chimera Grafting Station",
+  "item.biosplice_chimera.chimera_station": "Chimera Grafting Station",
+  "container.biosplice_chimera.chimera_station": "Chimera Grafting Station",
+  "item.biosplice_chimera.chimera_manual": "Chimera Field Manual",
+  "item.biosplice_chimera.dark_ooze_vial": "Dark Ooze Vial",
+  "item.biosplice_chimera.white_ooze_vial": "White Ooze Vial",
+  "item.biosplice_chimera.dark_ooze_cleanser": "Ooze Purge Serum",
+  "item.biosplice_chimera.dragon_egg_vial": "Dragon Egg DNA Vial",
+  "item.biosplice_chimera.dragon_breath_vial": "Stabilized Dragon Breath Vial",
+  "key.biosplice_chimera.ooze_morph": "Dark Ooze: Absorbed Forms Menu"
+}

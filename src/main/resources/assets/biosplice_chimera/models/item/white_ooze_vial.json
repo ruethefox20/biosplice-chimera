@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "biosplice_chimera:item/white_ooze_vial"
+  }
+}

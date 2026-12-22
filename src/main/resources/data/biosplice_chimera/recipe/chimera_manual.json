@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "biosplice:empty_vial"
+  ],
+  "result": {
+    "id": "biosplice_chimera:chimera_manual",
+    "count": 1
+  }
+}

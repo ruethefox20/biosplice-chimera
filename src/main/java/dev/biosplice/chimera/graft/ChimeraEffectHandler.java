@@ -1,0 +1,630 @@
+package dev.biosplice.chimera.graft;
+
+import dev.biosplice.chimera.ChimeraConfig;
+import dev.biosplice.chimera.ChimeraRegistries;
+import dev.biosplice.chimera.compat.ChimeraGuard;
+import dev.biosplice.chimera.network.ChimeraOozeTransitionPayload;
+import dev.biosplice.chimera.state.BodySlot;
+import dev.biosplice.chimera.state.ChimeraState;
+import dev.biosplice.chimera.state.EquipmentType;
+import dev.biosplice.chimera.state.GraftEntry;
+import dev.biosplice.chimera.state.OozeVariant;
+import dev.tocraft.walkers.api.PlayerShape;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.phys.AABB;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Applies Injection Chimera Vial effects, Dark Ooze corruption spread/drain, and Walkers absorbed-genome morphing.
+ *
+ * <p>Never touches Pehkui {@code WIDTH}, {@code HEIGHT}, or {@code EYE_HEIGHT} to avoid
+ * clobbering or being clobbered by BioSplice's {@code MorphShapeApplier.resetPehkui}.
+ */
+public final class ChimeraEffectHandler {
+    private static final int RECONCILE_INTERVAL_TICKS = 15;
+    private static final int BAT_GLOW_INTERVAL_TICKS = 100;
+    private static final int BAT_GLOW_DURATION_TICKS = 60;
+    private static final double BAT_GLOW_RADIUS = 16.0;
+
+    private static final int OOZE_BLINDNESS_INTERVAL_TICKS = 400; // every 20s
+    private static final int OOZE_BLINDNESS_DURATION_TICKS = 30;  // 1.5s flicker
+    private static final int OOZE_SPREAD_INTERVAL_TICKS = 1200;   // every 60s
+    public static final int OOZE_MORPH_CORRUPTION_COST = 5;
+    public static final int OOZE_TRANSITION_MORPH_TICKS = 50;     // 2.50s 3-stage morph-in
+    public static final int OOZE_TRANSITION_UNMORPH_TICKS = 30;   // 1.50s receding unmorph-out
+
+    private static final class PendingOozeMorph {
+        final Genome target;
+        final OozeVariant variant;
+        final long startTick;
+        final long executeAtTick;
+        boolean stage2Sent;
+        boolean stage3Sent;
+
+        PendingOozeMorph(Genome target, OozeVariant variant, long startTick, long executeAtTick) {
+            this.target = target;
+            this.variant = variant;
+            this.startTick = startTick;
+            this.executeAtTick = executeAtTick;
+        }
+    }
+
+    private static final Map<UUID, Boolean> LAST_SUPPRESSED = new HashMap<>();
+    private static final Map<UUID, PendingOozeMorph> PENDING_OOZE_MORPHS = new HashMap<>();
+
+    private ChimeraEffectHandler() {
+    }
+
+    public static void init() {
+        ServerTickEvents.END_SERVER_TICK.register(ChimeraEffectHandler::onServerTick);
+
+        // Conditional death persistence controlled by config/biosplice_chimera.json -> persistOnDeath
+        ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> {
+            if (alive || ChimeraConfig.get().persistOnDeath) {
+                ChimeraState oldState = ChimeraRegistries.getState(oldPlayer);
+                if (oldState.hasAnyData()) {
+                    newPlayer.setAttached(ChimeraRegistries.CHIMERA_STATE, oldState);
+                }
+            }
+            LAST_SUPPRESSED.remove(oldPlayer.getUUID());
+            PENDING_OOZE_MORPHS.remove(oldPlayer.getUUID());
+        });
+
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
+                reconcilePlayerState(newPlayer, ChimeraGuard.isSuppressed(newPlayer)));
+
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ServerPlayer player = handler.getPlayer();
+            reconcilePlayerState(player, ChimeraGuard.isSuppressed(player));
+        });
+
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            UUID id = handler.getPlayer().getUUID();
+            LAST_SUPPRESSED.remove(id);
+            PENDING_OOZE_MORPHS.remove(id);
+        });
+
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            LAST_SUPPRESSED.clear();
+            PENDING_OOZE_MORPHS.clear();
+        });
+    }
+
+    /**
+     * Called immediately by {@link ChimeraGuard} on Walkers shape swap.
+     */
+    public static void onSuppressionChanged(ServerPlayer player, boolean suppressed) {
+        LAST_SUPPRESSED.put(player.getUUID(), suppressed);
+        reconcilePlayerState(player, suppressed);
+    }
+
+    /**
+     * Adds/removes every transient modifier so that exactly the modifiers for the player's current
+     * (slot, genome) grafts are present.
+     */
+    public static void reconcilePlayerState(ServerPlayer player, boolean suppressed) {
+        ChimeraState state = ChimeraRegistries.getState(player);
+        for (BodySlot slot : BodySlot.values()) {
+            GraftEntry entry = state.get(slot);
+            for (Genome genome : Genome.values()) {
+                boolean active = !suppressed && entry != null && entry.genome() == genome;
+                double potencyScale = active ? entry.potencyMultiplier() : 1.0;
+                for (ChimeraEffects.Mod mod : ChimeraEffects.modifiers(slot, genome)) {
+                    syncTransientModifier(player, mod, modifierId(slot, genome, mod), active, potencyScale);
+                }
+            }
+        }
+        if (player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
+        }
+    }
+
+    /**
+     * Equips a physical {@code minecraft:saddle} into the dedicated Equipment slot when a compatible
+     * Torso graft (Horse, Donkey, Camel, or Pig) is active.
+     */
+    public static void handleSaddleEquip(ServerPlayer player, ItemStack held) {
+        if (!player.isAlive()) {
+            return;
+        }
+        if (ChimeraGuard.isSuppressed(player)) {
+            player.sendOverlayMessage(
+                    Component.literal("Cannot equip Saddle while morphed! Return to human form first.")
+                            .withStyle(ChatFormatting.RED)
+            );
+            return;
+        }
+        ChimeraState state = ChimeraRegistries.getState(player);
+        GraftEntry torso = state.get(BodySlot.TORSO);
+        if (torso == null || !EquipmentType.SADDLE.isCompatibleWith(torso.genome())) {
+            player.sendOverlayMessage(
+                    Component.literal("Saddle requires a Horse, Donkey, Camel, or Pig Torso graft.")
+                            .withStyle(ChatFormatting.YELLOW)
+            );
+            return;
+        }
+        if (state.equipped().isPresent() && state.equipped().get() == EquipmentType.SADDLE) {
+            player.sendOverlayMessage(
+                    Component.literal("Saddle is already equipped. (Shift+Right-Click with empty hand to unequip)")
+                            .withStyle(ChatFormatting.GRAY)
+            );
+            return;
+        }
+        if (!player.isCreative()) {
+            held.shrink(1);
+        }
+        ChimeraState updated = state.withEquipped(Optional.of(EquipmentType.SADDLE));
+        player.setAttached(ChimeraRegistries.CHIMERA_STATE, updated);
+
+        SoundEvent equipSound = switch (torso.genome()) {
+            case PIG -> SoundEvents.PIG_SADDLE.value();
+            case CAMEL -> SoundEvents.CAMEL_SADDLE.value();
+            default -> SoundEvents.HORSE_SADDLE.value();
+        };
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                equipSound, SoundSource.PLAYERS, 0.9f, 1.0f);
+        player.sendOverlayMessage(
+                Component.literal("Equipped Saddle! (Shift+Right-Click with empty hand to unequip)")
+                        .withStyle(ChatFormatting.GREEN)
+        );
+    }
+
+    /**
+     * Unequips the active Equipment slot (triggered by Shift+Right-Click with an empty hand) and
+     * returns the physical item in Survival mode.
+     */
+    public static void handleEquipmentUnequip(ServerPlayer player) {
+        if (!player.isAlive() || ChimeraGuard.isSuppressed(player)) {
+            return;
+        }
+        ChimeraState state = ChimeraRegistries.getState(player);
+        if (state.equipped().isEmpty()) {
+            return;
+        }
+        EquipmentType type = state.equipped().get();
+        ChimeraState updated = state.withEquipped(Optional.empty());
+        player.setAttached(ChimeraRegistries.CHIMERA_STATE, updated);
+        if (!player.isCreative()) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(type.item()), Prediction.PREDICTED);
+        }
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.SADDLE_UNEQUIP.value(), SoundSource.PLAYERS, 0.9f, 1.0f);
+        player.sendOverlayMessage(
+                Component.literal("Unequipped " + type.displayName() + ".")
+                        .withStyle(ChatFormatting.AQUA)
+        );
+    }
+
+    /**
+     * Auto-unequips and refunds the Equipment slot whenever a Torso graft is purged or replaced
+     * with an incompatible genome.
+     */
+    public static ChimeraState validateEquipmentForTorso(ServerPlayer player, ChimeraState state) {
+        if (state.equipped().isEmpty()) {
+            return state;
+        }
+        EquipmentType type = state.equipped().get();
+        GraftEntry torso = state.get(BodySlot.TORSO);
+        if (torso != null && type.isCompatibleWith(torso.genome())) {
+            return state;
+        }
+        ChimeraState cleaned = state.withEquipped(Optional.empty());
+        player.setAttached(ChimeraRegistries.CHIMERA_STATE, cleaned);
+        if (!player.isCreative()) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(type.item()), Prediction.PREDICTED);
+        }
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.SADDLE_UNEQUIP.value(), SoundSource.PLAYERS, 0.85f, 0.95f);
+        player.sendOverlayMessage(
+                Component.literal(type.displayName() + " unequipped — incompatible Torso.")
+                        .withStyle(ChatFormatting.YELLOW)
+        );
+        return cleaned;
+    }
+
+    /**
+     * Creative-only full purge of Dark Ooze Corruption (triggered by {@code DarkOozeCleanserItem}).
+     */
+    public static void purgeDarkOozeCorruption(ServerPlayer player) {
+        PENDING_OOZE_MORPHS.remove(player.getUUID());
+        ChimeraState current = ChimeraRegistries.getState(player);
+        ChimeraState cleaned = current.withCorruptionPurged();
+        player.setAttached(ChimeraRegistries.CHIMERA_STATE, cleaned);
+        if (PlayerShape.getCurrentShape(player) != null) {
+            PlayerShape.updateShapes(player, null);
+        }
+        reconcilePlayerState(player, ChimeraGuard.isSuppressed(player));
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.2f);
+        player.sendOverlayMessage(
+                Component.literal("Ooze Corruption purged! (0%)")
+                        .withStyle(ChatFormatting.AQUA)
+        );
+    }
+
+    /**
+     * Triggered by {@code ChimeraOozeMorphPayload} from {@code ChimeraOozeMorphScreen}:
+     * unmorphs immediately with a 1.5s receding ooze pulse (when {@code targetOpt} is empty),
+     * or starts a 3-stage 2.5s engulfing morph-in transition into the chosen absorbed genome (+5 Corruption
+     * to the dominant active Ooze variant).
+     */
+    public static void handleOozeMorphRequest(ServerPlayer player, Optional<Genome> targetOpt) {
+        if (!player.isAlive()) {
+            return;
+        }
+        ChimeraState state = ChimeraRegistries.getState(player);
+        if (!state.hasAnyCorruption()) {
+            player.sendOverlayMessage(
+                    Component.literal("Ooze Corruption is required to assume absorbed forms.")
+                            .withStyle(ChatFormatting.GRAY)
+            );
+            return;
+        }
+
+        OozeVariant variant = state.dominantOozeVariant();
+        UUID uuid = player.getUUID();
+        if (PENDING_OOZE_MORPHS.containsKey(uuid)) {
+            player.sendOverlayMessage(
+                    Component.literal(variant.displayName() + " transformation already in progress...")
+                            .withStyle(variant.chatPrimary())
+            );
+            return;
+        }
+
+        // Unmorph back to human (free) + 1.5s receding ooze visual & particle burst
+        if (targetOpt.isEmpty()) {
+            if (PlayerShape.getCurrentShape(player) == null) {
+                player.sendOverlayMessage(
+                        Component.literal("Already in human form.").withStyle(ChatFormatting.GRAY)
+                );
+                return;
+            }
+            PlayerShape.updateShapes(player, null);
+            reconcilePlayerState(player, ChimeraGuard.isSuppressed(player));
+            playOozeTransitionSounds(player, true, variant);
+            emitUnmorphParticles(player, variant);
+            broadcastOozeTransition(player, true, OOZE_TRANSITION_UNMORPH_TICKS, Optional.empty(), variant);
+            player.sendOverlayMessage(
+                    Component.literal("The " + variant.displayName() + " recedes — returned to human form.")
+                            .withStyle(variant.chatSecondary())
+            );
+            return;
+        }
+
+        Genome target = targetOpt.get();
+        if (!target.isCraftableGenome() || !state.absorbedHistory().contains(target)) {
+            player.sendOverlayMessage(
+                    Component.literal("The " + variant.displayName() + " has not absorbed " + target.displayName() + " yet.")
+                            .withStyle(ChatFormatting.RED)
+            );
+            return;
+        }
+
+        long now = player.level().getServer().getTickCount();
+        PENDING_OOZE_MORPHS.put(uuid, new PendingOozeMorph(target, variant, now, now + OOZE_TRANSITION_MORPH_TICKS));
+        playOozeTransitionSounds(player, false, variant);
+        emitSwirlParticles(player, 0.1, variant);
+        broadcastOozeTransition(player, false, OOZE_TRANSITION_MORPH_TICKS, Optional.of(target), variant);
+        player.sendOverlayMessage(
+                Component.literal(variant.displayName() + " seeping across your limbs...")
+                        .withStyle(variant.chatPrimary())
+        );
+    }
+
+    private static void tickPendingOozeMorph(ServerPlayer player, PendingOozeMorph pending, long tick) {
+        long elapsed = tick - pending.startTick;
+        double progress = Math.max(0.0, Math.min(1.0, elapsed / (double) OOZE_TRANSITION_MORPH_TICKS));
+        OozeVariant variant = pending.variant;
+
+        // Swirling ooze particles every 3 ticks (adapted from BioSplice's MorphVisualEffects)
+        if ((elapsed % 3L) == 0L) {
+            emitSwirlParticles(player, progress, variant);
+        }
+
+        // Stage 2 (30% = 0.75s): Reshaping + midpoint squelch
+        if (!pending.stage2Sent && progress >= 0.30) {
+            pending.stage2Sent = true;
+            ServerLevel level = player.level();
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 0.75f,
+                    variant == OozeVariant.WHITE ? 0.95f : 0.55f);
+            player.sendOverlayMessage(
+                    Component.literal(variant.displayName() + " reshaping your form (" + pending.target.displayName() + ")...")
+                            .withStyle(variant.chatPrimary())
+            );
+        }
+
+        // Stage 3 (75% = 1.88s): Consumed
+        if (!pending.stage3Sent && progress >= 0.75) {
+            pending.stage3Sent = true;
+            player.sendOverlayMessage(
+                    Component.literal(variant.displayName() + " consuming your form (" + pending.target.displayName() + ")...")
+                            .withStyle(variant.chatPrimary())
+            );
+        }
+    }
+
+    private static void completePendingOozeMorph(ServerPlayer player, PendingOozeMorph pending) {
+        ChimeraState state = ChimeraRegistries.getState(player);
+        if (!state.hasAnyCorruption() || !player.isAlive()) {
+            return;
+        }
+        Genome target = pending.target;
+        OozeVariant variant = pending.variant;
+        EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getValue(
+                Identifier.withDefaultNamespace(target.getSerializedName()));
+        Entity created = entityType.create(player.level(), EntitySpawnReason.COMMAND);
+        if (!(created instanceof LivingEntity living)) {
+            player.sendOverlayMessage(
+                    Component.literal("Could not form absorbed shape: " + target.displayName())
+                            .withStyle(ChatFormatting.RED)
+            );
+            return;
+        }
+
+        boolean changed = PlayerShape.updateShapes(player, living);
+        if (!changed) {
+            player.sendOverlayMessage(
+                    Component.literal("Walkers rejected shape transform for " + target.displayName() + ".")
+                            .withStyle(ChatFormatting.RED)
+            );
+            return;
+        }
+
+        ChimeraState updated = state.withAddedCorruption(variant, OOZE_MORPH_CORRUPTION_COST);
+        player.setAttached(ChimeraRegistries.CHIMERA_STATE, updated);
+        reconcilePlayerState(player, true);
+        emitUnmorphParticles(player, variant);
+
+        player.sendOverlayMessage(
+                Component.literal(variant.displayName() + " Morph: " + target.displayName()
+                                + " — Corruption " + updated.corruption(variant) + "%")
+                        .withStyle(variant.chatPrimary())
+        );
+    }
+
+    private static void emitSwirlParticles(ServerPlayer player, double progress, OozeVariant variant) {
+        ServerLevel level = player.level();
+        double angle = progress * Math.PI * 6.0;
+        double radius = 0.65 - 0.15 * progress;
+        double y = player.getY() + 0.2 + progress * player.getBbHeight();
+        double px = player.getX() + Math.cos(angle) * radius;
+        double pz = player.getZ() + Math.sin(angle) * radius;
+        double ox = player.getX() - Math.cos(angle) * radius;
+        double oz = player.getZ() - Math.sin(angle) * radius;
+
+        level.sendParticles(variant.primaryParticle(), px, y, pz, 3, 0.12, 0.15, 0.12, 0.05);
+        level.sendParticles(variant.secondaryParticle(), ox, y, oz, 2, 0.10, 0.10, 0.10, 0.01);
+        if (progress >= 0.25) {
+            level.sendParticles(variant.stage2Particle(), player.getX(), y, player.getZ(), 2, 0.25, 0.15, 0.25, 0.02);
+        }
+    }
+
+    private static void emitUnmorphParticles(ServerPlayer player, OozeVariant variant) {
+        ServerLevel level = player.level();
+        double cy = player.getY() + player.getBbHeight() * 0.5;
+        level.sendParticles(variant.primaryParticle(), player.getX(), cy, player.getZ(), 14, 0.35, 0.55, 0.35, 0.08);
+        level.sendParticles(variant.secondaryParticle(), player.getX(), cy, player.getZ(), 8, 0.30, 0.45, 0.30, 0.03);
+    }
+
+    private static void playOozeTransitionSounds(ServerPlayer player, boolean receding, OozeVariant variant) {
+        ServerLevel level = player.level();
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 0.85f, variant.squishPitch(receding));
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                variant.secondarySound(), SoundSource.PLAYERS,
+                variant == OozeVariant.WHITE ? 0.45f : 0.50f, variant.secondarySoundPitch(receding));
+    }
+
+    private static void broadcastOozeTransition(
+            ServerPlayer player,
+            boolean receding,
+            int durationTicks,
+            Optional<Genome> target,
+            OozeVariant variant
+    ) {
+        ChimeraOozeTransitionPayload payload =
+                new ChimeraOozeTransitionPayload(player.getId(), receding, durationTicks, target, variant);
+        ServerPlayNetworking.send(player, payload);
+        for (ServerPlayer watcher : PlayerLookup.tracking(player)) {
+            if (watcher != player) {
+                ServerPlayNetworking.send(watcher, payload);
+            }
+        }
+    }
+
+    private static Identifier modifierId(BodySlot slot, Genome genome, ChimeraEffects.Mod mod) {
+        return ChimeraRegistries.id("inject_" + slot.getSerializedName() + "_"
+                + genome.getSerializedName() + "_" + mod.key().toLowerCase(Locale.ROOT));
+    }
+
+    private static void onServerTick(MinecraftServer server) {
+        long tick = server.getTickCount();
+        boolean runPeriodic = (tick % RECONCILE_INTERVAL_TICKS) == 0;
+        boolean runGlow = (tick % BAT_GLOW_INTERVAL_TICKS) == 0;
+        boolean runOozeBlind = (tick % OOZE_BLINDNESS_INTERVAL_TICKS) == 0;
+        boolean runOozeSpread = (tick % OOZE_SPREAD_INTERVAL_TICKS) == 0;
+
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!player.isAlive()) {
+                PENDING_OOZE_MORPHS.remove(player.getUUID());
+                continue;
+            }
+
+            PendingOozeMorph pending = PENDING_OOZE_MORPHS.get(player.getUUID());
+            if (pending != null) {
+                if (tick >= pending.executeAtTick) {
+                    PENDING_OOZE_MORPHS.remove(player.getUUID());
+                    completePendingOozeMorph(player, pending);
+                } else {
+                    tickPendingOozeMorph(player, pending, tick);
+                }
+            }
+
+            ChimeraState state = ChimeraRegistries.getState(player);
+            if (state.isEmpty() && !state.hasAnyCorruption()) {
+                if (runPeriodic) {
+                    reconcilePlayerState(player, true);
+                }
+                continue;
+            }
+
+            boolean suppressed = ChimeraGuard.isSuppressed(player);
+            Boolean prev = LAST_SUPPRESSED.put(player.getUUID(), suppressed);
+            if (prev == null || prev != suppressed) {
+                reconcilePlayerState(player, suppressed);
+            }
+            if (suppressed) {
+                continue;
+            }
+
+            // Bat Legs: responsive per-tick sneak slow-fall if either leg is Bat
+            if (hasGenome(state, BodySlot.LEFT_LEG, Genome.BAT) || hasGenome(state, BodySlot.RIGHT_LEG, Genome.BAT)) {
+                tickBatGlide(player);
+            }
+
+            if (runPeriodic) {
+                reconcilePlayerState(player, false);
+                if (hasGenome(state, BodySlot.HEAD, Genome.AXOLOTL)) {
+                    player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 60, 0, true, false, true));
+                    // >200 ticks so the night-vision fade-out flicker never shows while refreshed
+                    player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));
+                } else if (hasGenome(state, BodySlot.HEAD, Genome.CAT)
+                        || hasGenome(state, BodySlot.HEAD, Genome.ENDER_DRAGON)) {
+                    player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));
+                }
+            }
+
+            if (runGlow && hasGenome(state, BodySlot.HEAD, Genome.BAT)) {
+                pulseBatGlow(player);
+            }
+
+            if (runOozeBlind && (hasGenome(state, BodySlot.HEAD, Genome.DARK_OOZE)
+                    || hasGenome(state, BodySlot.HEAD, Genome.WHITE_OOZE))
+                    && !player.isCreative() && !player.isSpectator()) {
+                player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, OOZE_BLINDNESS_DURATION_TICKS, 0, true, false, false));
+            }
+
+            if (runOozeSpread && state.hasAnyCorruption() && !player.isCreative() && !player.isSpectator()) {
+                ChimeraState spreadState = state;
+                for (OozeVariant variant : OozeVariant.values()) {
+                    if (spreadState.corruption(variant) > 0) {
+                        spreadState = tickOozeSpread(player, spreadState, variant);
+                    }
+                }
+            }
+        }
+    }
+
+    private static ChimeraState tickOozeSpread(ServerPlayer player, ChimeraState state, OozeVariant variant) {
+        List<BodySlot> candidates = new ArrayList<>();
+        for (BodySlot slot : BodySlot.values()) {
+            GraftEntry entry = state.get(slot);
+            if (entry != null && !entry.genome().isOozeGenome()) {
+                candidates.add(slot);
+            }
+        }
+        if (candidates.isEmpty()) {
+            return state;
+        }
+        double chance = state.corruption(variant) / 250.0;
+        if (player.getRandom().nextDouble() >= chance) {
+            return state;
+        }
+        BodySlot victim = candidates.get(player.getRandom().nextInt(candidates.size()));
+        ChimeraState updated = state.withGraft(victim, new GraftEntry(variant.overwriteGenome(), player.level().getGameTime()));
+        player.setAttached(ChimeraRegistries.CHIMERA_STATE, updated);
+        updated = validateEquipmentForTorso(player, updated);
+        reconcilePlayerState(player, false);
+        player.sendOverlayMessage(
+                Component.literal(variant.displayName() + " consumed your " + victim.displayName() + " graft!")
+                        .withStyle(variant.chatPrimary())
+        );
+        return updated;
+    }
+
+    private static void tickBatGlide(ServerPlayer player) {
+        if (!player.onGround()
+                && !player.isInWater()
+                && player.isShiftKeyDown()
+                && player.getDeltaMovement().y < -0.08) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 15, 0, true, false, false));
+        }
+    }
+
+    /** Simple radius scan: makes nearby mobs glow (visible through walls) for a few seconds. */
+    private static void pulseBatGlow(ServerPlayer player) {
+        ServerLevel level = player.level();
+        AABB box = player.getBoundingBox().inflate(BAT_GLOW_RADIUS);
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, box, Mob::isAlive)) {
+            mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, BAT_GLOW_DURATION_TICKS, 0, true, false, false));
+        }
+    }
+
+    private static boolean hasGenome(ChimeraState state, BodySlot slot, Genome genome) {
+        GraftEntry entry = state.get(slot);
+        return entry != null && entry.genome() == genome;
+    }
+
+    private static void syncTransientModifier(
+            ServerPlayer player,
+            ChimeraEffects.Mod mod,
+            Identifier id,
+            boolean active,
+            double potencyScale
+    ) {
+        Holder<Attribute> attribute = mod.attribute();
+        AttributeInstance inst = player.getAttribute(attribute);
+        if (inst == null) {
+            return;
+        }
+        if (active) {
+            double scaledAmount = mod.amount() * potencyScale;
+            AttributeModifier existing = inst.getModifier(id);
+            if (existing == null) {
+                inst.addTransientModifier(new AttributeModifier(id, scaledAmount, mod.operation()));
+            } else if (Math.abs(existing.amount() - scaledAmount) > 1e-6 || existing.operation() != mod.operation()) {
+                inst.removeModifier(id);
+                inst.addTransientModifier(new AttributeModifier(id, scaledAmount, mod.operation()));
+            }
+        } else if (inst.hasModifier(id)) {
+            inst.removeModifier(id);
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:dragon_breath",
+    "biosplice:empty_vial"
+  ],
+  "result": {
+    "id": "biosplice_chimera:dragon_breath_vial",
+    "count": 1
+  }
+}

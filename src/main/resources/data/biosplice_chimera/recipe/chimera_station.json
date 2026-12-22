@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IVI",
+    "CRC",
+    "CCC"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "V": "biosplice:empty_vial",
+    "C": "biosplice:lab_casing",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "biosplice_chimera:chimera_station",
+    "count": 1
+  }
+}

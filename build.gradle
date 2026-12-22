@@ -1,0 +1,87 @@
+plugins {
+    // MC 26.3 is unobfuscated: use 'net.fabricmc.fabric-loom' with NO mappings block.
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+    }
+}
+
+def horizonModsDir = file('../horizon-mods')
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Read-only local reference JARs from sibling ../horizon-mods/
+    // (MC 26.3 JARs are unobfuscated, so standard implementation/compileOnly works directly.)
+    implementation files(
+        new File(horizonModsDir, 'biosplice-0.1.0+26.3.jar'),
+        new File(horizonModsDir, 'walkers-fabric-8.4.0.jar')
+    )
+
+    // Required at runtime by BioSplice/Walkers (drop craftedcore >= 8.3.1 into libs/ to runClient)
+    runtimeOnly files(
+        new File(horizonModsDir, 'pehkui-rebuilt-fabric-3.9.1+26.3.jar'),
+        new File(horizonModsDir, 'azurelib-fabric-26.3-4.1.13.jar')
+    )
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', project.minecraft_version
+    inputs.property 'loader_version', project.loader_version
+
+    filesMatching('fabric.mod.json') {
+        expand(
+            'version': project.version,
+            'minecraft_version': project.minecraft_version,
+            'loader_version': project.loader_version
+        )
+    }
+}
+
+// Client game tests (./gradlew runClientGameTest): launches a real client, opens a world and takes
+// in-game screenshots of graft visuals into build/run/clientGameTest/screenshots/.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'biosplice_chimera_gametest'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 25
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+jar {
+    from('README.md')
+}

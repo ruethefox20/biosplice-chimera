@@ -1,0 +1,1237 @@
+package dev.biosplice.chimera.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.biosplice.chimera.BioSpliceChimeraMod;
+import dev.biosplice.chimera.graft.Genome;
+import dev.biosplice.chimera.state.BodySlot;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.Identifier;
+import org.joml.Matrix4f;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Bakes vanilla mob {@link ModelPart}s directly from MC 26.3's {@link ModelLayers} without needing live entities,
+ * computes exact cuboid bounding boxes, and caches normalized replacement/additive limb entries for all
+ * 31 craftable Chimera genomes (29 BioSplice genomes + Fox + Ender Dragon).
+ *
+ * <p>Slots with a true 3D volumetric mob part set {@code hidePlayerPart = true} (hiding the vanilla player limb
+ * in {@code ChimeraPlayerModelMixin}); limbless mobs and zero-thickness 2D planes use {@code hidePlayerPart = false}
+ * so the real vanilla mob geometry attaches cleanly without leaving invisible player limbs.
+ */
+public final class VanillaMobPartCache {
+    public enum AnimKind {
+        NONE,
+        TAIL,
+        TAIL_CHAIN,
+        WING_LEFT,
+        WING_RIGHT,
+        EAR_HEAD
+    }
+
+    public record ResolvedLimb(
+            ModelPart part,
+            Identifier texture,
+            boolean hidePlayerPart,
+            float scaleX,
+            float scaleY,
+            float scaleZ,
+            float rotXDeg,
+            float rotYDeg,
+            float rotZDeg,
+            float centerX,
+            float centerY,
+            float centerZ,
+            float targetX,
+            float targetY,
+            float targetZ,
+            AnimKind animKind,
+            int chainIndex,
+            ModelPart leftEar,
+            ModelPart rightEar
+    ) {
+        public ResolvedLimb withAnim(AnimKind kind, int chainIdx) {
+            return new ResolvedLimb(part, texture, hidePlayerPart,
+                    scaleX, scaleY, scaleZ, rotXDeg, rotYDeg, rotZDeg,
+                    centerX, centerY, centerZ, targetX, targetY, targetZ,
+                    kind, chainIdx, leftEar, rightEar);
+        }
+
+        public ResolvedLimb withEars(ModelPart left, ModelPart right) {
+            return new ResolvedLimb(part, texture, hidePlayerPart,
+                    scaleX, scaleY, scaleZ, rotXDeg, rotYDeg, rotZDeg,
+                    centerX, centerY, centerZ, targetX, targetY, targetZ,
+                    AnimKind.EAR_HEAD, chainIndex, left, right);
+        }
+
+        /** Applies normalization (center -> scale -> orient -> place at target player limb center) in pixel space. */
+        public void applyTransform(PoseStack poseStack) {
+            final float px = 1.0f / 16.0f;
+            poseStack.translate(targetX * px, targetY * px, targetZ * px);
+            if (rotXDeg != 0f || rotYDeg != 0f || rotZDeg != 0f) {
+                Matrix4f rot = new Matrix4f();
+                if (rotXDeg != 0f) rot.rotate(Axis.XP.rotationDegrees(rotXDeg));
+                if (rotYDeg != 0f) rot.rotate(Axis.YP.rotationDegrees(rotYDeg));
+                if (rotZDeg != 0f) rot.rotate(Axis.ZP.rotationDegrees(rotZDeg));
+                poseStack.mulPose(rot);
+            }
+            poseStack.scale(scaleX, scaleY, scaleZ);
+            poseStack.translate(-centerX * px, -centerY * px, -centerZ * px);
+        }
+    }
+
+    // Verified MC 26.3 vanilla entity textures
+    private static final Identifier TEX_AXOLOTL = tex("axolotl/axolotl_lucy.png");
+    private static final Identifier TEX_BAT = tex("bat/bat.png");
+    private static final Identifier TEX_FROG = tex("frog/frog_temperate.png");
+    private static final Identifier TEX_PARROT = tex("parrot/parrot_red_blue.png");
+    private static final Identifier TEX_CAT = tex("cat/cat_tabby.png");
+    private static final Identifier TEX_WOLF = tex("wolf/wolf.png");
+    private static final Identifier TEX_GUARDIAN = tex("guardian/guardian.png");
+    private static final Identifier TEX_ELDER_GUARDIAN = tex("guardian/guardian_elder.png");
+    private static final Identifier TEX_ALLAY = tex("allay/allay.png");
+    private static final Identifier TEX_DOLPHIN = tex("dolphin/dolphin.png");
+    private static final Identifier TEX_DONKEY = tex("horse/donkey.png");
+    private static final Identifier TEX_HORSE = tex("horse/horse_chestnut.png");
+    private static final Identifier TEX_CAMEL = tex("camel/camel.png");
+    private static final Identifier TEX_LLAMA = tex("llama/llama_creamy.png");
+    private static final Identifier TEX_VEX = tex("illager/vex.png");
+    private static final Identifier TEX_ENDERMITE = tex("endermite/endermite.png");
+    private static final Identifier TEX_POLAR_BEAR = tex("bear/polarbear.png");
+    private static final Identifier TEX_PANDA = tex("panda/panda.png");
+    private static final Identifier TEX_CHICKEN = tex("chicken/chicken_temperate.png");
+    private static final Identifier TEX_BLAZE = tex("blaze/blaze.png");
+    private static final Identifier TEX_SQUID = tex("squid/squid.png");
+    private static final Identifier TEX_SALMON = tex("fish/salmon.png");
+    private static final Identifier TEX_PUFFERFISH = tex("fish/pufferfish.png");
+    private static final Identifier TEX_RABBIT = tex("rabbit/rabbit_brown.png");
+    private static final Identifier TEX_ARMADILLO = tex("armadillo/armadillo.png");
+    private static final Identifier TEX_SPIDER = tex("spider/spider.png");
+    private static final Identifier TEX_COW = tex("cow/cow_temperate.png");
+    private static final Identifier TEX_SLIME = tex("slime/slime.png");
+    private static final Identifier TEX_ENDERMAN = tex("enderman/enderman.png");
+    private static final Identifier TEX_FOX = tex("fox/fox.png");
+    private static final Identifier TEX_PIG = tex("pig/pig_temperate.png");
+    private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
+    private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
+    private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
+
+    private static final Map<Genome, Map<BodySlot, List<ResolvedLimb>>> CACHE = new EnumMap<>(Genome.class);
+    private static ResolvedLimb pigSaddleLimb;
+    private static ResolvedLimb horseSaddleLimb;
+    private static boolean initialized = false;
+
+    private VanillaMobPartCache() {
+    }
+
+    private static Identifier tex(String subPath) {
+        return Identifier.withDefaultNamespace("textures/entity/" + subPath);
+    }
+
+    public static void init(EntityRendererProvider.Context context) {
+        if (initialized || context == null) {
+            return;
+        }
+        initialized = true;
+        CACHE.clear();
+        try {
+            // Verified test trio
+            registerSpider(context);
+            registerWolf(context);
+            registerGuardianFamily(context, Genome.GUARDIAN, ModelLayers.GUARDIAN, TEX_GUARDIAN);
+            registerGuardianFamily(context, Genome.ELDER_GUARDIAN, ModelLayers.ELDER_GUARDIAN, TEX_ELDER_GUARDIAN);
+
+            // Clean 1:1 quadrupeds & humanoids (incl. Fox)
+            registerFox(context);
+            registerCat(context);
+            registerEquine(context, Genome.HORSE, ModelLayers.HORSE, TEX_HORSE);
+            registerEquine(context, Genome.DONKEY, ModelLayers.DONKEY, TEX_DONKEY);
+            registerCamel(context);
+            registerLlama(context);
+            registerCow(context);
+            registerPig(context);
+            registerPolarBear(context);
+            registerPanda(context);
+            registerRabbit(context);
+            registerFrog(context);
+            registerEnderman(context);
+
+            // Fliers, swimmers, arachnid/limbless & additive fallbacks
+            registerAxolotl(context);
+            registerBat(context);
+            registerParrot(context);
+            registerChicken(context);
+            registerSpiritFlier(context, Genome.ALLAY, ModelLayers.ALLAY, TEX_ALLAY);
+            registerSpiritFlier(context, Genome.VEX, ModelLayers.VEX, TEX_VEX);
+            registerDolphin(context);
+            registerSquid(context);
+            registerSalmon(context);
+            registerPufferfish(context);
+            registerBlaze(context);
+            registerEndermite(context);
+            registerArmadillo(context);
+            registerSlime(context);
+            registerEnderDragon(context);
+            registerSaddles(context);
+
+            BioSpliceChimeraMod.LOGGER.info("Baked vanilla mob limb replacements for {} genomes.", CACHE.size());
+        } catch (Throwable t) {
+            BioSpliceChimeraMod.LOGGER.error("Failed to bake vanilla mob parts for Chimera limb replacement: {}", t.getMessage(), t);
+        }
+    }
+
+    public static List<ResolvedLimb> getAll(BodySlot slot, Genome genome) {
+        if (slot == null || genome == null) {
+            return Collections.emptyList();
+        }
+        Map<BodySlot, List<ResolvedLimb>> bySlot = CACHE.get(genome);
+        if (bySlot == null) {
+            return Collections.emptyList();
+        }
+        List<ResolvedLimb> list = bySlot.get(slot);
+        return list != null ? list : Collections.emptyList();
+    }
+
+    public static boolean shouldHidePlayerPart(BodySlot slot, Genome genome) {
+        for (ResolvedLimb limb : getAll(slot, genome)) {
+            if (limb.hidePlayerPart()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Returns the baked vanilla saddle overlay for the given saddle-eligible Torso genome. */
+    public static ResolvedLimb getSaddleFor(Genome torsoGenome) {
+        if (torsoGenome == Genome.PIG) {
+            return pigSaddleLimb;
+        }
+        if (torsoGenome == Genome.HORSE || torsoGenome == Genome.DONKEY || torsoGenome == Genome.CAMEL) {
+            return horseSaddleLimb;
+        }
+        return null;
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Verified Test Trio + Elder Guardian
+    // -------------------------------------------------------------------------
+
+    private static void registerSpider(EntityRendererProvider.Context ctx) {
+        put(Genome.SPIDER, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.SPIDER, "head"), TEX_SPIDER, true,
+                        8f, 8f, 8f, 0f, 0f, 0f, 0f, -4f, 0f, false));
+        put(Genome.SPIDER, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.SPIDER, "body0"), TEX_SPIDER, true,
+                        8f, 11f, 5f, 0f, 0f, 0f, 0f, 6f, 0f, false));
+        put(Genome.SPIDER, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.SPIDER, "left_front_leg"), TEX_SPIDER, true,
+                        0.75f, 1.35f, 1.35f, 0f, 0f, 90f, 1.0f, 4.0f, 0f));
+        put(Genome.SPIDER, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.SPIDER, "right_front_leg"), TEX_SPIDER, true,
+                        0.75f, 1.35f, 1.35f, 0f, 0f, -90f, -1.0f, 4.0f, 0f));
+        put(Genome.SPIDER, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.SPIDER, "left_hind_leg"), TEX_SPIDER, true,
+                        0.75f, 1.45f, 1.45f, 0f, 0f, 90f, 0.0f, 6.0f, 0f));
+        put(Genome.SPIDER, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.SPIDER, "right_hind_leg"), TEX_SPIDER, true,
+                        0.75f, 1.45f, 1.45f, 0f, 0f, -90f, 0.0f, 6.0f, 0f));
+        put(Genome.SPIDER, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.SPIDER, "body1"), TEX_SPIDER, false,
+                        0.68f, 0.68f, 0.68f, -12f, 0f, 0f, 0f, 9.5f, 6.2f));
+    }
+
+    private static void registerWolf(EntityRendererProvider.Context ctx) {
+        put(Genome.WOLF, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.WOLF, "head"), TEX_WOLF, true,
+                        8.5f, 8.5f, 8.5f, 0f, 0f, 0f, 0f, -4f, -0.5f, true));
+        put(Genome.WOLF, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.WOLF, "body"), TEX_WOLF, true,
+                        8f, 12f, 5.5f, 0f, 0f, 0f, 0f, 6f, 0f, false));
+        put(Genome.WOLF, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.WOLF, "left_front_leg"), TEX_WOLF, true,
+                        1.45f, 1.40f, 1.45f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.WOLF, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.WOLF, "right_front_leg"), TEX_WOLF, true,
+                        1.45f, 1.40f, 1.45f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.WOLF, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.WOLF, "left_hind_leg"), TEX_WOLF, true,
+                        1.55f, 1.48f, 1.55f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.WOLF, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.WOLF, "right_hind_leg"), TEX_WOLF, true,
+                        1.55f, 1.48f, 1.55f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.WOLF, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.WOLF, "tail"), TEX_WOLF, false,
+                        1.15f, 1.15f, 1.15f, 58f, 0f, 0f, 0f, 10.5f, 5.2f));
+    }
+
+    private static void registerGuardianFamily(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        ModelPart headCopy = hideChildren(bakeChild(ctx, layer, "head"), "tail0");
+        put(genome, BodySlot.HEAD,
+                buildManual(headCopy, tex, true, 0.52f, 0.52f, 0.52f, 0f, 0f, 0f, 0f, -4.2f, 0f));
+
+        ModelPart torsoCopy = hideChildren(bakeChild(ctx, layer, "head"), "tail0");
+        put(genome, BodySlot.TORSO,
+                buildManual(torsoCopy, tex, true, 0.50f, 0.65f, 0.36f, 0f, 0f, 0f, 0f, 6.0f, 0f));
+
+        put(genome, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, layer, "head", "spike0"), tex, false, 0.70f, 0.70f, 0.70f, 0f, 0f, -65f, 3.0f, 5.0f, 0f));
+        put(genome, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, layer, "head", "spike1"), tex, false, 0.70f, 0.70f, 0.70f, 0f, 0f, 65f, -3.0f, 5.0f, 0f));
+        put(genome, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, layer, "head", "spike2"), tex, false, 0.72f, 0.72f, 0.72f, 0f, 0f, -70f, 2.4f, 7.0f, 0f));
+        put(genome, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, layer, "head", "spike3"), tex, false, 0.72f, 0.72f, 0.72f, 0f, 0f, 70f, -2.4f, 7.0f, 0f));
+        put(genome, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, layer, "head", "tail0"), tex, false, 0.68f, 0.68f, 0.68f, 0f, 0f, 0f, 0f, 9.8f, 7.0f));
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Clean 1:1 Quadrupeds & Humanoids (incl. Fox)
+    // -------------------------------------------------------------------------
+
+    private static void registerFox(EntityRendererProvider.Context ctx) {
+        // Fox: head(8x6x6)+nose+ears, body(6x11x6), legs(2x6x2), body/tail(4x9x5)
+        put(Genome.FOX, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.FOX, "head"), TEX_FOX, true,
+                        8.5f, 8.0f, 8.5f, 0f, 0f, 0f, 0f, -4.0f, -0.5f, true));
+        put(Genome.FOX, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, ModelLayers.FOX, "body"), "tail"), TEX_FOX, true,
+                        8f, 12f, 5.5f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.FOX, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.FOX, "left_front_leg"), TEX_FOX, true,
+                        1.45f, 1.75f, 1.45f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.FOX, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.FOX, "right_front_leg"), TEX_FOX, true,
+                        1.45f, 1.75f, 1.45f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.FOX, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.FOX, "left_hind_leg"), TEX_FOX, true,
+                        1.55f, 1.85f, 1.55f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.FOX, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.FOX, "right_hind_leg"), TEX_FOX, true,
+                        1.55f, 1.85f, 1.55f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.FOX, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.FOX, "body", "tail"), TEX_FOX, false,
+                        0.95f, 0.95f, 0.95f, 65f, 0f, 0f, 0f, 10.2f, 6.0f));
+    }
+
+    private static void registerCat(EntityRendererProvider.Context ctx) {
+        put(Genome.CAT, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.CAT, "head"), TEX_CAT, true,
+                        8.2f, 8.2f, 8.2f, 0f, 0f, 0f, 0f, -4.0f, 0f, true));
+        put(Genome.CAT, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.CAT, "body"), TEX_CAT, true,
+                        7.5f, 12f, 5.0f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.CAT, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.CAT, "left_front_leg"), TEX_CAT, true,
+                        1.35f, 1.15f, 1.35f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.CAT, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.CAT, "right_front_leg"), TEX_CAT, true,
+                        1.35f, 1.15f, 1.35f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.CAT, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.CAT, "left_hind_leg"), TEX_CAT, true,
+                        1.45f, 1.80f, 1.45f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.CAT, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.CAT, "right_hind_leg"), TEX_CAT, true,
+                        1.45f, 1.80f, 1.45f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.CAT, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.CAT, "tail1"), TEX_CAT, false,
+                        1.15f, 1.25f, 1.15f, 70f, 0f, 0f, 0f, 9.8f, 6.0f));
+    }
+
+    private static void registerEquine(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        put(genome, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, layer, "head_parts"), tex, true,
+                        8.0f, 9.0f, 9.0f, 0f, 0f, 0f, 0f, -4.5f, -1.0f, true));
+        put(genome, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, layer, "body"), "tail", "left_chest", "right_chest"), tex, true,
+                        8.5f, 12f, 5.5f, 90f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(genome, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, layer, "left_front_leg"), tex, true, 0.90f, 1.05f, 0.90f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(genome, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, layer, "right_front_leg"), tex, true, 0.90f, 1.05f, 0.90f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(genome, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, layer, "left_hind_leg"), tex, true, 0.95f, 1.08f, 0.95f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(genome, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, layer, "right_hind_leg"), tex, true, 0.95f, 1.08f, 0.95f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(genome, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, layer, "body", "tail"), tex, false, 0.80f, 0.80f, 0.80f, 32f, 0f, 0f, 0f, 11.0f, 4.2f));
+    }
+
+    private static void registerCamel(EntityRendererProvider.Context ctx) {
+        put(Genome.CAMEL, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.CAMEL, "body", "head"), TEX_CAMEL, true,
+                        9.0f, 9.5f, 10.0f, 0f, 0f, 0f, 0f, -4.5f, -1.5f, true));
+        put(Genome.CAMEL, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, ModelLayers.CAMEL, "body"), "head", "tail"), TEX_CAMEL, true,
+                        8.5f, 12f, 6.0f, 90f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.CAMEL, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.CAMEL, "left_front_leg"), TEX_CAMEL, true, 0.72f, 0.56f, 0.72f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.CAMEL, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.CAMEL, "right_front_leg"), TEX_CAMEL, true, 0.72f, 0.56f, 0.72f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.CAMEL, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.CAMEL, "left_hind_leg"), TEX_CAMEL, true, 0.78f, 0.57f, 0.78f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.CAMEL, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.CAMEL, "right_hind_leg"), TEX_CAMEL, true, 0.78f, 0.57f, 0.78f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.CAMEL, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.CAMEL, "body", "tail"), TEX_CAMEL, false, 0.85f, 0.80f, 0.85f, 25f, 0f, 0f, 0f, 11.2f, 3.8f));
+    }
+
+    private static void registerLlama(EntityRendererProvider.Context ctx) {
+        put(Genome.LLAMA, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.LLAMA, "head"), TEX_LLAMA, true,
+                        8.5f, 10.5f, 8.5f, 0f, 0f, 0f, 0f, -5.0f, -0.5f, true));
+        put(Genome.LLAMA, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.LLAMA, "body"), TEX_LLAMA, true,
+                        8.5f, 12f, 5.5f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.LLAMA, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.LLAMA, "left_front_leg"), TEX_LLAMA, true, 0.88f, 0.84f, 0.88f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.LLAMA, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.LLAMA, "right_front_leg"), TEX_LLAMA, true, 0.88f, 0.84f, 0.88f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.LLAMA, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.LLAMA, "left_hind_leg"), TEX_LLAMA, true, 0.92f, 0.86f, 0.92f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.LLAMA, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.LLAMA, "right_hind_leg"), TEX_LLAMA, true, 0.92f, 0.86f, 0.92f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        // LlamaModel has no tail part -> falls through cleanly to ChimeraAttachmentGeometry stub tail
+    }
+
+    private static void registerCow(EntityRendererProvider.Context ctx) {
+        put(Genome.COW, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.COW, "head"), TEX_COW, true,
+                        8.5f, 8.5f, 8.0f, 0f, 0f, 0f, 0f, -4.0f, -0.5f, true));
+        // Strip CowModel's secondary udder cube (/body[1], 4x6x1 at z:-8..-7) so the humanoid torso shows clean hide only
+        put(Genome.COW, BodySlot.TORSO,
+                buildFit(keepOnlyFirstCube(bakeChild(ctx, ModelLayers.COW, "body")), TEX_COW, true,
+                        8.5f, 12f, 5.5f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.COW, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.COW, "left_front_leg"), TEX_COW, true, 0.92f, 0.96f, 0.92f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.COW, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.COW, "right_front_leg"), TEX_COW, true, 0.92f, 0.96f, 0.92f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.COW, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.COW, "left_hind_leg"), TEX_COW, true, 0.96f, 1.00f, 0.96f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.COW, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.COW, "right_hind_leg"), TEX_COW, true, 0.96f, 1.00f, 0.96f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        // CowModel has no tail part -> falls through to ChimeraAttachmentGeometry tufted cow tail
+    }
+
+    private static void registerPig(EntityRendererProvider.Context ctx) {
+        // Pig: head(8x8x8)+snout(4x3x1), single clean body(10x16x8), legs(4x6x4)
+        put(Genome.PIG, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.PIG, "head"), TEX_PIG, true,
+                        8.5f, 8.5f, 9.0f, 0f, 0f, 0f, 0f, -4.0f, -0.5f, true));
+        put(Genome.PIG, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.PIG, "body"), TEX_PIG, true,
+                        8.5f, 12.0f, 5.5f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.PIG, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.PIG, "left_front_leg"), TEX_PIG, true, 0.92f, 1.70f, 0.92f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.PIG, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.PIG, "right_front_leg"), TEX_PIG, true, 0.92f, 1.70f, 0.92f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.PIG, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.PIG, "left_hind_leg"), TEX_PIG, true, 0.96f, 1.80f, 0.96f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.PIG, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.PIG, "right_hind_leg"), TEX_PIG, true, 0.96f, 1.80f, 0.96f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        // PigModel has no tail part -> falls through to ChimeraAttachmentGeometry curly pink stub tail
+    }
+
+    private static void registerSaddles(EntityRendererProvider.Context ctx) {
+        // Pig Saddle: ModelLayers.PIG_SADDLE /body wraps cleanly over the Pig Torso
+        pigSaddleLimb = buildFit(bakeChild(ctx, ModelLayers.PIG_SADDLE, "body"), TEX_PIG_SADDLE, false,
+                8.9f, 12.4f, 5.9f, 0f, 0f, 0f, 0f, 6.0f, 0f, false);
+        // Horse/Donkey/Camel Saddle: standalone /body/saddle (10x9x9) oriented upright over equine/camel torso
+        horseSaddleLimb = buildFit(bakeChild(ctx, ModelLayers.HORSE_SADDLE, "body", "saddle"), TEX_HORSE_SADDLE, false,
+                8.9f, 7.6f, 6.1f, 90f, 0f, 0f, 0f, 5.5f, 0.25f, false);
+    }
+
+    private static void registerPolarBear(EntityRendererProvider.Context ctx) {
+        put(Genome.POLAR_BEAR, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.POLAR_BEAR, "head"), TEX_POLAR_BEAR, true,
+                        8.5f, 8.5f, 9.0f, 0f, 0f, 0f, 0f, -4.0f, -0.5f, true));
+        put(Genome.POLAR_BEAR, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.POLAR_BEAR, "body"), TEX_POLAR_BEAR, true,
+                        8.8f, 12f, 6.0f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.POLAR_BEAR, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.POLAR_BEAR, "left_front_leg"), TEX_POLAR_BEAR, true, 0.92f, 1.15f, 0.72f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.POLAR_BEAR, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.POLAR_BEAR, "right_front_leg"), TEX_POLAR_BEAR, true, 0.92f, 1.15f, 0.72f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.POLAR_BEAR, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.POLAR_BEAR, "left_hind_leg"), TEX_POLAR_BEAR, true, 0.95f, 1.18f, 0.65f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.POLAR_BEAR, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.POLAR_BEAR, "right_hind_leg"), TEX_POLAR_BEAR, true, 0.95f, 1.18f, 0.65f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        // PolarBearModel has no tail part -> falls through to stub tail
+    }
+
+    private static void registerPanda(EntityRendererProvider.Context ctx) {
+        put(Genome.PANDA, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.PANDA, "head"), TEX_PANDA, true,
+                        9.0f, 8.5f, 8.5f, 0f, 0f, 0f, 0f, -4.0f, 0f, true));
+        put(Genome.PANDA, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.PANDA, "body"), TEX_PANDA, true,
+                        8.8f, 12f, 6.0f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.PANDA, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.PANDA, "left_front_leg"), TEX_PANDA, true, 0.68f, 1.25f, 0.68f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.PANDA, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.PANDA, "right_front_leg"), TEX_PANDA, true, 0.68f, 1.25f, 0.68f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.PANDA, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.PANDA, "left_hind_leg"), TEX_PANDA, true, 0.70f, 1.30f, 0.70f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.PANDA, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.PANDA, "right_hind_leg"), TEX_PANDA, true, 0.70f, 1.30f, 0.70f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        // PandaModel has no tail part -> falls through to stub tail
+    }
+
+    private static void registerRabbit(EntityRendererProvider.Context ctx) {
+        put(Genome.RABBIT, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.RABBIT, "body", "head"), TEX_RABBIT, true,
+                        8.0f, 10.0f, 8.0f, 0f, 0f, 0f, 0f, -5.0f, 0f, true));
+        put(Genome.RABBIT, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, ModelLayers.RABBIT, "body"), "head", "tail", "frontlegs"), TEX_RABBIT, true,
+                        8.0f, 11.5f, 5.5f, 90f, 0f, 0f, 0f, 6.0f, 0f, false));
+        // Rabbit front legs are small (2x4x2) -> capped scale at 1.85x
+        put(Genome.RABBIT, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.RABBIT, "body", "frontlegs", "left_front_leg"), TEX_RABBIT, true,
+                        1.45f, 1.85f, 1.45f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.RABBIT, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.RABBIT, "body", "frontlegs", "right_front_leg"), TEX_RABBIT, true,
+                        1.45f, 1.85f, 1.45f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.RABBIT, BodySlot.LEFT_LEG,
+                buildFit(bakeChild(ctx, ModelLayers.RABBIT, "backlegs", "left_hind_leg"), TEX_RABBIT, true,
+                        4.0f, 11.0f, 5.0f, 0f, 0f, 0f, 0.0f, 6.0f, 0f, false));
+        put(Genome.RABBIT, BodySlot.RIGHT_LEG,
+                buildFit(bakeChild(ctx, ModelLayers.RABBIT, "backlegs", "right_hind_leg"), TEX_RABBIT, true,
+                        4.0f, 11.0f, 5.0f, 0f, 0f, 0f, 0.0f, 6.0f, 0f, false));
+        put(Genome.RABBIT, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.RABBIT, "body", "tail"), TEX_RABBIT, false,
+                        1.0f, 1.0f, 1.0f, 0f, 0f, 0f, 0f, 10.2f, 3.6f));
+    }
+
+    private static void registerFrog(EntityRendererProvider.Context ctx) {
+        put(Genome.FROG, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.FROG, "root", "body", "head"), TEX_FROG, true,
+                        8.5f, 7.5f, 9.0f, 0f, 0f, 0f, 0f, -4.0f, 0f, true));
+        put(Genome.FROG, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, ModelLayers.FROG, "root", "body"),
+                                "head", "left_arm", "right_arm", "tongue", "croaking_body"), TEX_FROG, true,
+                        8.0f, 11.5f, 5.0f, 90f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.FROG, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.FROG, "root", "body", "left_arm"), TEX_FROG, true,
+                        1.25f, 1.85f, 1.10f, 0f, 0f, 0f, 1.0f, 4.5f, 0f));
+        put(Genome.FROG, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.FROG, "root", "body", "right_arm"), TEX_FROG, true,
+                        1.25f, 1.85f, 1.10f, 0f, 0f, 0f, -1.0f, 4.5f, 0f));
+        put(Genome.FROG, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.FROG, "root", "left_leg"), TEX_FROG, true,
+                        1.15f, 1.85f, 1.05f, 0f, 0f, 0f, 0.0f, 6.5f, 0f));
+        put(Genome.FROG, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.FROG, "root", "right_leg"), TEX_FROG, true,
+                        1.15f, 1.85f, 1.05f, 0f, 0f, 0f, 0.0f, 6.5f, 0f));
+        // FrogModel has no tail part -> falls through to stub tail
+    }
+
+    private static void registerEnderman(EntityRendererProvider.Context ctx) {
+        // Enderman: exact 8x8x8 head & 8x12x4 body; documented Y-compression on 2x30x2 arms/legs so they don't sink into floor
+        put(Genome.ENDERMAN, BodySlot.HEAD,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMAN, "head"), TEX_ENDERMAN, true, 1.0f, 1.0f, 1.0f, 0f, 0f, 0f, 0f, -4.0f, 0f));
+        put(Genome.ENDERMAN, BodySlot.TORSO,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMAN, "body"), TEX_ENDERMAN, true, 1.0f, 1.0f, 1.0f, 0f, 0f, 0f, 0f, 6.0f, 0f));
+        put(Genome.ENDERMAN, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMAN, "left_arm"), TEX_ENDERMAN, true, 1.30f, 0.42f, 1.30f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.ENDERMAN, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMAN, "right_arm"), TEX_ENDERMAN, true, 1.30f, 0.42f, 1.30f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.ENDERMAN, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMAN, "left_leg"), TEX_ENDERMAN, true, 1.35f, 0.41f, 1.35f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.ENDERMAN, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMAN, "right_leg"), TEX_ENDERMAN, true, 1.35f, 0.41f, 1.35f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        // EndermanModel has no tail -> falls through to void paddle tail
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Fliers, Swimmers, Limbless & Additive Fallback Mobs
+    // -------------------------------------------------------------------------
+
+    private static void registerAxolotl(EntityRendererProvider.Context ctx) {
+        put(Genome.AXOLOTL, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.AXOLOTL, "body", "head"), TEX_AXOLOTL, true,
+                        9.0f, 7.5f, 8.0f, 0f, 0f, 0f, 0f, -4.0f, 0f, true));
+        put(Genome.AXOLOTL, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, ModelLayers.AXOLOTL, "body"),
+                                "head", "tail", "left_front_leg", "right_front_leg", "left_hind_leg", "right_hind_leg"),
+                        TEX_AXOLOTL, true, 8.0f, 11.5f, 5.0f, 90f, 0f, 0f, 0f, 6.0f, 0f, false));
+        // Axolotl legs are 0px-thick 2D planes -> additive forearm/calf fins (keep player limbs visible!)
+        put(Genome.AXOLOTL, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.AXOLOTL, "body", "left_front_leg"), TEX_AXOLOTL, false,
+                        1.10f, 1.10f, 1.10f, 0f, 90f, 0f, 3.0f, 5.0f, 0.5f));
+        put(Genome.AXOLOTL, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.AXOLOTL, "body", "right_front_leg"), TEX_AXOLOTL, false,
+                        1.10f, 1.10f, 1.10f, 0f, -90f, 0f, -3.0f, 5.0f, 0.5f));
+        put(Genome.AXOLOTL, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.AXOLOTL, "body", "left_hind_leg"), TEX_AXOLOTL, false,
+                        1.10f, 1.10f, 1.10f, 0f, 90f, 0f, 2.4f, 7.5f, 0.5f));
+        put(Genome.AXOLOTL, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.AXOLOTL, "body", "right_hind_leg"), TEX_AXOLOTL, false,
+                        1.10f, 1.10f, 1.10f, 0f, -90f, 0f, -2.4f, 7.5f, 0.5f));
+        put(Genome.AXOLOTL, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.AXOLOTL, "body", "tail"), TEX_AXOLOTL, false,
+                        1.0f, 1.1f, 1.0f, -10f, 0f, 0f, 0f, 10.0f, 7.8f));
+    }
+
+    private static void registerBat(EntityRendererProvider.Context ctx) {
+        put(Genome.BAT, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.BAT, "head"), TEX_BAT, true,
+                        8.0f, 8.5f, 7.5f, 0f, 0f, 0f, 0f, -4.2f, 0f, true));
+        put(Genome.BAT, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, ModelLayers.BAT, "body"), "feet", "left_wing", "right_wing"),
+                        TEX_BAT, true, 8.0f, 11.5f, 4.5f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        // Bat wings & feet are 2D planes -> additive overlays on arms/legs/back
+        put(Genome.BAT, BodySlot.LEFT_ARM,
+                withAnim(buildManual(bakeChild(ctx, ModelLayers.BAT, "body", "left_wing"), TEX_BAT, false,
+                        1.0f, 1.0f, 1.0f, 0f, 25f, 0f, 4.5f, 4.0f, 1.5f), AnimKind.WING_LEFT));
+        put(Genome.BAT, BodySlot.RIGHT_ARM,
+                withAnim(buildManual(bakeChild(ctx, ModelLayers.BAT, "body", "right_wing"), TEX_BAT, false,
+                        1.0f, 1.0f, 1.0f, 0f, -25f, 0f, -4.5f, 4.0f, 1.5f), AnimKind.WING_RIGHT));
+        put(Genome.BAT, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.BAT, "body", "feet"), TEX_BAT, false,
+                        1.35f, 1.35f, 1.35f, 0f, 0f, 0f, 0.0f, 11.2f, -1.8f));
+        put(Genome.BAT, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.BAT, "body", "feet"), TEX_BAT, false,
+                        1.35f, 1.35f, 1.35f, 0f, 0f, 0f, 0.0f, 11.2f, -1.8f));
+        put(Genome.BAT, BodySlot.TAIL,
+                withAnim(buildManual(bakeChild(ctx, ModelLayers.BAT, "body", "left_wing"), TEX_BAT, false,
+                        1.25f, 1.25f, 1.25f, 0f, 15f, 0f, 0.0f, 5.0f, 3.0f), AnimKind.WING_LEFT));
+    }
+
+    private static void registerParrot(EntityRendererProvider.Context ctx) {
+        put(Genome.PARROT, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.PARROT, "head"), TEX_PARROT, true,
+                        7.5f, 9.0f, 7.5f, 0f, 0f, 0f, 0f, -4.5f, 0f, true));
+        put(Genome.PARROT, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.PARROT, "body"), TEX_PARROT, true,
+                        7.5f, 11.5f, 5.0f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.PARROT, BodySlot.LEFT_ARM,
+                withAnim(buildManual(bakeChild(ctx, ModelLayers.PARROT, "left_wing"), TEX_PARROT, true,
+                        1.65f, 1.85f, 1.35f, 0f, 0f, 0f, 1.0f, 4.0f, 0f), AnimKind.WING_LEFT));
+        put(Genome.PARROT, BodySlot.RIGHT_ARM,
+                withAnim(buildManual(bakeChild(ctx, ModelLayers.PARROT, "right_wing"), TEX_PARROT, true,
+                        1.65f, 1.85f, 1.35f, 0f, 0f, 0f, -1.0f, 4.0f, 0f), AnimKind.WING_RIGHT));
+        // Parrot legs are tiny 1x2x1 -> additive talons capped at 1.85x (keeps player legs visible, avoids 6x blocky stretch)
+        put(Genome.PARROT, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.PARROT, "left_leg"), TEX_PARROT, false,
+                        1.85f, 1.85f, 1.85f, 0f, 0f, 0f, 0.0f, 10.6f, -2.2f));
+        put(Genome.PARROT, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.PARROT, "right_leg"), TEX_PARROT, false,
+                        1.85f, 1.85f, 1.85f, 0f, 0f, 0f, 0.0f, 10.6f, -2.2f));
+        put(Genome.PARROT, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.PARROT, "tail"), TEX_PARROT, false,
+                        1.45f, 1.65f, 1.45f, 55f, 0f, 0f, 0f, 10.2f, 5.2f));
+    }
+
+    private static void registerChicken(EntityRendererProvider.Context ctx) {
+        put(Genome.CHICKEN, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.CHICKEN, "head"), TEX_CHICKEN, true,
+                        8.0f, 8.5f, 8.0f, 0f, 0f, 0f, 0f, -4.0f, -0.5f, true));
+        put(Genome.CHICKEN, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.CHICKEN, "body"), TEX_CHICKEN, true,
+                        8.0f, 11.5f, 5.5f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.CHICKEN, BodySlot.LEFT_ARM,
+                withAnim(buildManual(bakeChild(ctx, ModelLayers.CHICKEN, "left_wing"), TEX_CHICKEN, true,
+                        1.65f, 1.85f, 1.10f, 0f, 0f, 0f, 1.0f, 4.0f, 0f), AnimKind.WING_LEFT));
+        put(Genome.CHICKEN, BodySlot.RIGHT_ARM,
+                withAnim(buildManual(bakeChild(ctx, ModelLayers.CHICKEN, "right_wing"), TEX_CHICKEN, true,
+                        1.65f, 1.85f, 1.10f, 0f, 0f, 0f, -1.0f, 4.0f, 0f), AnimKind.WING_RIGHT));
+        put(Genome.CHICKEN, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.CHICKEN, "left_leg"), TEX_CHICKEN, true,
+                        1.25f, 1.85f, 1.25f, 0f, 0f, 0f, 0.0f, 6.5f, 0f));
+        put(Genome.CHICKEN, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.CHICKEN, "right_leg"), TEX_CHICKEN, true,
+                        1.25f, 1.85f, 1.25f, 0f, 0f, 0f, 0.0f, 6.5f, 0f));
+        // ChickenModel has no tail -> falls through to white feather wing fan on back
+    }
+
+    private static void registerSpiritFlier(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        put(genome, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, layer, "root", "head"), tex, true,
+                        8.0f, 8.0f, 8.0f, 0f, 0f, 0f, 0f, -4.0f, 0f, true));
+        put(genome, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, layer, "root", "body"),
+                                "left_arm", "right_arm", "left_wing", "right_wing"), tex, true,
+                        7.5f, 11.5f, 4.5f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(genome, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, layer, "root", "body", "left_arm"), tex, true,
+                        1.65f, 1.85f, 1.50f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(genome, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, layer, "root", "body", "right_arm"), tex, true,
+                        1.65f, 1.85f, 1.50f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        // Allay/Vex have no legs or tail -> wing wisps additively on legs & back
+        put(genome, BodySlot.LEFT_LEG,
+                withAnim(buildManual(bakeChild(ctx, layer, "root", "body", "left_wing"), tex, false,
+                        0.85f, 0.85f, 0.85f, 0f, 20f, 0f, 2.2f, 7.5f, 2.5f), AnimKind.WING_LEFT));
+        put(genome, BodySlot.RIGHT_LEG,
+                withAnim(buildManual(bakeChild(ctx, layer, "root", "body", "right_wing"), tex, false,
+                        0.85f, 0.85f, 0.85f, 0f, -20f, 0f, -2.2f, 7.5f, 2.5f), AnimKind.WING_RIGHT));
+        put(genome, BodySlot.TAIL,
+                withAnim(buildManual(bakeChild(ctx, layer, "root", "body", "left_wing"), tex, false,
+                        1.25f, 1.25f, 1.25f, 0f, 15f, 0f, 0.0f, 4.5f, 4.5f), AnimKind.WING_LEFT));
+    }
+
+    private static void registerDolphin(EntityRendererProvider.Context ctx) {
+        put(Genome.DOLPHIN, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.DOLPHIN, "body", "head"), TEX_DOLPHIN, true,
+                        8.5f, 8.0f, 9.0f, 0f, 0f, 0f, 0f, -4.0f, -0.5f, true));
+        put(Genome.DOLPHIN, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, ModelLayers.DOLPHIN, "body"),
+                                "head", "left_fin", "right_fin", "tail", "back_fin"), TEX_DOLPHIN, true,
+                        8.0f, 12.0f, 5.5f, 90f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.DOLPHIN, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.DOLPHIN, "body", "left_fin"), TEX_DOLPHIN, false,
+                        0.95f, 0.95f, 0.95f, 0f, 0f, 0f, 2.8f, 5.0f, 1.5f));
+        put(Genome.DOLPHIN, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.DOLPHIN, "body", "right_fin"), TEX_DOLPHIN, false,
+                        0.95f, 0.95f, 0.95f, 0f, 0f, 0f, -2.8f, 5.0f, 1.5f));
+        put(Genome.DOLPHIN, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.DOLPHIN, "body", "left_fin"), TEX_DOLPHIN, false,
+                        0.90f, 0.90f, 0.90f, 0f, 0f, 0f, 2.2f, 7.5f, 1.5f));
+        put(Genome.DOLPHIN, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.DOLPHIN, "body", "right_fin"), TEX_DOLPHIN, false,
+                        0.90f, 0.90f, 0.90f, 0f, 0f, 0f, -2.2f, 7.5f, 1.5f));
+        put(Genome.DOLPHIN, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.DOLPHIN, "body", "tail"), TEX_DOLPHIN, false,
+                        0.85f, 0.85f, 0.85f, -10f, 0f, 0f, 0f, 10.0f, 6.8f));
+    }
+
+    private static void registerSquid(EntityRendererProvider.Context ctx) {
+        // Squid: mantle body(12x16x12), 8x tentacles(2x18x2) -> Y-compressed tentacles as arms/legs/tail
+        put(Genome.SQUID, BodySlot.HEAD,
+                buildManual(bakeChild(ctx, ModelLayers.SQUID, "body"), TEX_SQUID, true, 0.58f, 0.55f, 0.58f, 0f, 0f, 0f, 0f, -4.5f, 0f));
+        put(Genome.SQUID, BodySlot.TORSO,
+                buildManual(bakeChild(ctx, ModelLayers.SQUID, "body"), TEX_SQUID, true, 0.65f, 0.72f, 0.45f, 0f, 0f, 0f, 0f, 6.0f, 0f));
+        put(Genome.SQUID, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.SQUID, "tentacle0"), TEX_SQUID, true, 1.35f, 0.65f, 1.35f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(Genome.SQUID, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.SQUID, "tentacle1"), TEX_SQUID, true, 1.35f, 0.65f, 1.35f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(Genome.SQUID, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.SQUID, "tentacle2"), TEX_SQUID, true, 1.45f, 0.66f, 1.45f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.SQUID, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.SQUID, "tentacle3"), TEX_SQUID, true, 1.45f, 0.66f, 1.45f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(Genome.SQUID, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.SQUID, "tentacle4"), TEX_SQUID, false, 1.20f, 0.65f, 1.20f, 55f, 0f, 0f, 0f, 10.5f, 5.5f));
+    }
+
+    private static void registerSalmon(EntityRendererProvider.Context ctx) {
+        put(Genome.SALMON, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.SALMON, "head"), TEX_SALMON, true,
+                        6.5f, 7.5f, 7.5f, 0f, 0f, 0f, 0f, -4.0f, 0f, true));
+        put(Genome.SALMON, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.SALMON, "body_front"), TEX_SALMON, true,
+                        7.5f, 11.5f, 5.0f, 90f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.SALMON, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.SALMON, "left_fin"), TEX_SALMON, false, 1.4f, 1.4f, 1.4f, 0f, 0f, 35f, 3.0f, 5.0f, 0f));
+        put(Genome.SALMON, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.SALMON, "right_fin"), TEX_SALMON, false, 1.4f, 1.4f, 1.4f, 0f, 0f, -35f, -3.0f, 5.0f, 0f));
+        put(Genome.SALMON, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.SALMON, "left_fin"), TEX_SALMON, false, 1.4f, 1.4f, 1.4f, 0f, 0f, 35f, 2.4f, 7.5f, 0f));
+        put(Genome.SALMON, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.SALMON, "right_fin"), TEX_SALMON, false, 1.4f, 1.4f, 1.4f, 0f, 0f, -35f, -2.4f, 7.5f, 0f));
+        put(Genome.SALMON, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.SALMON, "body_back"), TEX_SALMON, false, 1.0f, 1.0f, 1.0f, -10f, 0f, 0f, 0f, 10.0f, 7.2f));
+    }
+
+    private static void registerPufferfish(EntityRendererProvider.Context ctx) {
+        put(Genome.PUFFERFISH, BodySlot.HEAD,
+                buildManual(bakeChild(ctx, ModelLayers.PUFFERFISH_BIG, "body"), TEX_PUFFERFISH, true, 1.0f, 1.0f, 1.0f, 0f, 0f, 0f, 0f, -4.0f, 0f));
+        put(Genome.PUFFERFISH, BodySlot.TORSO,
+                buildManual(bakeChild(ctx, ModelLayers.PUFFERFISH_BIG, "body"), TEX_PUFFERFISH, true, 1.05f, 1.30f, 0.72f, 0f, 0f, 0f, 0f, 6.0f, 0f));
+        put(Genome.PUFFERFISH, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.PUFFERFISH_BIG, "left_blue_fin"), TEX_PUFFERFISH, false, 1.35f, 1.35f, 1.35f, 0f, 0f, 0f, 3.2f, 5.0f, 0f));
+        put(Genome.PUFFERFISH, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.PUFFERFISH_BIG, "right_blue_fin"), TEX_PUFFERFISH, false, 1.35f, 1.35f, 1.35f, 0f, 0f, 0f, -3.2f, 5.0f, 0f));
+        put(Genome.PUFFERFISH, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.PUFFERFISH_BIG, "left_front_fin"), TEX_PUFFERFISH, false, 1.0f, 0.85f, 1.0f, 0f, 0f, 0f, 2.4f, 7.0f, 0f));
+        put(Genome.PUFFERFISH, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.PUFFERFISH_BIG, "right_front_fin"), TEX_PUFFERFISH, false, 1.0f, 0.85f, 1.0f, 0f, 0f, 0f, -2.4f, 7.0f, 0f));
+        put(Genome.PUFFERFISH, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.PUFFERFISH_BIG, "top_back_fin"), TEX_PUFFERFISH, false, 0.9f, 1.4f, 1.4f, 0f, 0f, 0f, 0f, 9.5f, 3.0f));
+    }
+
+    private static void registerBlaze(EntityRendererProvider.Context ctx) {
+        // Blaze: exact 8x8x8 head + 12x 2x8x2 floating flame rods
+        put(Genome.BLAZE, BodySlot.HEAD,
+                buildManual(bakeChild(ctx, ModelLayers.BLAZE, "head"), TEX_BLAZE, true, 1.0f, 1.0f, 1.0f, 0f, 0f, 0f, 0f, -4.0f, 0f));
+        put(Genome.BLAZE, BodySlot.TORSO,
+                buildManual(bakeChild(ctx, ModelLayers.BLAZE, "part0"), TEX_BLAZE, false, 1.35f, 1.25f, 1.35f, 0f, 0f, 0f, 0f, 5.5f, -3.2f));
+        put(Genome.BLAZE, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.BLAZE, "part1"), TEX_BLAZE, false, 1.0f, 1.15f, 1.0f, 0f, 0f, 0f, 3.4f, 4.5f, 0f));
+        put(Genome.BLAZE, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.BLAZE, "part2"), TEX_BLAZE, false, 1.0f, 1.15f, 1.0f, 0f, 0f, 0f, -3.4f, 4.5f, 0f));
+        put(Genome.BLAZE, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.BLAZE, "part3"), TEX_BLAZE, false, 1.0f, 1.15f, 1.0f, 0f, 0f, 0f, 2.8f, 6.5f, 0f));
+        put(Genome.BLAZE, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.BLAZE, "part4"), TEX_BLAZE, false, 1.0f, 1.15f, 1.0f, 0f, 0f, 0f, -2.8f, 6.5f, 0f));
+        put(Genome.BLAZE, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.BLAZE, "part5"), TEX_BLAZE, false, 1.15f, 1.20f, 1.15f, 45f, 0f, 0f, 0f, 9.5f, 5.0f));
+    }
+
+    private static void registerEndermite(EntityRendererProvider.Context ctx) {
+        put(Genome.ENDERMITE, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.ENDERMITE, "segment0"), TEX_ENDERMITE, true,
+                        8.0f, 6.5f, 7.0f, 0f, 0f, 0f, 0f, -3.5f, 0f, true));
+        put(Genome.ENDERMITE, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.ENDERMITE, "segment1"), TEX_ENDERMITE, true,
+                        8.0f, 11.0f, 5.5f, 90f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.ENDERMITE, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMITE, "segment2"), TEX_ENDERMITE, false, 0.9f, 1.2f, 1.2f, 0f, 0f, 0f, 2.8f, 5.0f, 0f));
+        put(Genome.ENDERMITE, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMITE, "segment2"), TEX_ENDERMITE, false, 0.9f, 1.2f, 1.2f, 0f, 0f, 0f, -2.8f, 5.0f, 0f));
+        put(Genome.ENDERMITE, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMITE, "segment2"), TEX_ENDERMITE, false, 0.9f, 1.2f, 1.2f, 0f, 0f, 0f, 2.2f, 7.5f, 0f));
+        put(Genome.ENDERMITE, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMITE, "segment2"), TEX_ENDERMITE, false, 0.9f, 1.2f, 1.2f, 0f, 0f, 0f, -2.2f, 7.5f, 0f));
+        put(Genome.ENDERMITE, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.ENDERMITE, "segment1"), TEX_ENDERMITE, false, 0.85f, 0.85f, 1.15f, -12f, 0f, 0f, 0f, 10.0f, 5.2f));
+    }
+
+    private static void registerArmadillo(EntityRendererProvider.Context ctx) {
+        put(Genome.ARMADILLO, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.ARMADILLO, "body", "head"), TEX_ARMADILLO, true,
+                        8.0f, 8.5f, 7.5f, 0f, 0f, 0f, 0f, -4.0f, 0f, true));
+        put(Genome.ARMADILLO, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, ModelLayers.ARMADILLO, "body"), "head", "tail"), TEX_ARMADILLO, true,
+                        8.5f, 12.0f, 6.0f, 90f, 0f, 0f, 0f, 6.0f, 0f, false));
+        // Armadillo legs are stubby 2x3x2 -> additive armored bracers/greaves capped at 1.65x
+        put(Genome.ARMADILLO, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.ARMADILLO, "left_front_leg"), TEX_ARMADILLO, false, 1.55f, 1.65f, 1.55f, 0f, 0f, 0f, 1.4f, 6.5f, 0f));
+        put(Genome.ARMADILLO, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.ARMADILLO, "right_front_leg"), TEX_ARMADILLO, false, 1.55f, 1.65f, 1.55f, 0f, 0f, 0f, -1.4f, 6.5f, 0f));
+        put(Genome.ARMADILLO, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.ARMADILLO, "left_hind_leg"), TEX_ARMADILLO, false, 1.60f, 1.65f, 1.60f, 0f, 0f, 0f, 0.4f, 8.5f, 0f));
+        put(Genome.ARMADILLO, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.ARMADILLO, "right_hind_leg"), TEX_ARMADILLO, false, 1.60f, 1.65f, 1.60f, 0f, 0f, 0f, -0.4f, 8.5f, 0f));
+        put(Genome.ARMADILLO, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.ARMADILLO, "body", "tail"), TEX_ARMADILLO, false, 1.25f, 1.25f, 1.25f, 55f, 0f, 0f, 0f, 10.5f, 4.8f));
+    }
+
+    private static void registerSlime(EntityRendererProvider.Context ctx) {
+        // Slime: authentic two-layer translucent jelly — inner core (ModelLayers.SLIME) + outer gel shell (ModelLayers.SLIME_OUTER)
+        put(Genome.SLIME, BodySlot.HEAD,
+                buildFit(bakeRoot(ctx, ModelLayers.SLIME), TEX_SLIME, true,
+                        6.4f, 6.4f, 6.4f, 0f, 0f, 0f, 0f, -4.0f, 0f, true));
+        put(Genome.SLIME, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.SLIME_OUTER, "cube"), TEX_SLIME, false,
+                        8.4f, 8.4f, 8.4f, 0f, 0f, 0f, 0f, -4.0f, 0f, true));
+
+        put(Genome.SLIME, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.SLIME, "cube"), TEX_SLIME, true,
+                        6.2f, 9.2f, 3.6f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        put(Genome.SLIME, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.SLIME_OUTER, "cube"), TEX_SLIME, false,
+                        8.4f, 11.8f, 5.2f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+
+        // Additive gel cuffs, gel boots, and gel tail blob using the outer translucent slime membrane
+        put(Genome.SLIME, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.SLIME_OUTER, "cube"), TEX_SLIME, false, 0.54f, 0.62f, 0.54f, 0f, 0f, 0f, 1.4f, 6.5f, 0f));
+        put(Genome.SLIME, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, ModelLayers.SLIME_OUTER, "cube"), TEX_SLIME, false, 0.54f, 0.62f, 0.54f, 0f, 0f, 0f, -1.4f, 6.5f, 0f));
+        put(Genome.SLIME, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.SLIME_OUTER, "cube"), TEX_SLIME, false, 0.58f, 0.56f, 0.58f, 0f, 0f, 0f, 0.0f, 9.5f, 0f));
+        put(Genome.SLIME, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, ModelLayers.SLIME_OUTER, "cube"), TEX_SLIME, false, 0.58f, 0.56f, 0.58f, 0f, 0f, 0f, 0.0f, 9.5f, 0f));
+        put(Genome.SLIME, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.SLIME_OUTER, "cube"), TEX_SLIME, false, 0.46f, 0.46f, 0.52f, 0f, 0f, 0f, 0f, 10.2f, 4.0f));
+    }
+
+    private static void registerEnderDragon(EntityRendererProvider.Context ctx) {
+        // HEAD intentionally omitted here -> Option (A): player head stays visible with additive Dragon Horns
+        // from ChimeraAttachmentGeometry.
+
+        // The dragon rig is a horizontal flyer (fuselage along +Z, legs hanging off its belly, wings along +-X), and
+        // its limbs are multi-joint chains whose child joints sit 20-30px down the parent. All Dragon entries therefore
+        // use POSED bounds (child offsets/rotations applied, hidden children skipped) instead of computeBoundsPx's
+        // per-cube local boxes, which mis-centred the chains by ~11px and made them hang below the player's limbs.
+
+        // TORSO: fuselage stood upright. rotX = -90 puts the neck end (-Z) at the top and the dorsal spike row (-Y)
+        // on the BACK (+Z); +90 had it upside-down with the spikes on the chest. tz = +0.6 re-centres the 24px-deep
+        // hull (the spikes push the bounds centre 3px dorsal).
+        ModelPart bodyCore = hideChildren(bakeChild(ctx, ModelLayers.ENDER_DRAGON, "body"),
+                "left_wing", "right_wing", "left_front_leg", "right_front_leg", "left_hind_leg", "right_hind_leg");
+        put(Genome.ENDER_DRAGON, BodySlot.TORSO,
+                buildPosed(bodyCore, TEX_ENDER_DRAGON, true,
+                        0.28f, 0.20f, 0.18f, -90f, 0f, 0f, 0f, 6.0f, 0.6f));
+
+        // WINGS: anchored by the wing ROOT (bone pivot at the part origin) on the upper back between the shoulder
+        // blades, then raised (rotZ), swept back (rotY) and the membrane pitched down-back (rotX).
+        ModelPart leftWing = bakeChild(ctx, ModelLayers.ENDER_DRAGON, "body", "left_wing");
+        if (leftWing != null && leftWing.hasChild("left_wing_tip")) {
+            leftWing.getChild("left_wing_tip").zRot = 0.45f;
+        }
+        put(Genome.ENDER_DRAGON, BodySlot.TORSO,
+                withAnim(buildAnchored(leftWing, TEX_ENDER_DRAGON, false,
+                        0.13f, 0.13f, 0.13f, -20f, -30f, -32f, 0f, 0f, 0f, 1.5f, 1.5f, 2.4f), AnimKind.WING_LEFT));
+
+        ModelPart rightWing = bakeChild(ctx, ModelLayers.ENDER_DRAGON, "body", "right_wing");
+        if (rightWing != null && rightWing.hasChild("right_wing_tip")) {
+            rightWing.getChild("right_wing_tip").zRot = -0.45f;
+        }
+        put(Genome.ENDER_DRAGON, BodySlot.TORSO,
+                withAnim(buildAnchored(rightWing, TEX_ENDER_DRAGON, false,
+                        0.13f, 0.13f, 0.13f, -20f, 30f, 32f, 0f, 0f, 0f, -1.5f, 1.5f, 2.4f), AnimKind.WING_RIGHT));
+
+        // ARMS: 3-joint foreleg (upper / forearm angled slightly forward / clawed foot curled down-forward like a
+        // hand), height-fitted to the player's 12px arm. Thicker X than before so it reads as a limb, not a pole.
+        ModelPart leftArm = bakeChild(ctx, ModelLayers.ENDER_DRAGON, "body", "left_front_leg");
+        poseDragonLeg(leftArm, "left_front_leg_tip", "left_front_foot", -0.20f, 0.90f);
+        put(Genome.ENDER_DRAGON, BodySlot.LEFT_ARM,
+                buildPosedFitHeight(leftArm, TEX_ENDER_DRAGON, true, 12.0f, 0.42f, 0.30f, 1.0f, 4.0f, 0f));
+
+        ModelPart rightArm = bakeChild(ctx, ModelLayers.ENDER_DRAGON, "body", "right_front_leg");
+        poseDragonLeg(rightArm, "right_front_leg_tip", "right_front_foot", -0.20f, 0.90f);
+        put(Genome.ENDER_DRAGON, BodySlot.RIGHT_ARM,
+                buildPosedFitHeight(rightArm, TEX_ENDER_DRAGON, true, 12.0f, 0.42f, 0.30f, -1.0f, 4.0f, 0f));
+
+        // LEGS: 3-joint digitigrade hindleg (shin swept back, flat clawed foot), height-fitted to the player's
+        // 12px leg so the foot sole sits on the ground instead of clipping ~4.5px below it.
+        ModelPart leftLeg = bakeChild(ctx, ModelLayers.ENDER_DRAGON, "body", "left_hind_leg");
+        poseDragonLeg(leftLeg, "left_hind_leg_tip", "left_hind_foot", 0.30f, -0.30f);
+        put(Genome.ENDER_DRAGON, BodySlot.LEFT_LEG,
+                buildPosedFitHeight(leftLeg, TEX_ENDER_DRAGON, true, 12.0f, 0.24f, 0.22f, 0.0f, 6.0f, 0f));
+
+        ModelPart rightLeg = bakeChild(ctx, ModelLayers.ENDER_DRAGON, "body", "right_hind_leg");
+        poseDragonLeg(rightLeg, "right_hind_leg_tip", "right_hind_foot", 0.30f, -0.30f);
+        put(Genome.ENDER_DRAGON, BodySlot.RIGHT_LEG,
+                buildPosedFitHeight(rightLeg, TEX_ENDER_DRAGON, true, 12.0f, 0.24f, 0.22f, 0.0f, 6.0f, 0f));
+
+        // TAIL: 4 chained sibling segments (tail0..tail3) stepped back in +Z and tapered
+        float[] tailScales = { 0.42f, 0.34f, 0.26f, 0.18f };
+        float[] tailZ = { 4.2f, 7.6f, 10.4f, 12.6f };
+        float[] tailY = { 9.8f, 10.3f, 10.7f, 11.0f };
+        for (int i = 0; i < 4; i++) {
+            ModelPart seg = bakeChild(ctx, ModelLayers.ENDER_DRAGON, "tail" + i);
+            float s = tailScales[i];
+            ResolvedLimb built = buildManual(seg, TEX_ENDER_DRAGON, false, s, s, s, -8f, 0f, 0f, 0f, tailY[i], tailZ[i]);
+            put(Genome.ENDER_DRAGON, BodySlot.TAIL, built != null ? built.withAnim(AnimKind.TAIL_CHAIN, i) : null);
+        }
+    }
+
+    private static void poseDragonLeg(ModelPart root, String tipName, String footName, float tipXRot, float footXRot) {
+        if (root != null && root.hasChild(tipName)) {
+            ModelPart tip = root.getChild(tipName);
+            tip.xRot = tipXRot;
+            if (tip.hasChild(footName)) {
+                tip.getChild(footName).xRot = footXRot;
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private static ResolvedLimb withAnim(ResolvedLimb limb, AnimKind kind) {
+        return limb != null ? limb.withAnim(kind, 0) : null;
+    }
+
+    private static void put(Genome genome, BodySlot slot, ResolvedLimb limb) {
+        if (limb == null) {
+            return;
+        }
+        // Auto-tag Tails and child-ear Heads (Fox, Rabbit, Horse, Donkey, Camel, Bat, Armadillo)
+        if (limb.animKind() == AnimKind.NONE) {
+            if (slot == BodySlot.TAIL) {
+                limb = limb.withAnim(AnimKind.TAIL, 0);
+            } else if (slot == BodySlot.HEAD && limb.part() != null) {
+                ModelPart leftEar = findEarChild(limb.part(), "left_ear");
+                ModelPart rightEar = findEarChild(limb.part(), "right_ear");
+                if (leftEar != null || rightEar != null) {
+                    limb = limb.withEars(leftEar, rightEar);
+                }
+            }
+        }
+        CACHE.computeIfAbsent(genome, g -> new EnumMap<>(BodySlot.class))
+                .computeIfAbsent(slot, s -> new ArrayList<>())
+                .add(limb);
+    }
+
+    private static ModelPart findEarChild(ModelPart part, String earName) {
+        if (part.hasChild(earName)) {
+            return part.getChild(earName);
+        }
+        if (part.hasChild("head")) {
+            ModelPart innerHead = part.getChild("head");
+            if (innerHead.hasChild(earName)) {
+                return innerHead.getChild(earName);
+            }
+        }
+        return null;
+    }
+
+    private static ModelPart bakeRoot(EntityRendererProvider.Context ctx, ModelLayerLocation layer) {
+        ModelPart root = ctx.bakeLayer(layer);
+        if (root != null) {
+            root.x = 0f; root.y = 0f; root.z = 0f;
+            root.xRot = 0f; root.yRot = 0f; root.zRot = 0f;
+        }
+        return root;
+    }
+
+    private static ModelPart bakeChild(EntityRendererProvider.Context ctx, ModelLayerLocation layer, String... path) {
+        ModelPart current = ctx.bakeLayer(layer);
+        for (String segment : path) {
+            if (current == null || !current.hasChild(segment)) {
+                return null;
+            }
+            current = current.getChild(segment);
+        }
+        if (current != null) {
+            current.x = 0f; current.y = 0f; current.z = 0f;
+            current.xRot = 0f; current.yRot = 0f; current.zRot = 0f;
+        }
+        return current;
+    }
+
+    private static ModelPart hideChildren(ModelPart parent, String... childNames) {
+        if (parent != null) {
+            for (String name : childNames) {
+                if (parent.hasChild(name)) {
+                    parent.getChild(name).visible = false;
+                }
+            }
+        }
+        return parent;
+    }
+
+    /**
+     * Returns a fresh {@link ModelPart} containing only the first root-level cube of {@code part}
+     * (used to strip anatomically awkward secondary cubes such as the Cow model's udder cube).
+     */
+    private static ModelPart keepOnlyFirstCube(ModelPart part) {
+        if (part == null) {
+            return null;
+        }
+        List<ModelPart.Cube> kept = new ArrayList<>(1);
+        part.visit(new PoseStack(), (pose, path, idx, cube) -> {
+            if (path.isEmpty() && idx == 0) {
+                kept.add(cube);
+            }
+        });
+        if (kept.isEmpty()) {
+            return part;
+        }
+        ModelPart clean = new ModelPart(kept, Collections.emptyMap());
+        clean.x = part.x; clean.y = part.y; clean.z = part.z;
+        clean.xRot = part.xRot; clean.yRot = part.yRot; clean.zRot = part.zRot;
+        return clean;
+    }
+
+    private static ResolvedLimb buildManual(
+            ModelPart part,
+            Identifier tex,
+            boolean hidePlayerPart,
+            float sx, float sy, float sz,
+            float rx, float ry, float rz,
+            float tx, float ty, float tz
+    ) {
+        if (part == null) {
+            return null;
+        }
+        float[] b = computeBoundsPx(part);
+        return new ResolvedLimb(
+                part, tex, hidePlayerPart,
+                sx, sy, sz,
+                rx, ry, rz,
+                (b[0] + b[3]) * 0.5f, (b[1] + b[4]) * 0.5f, (b[2] + b[5]) * 0.5f,
+                tx, ty, tz,
+                AnimKind.NONE, 0, null, null
+        );
+    }
+
+    private static ResolvedLimb buildFit(
+            ModelPart part,
+            Identifier tex,
+            boolean hidePlayerPart,
+            float targetW, float targetH, float targetD,
+            float rx, float ry, float rz,
+            float tx, float ty, float tz,
+            boolean uniform
+    ) {
+        if (part == null) {
+            return null;
+        }
+        float[] b = computeBoundsPx(part);
+        float w = Math.max(1f, b[3] - b[0]);
+        float h = Math.max(1f, b[4] - b[1]);
+        float d = Math.max(1f, b[5] - b[2]);
+
+        float sx, sy, sz;
+        if (uniform) {
+            float s = Math.min(targetW / w, Math.min(targetH / h, targetD / d));
+            s = clampScale(s);
+            sx = sy = sz = s;
+        } else {
+            sx = clampScale(targetW / w);
+            sy = clampScale(targetH / h);
+            sz = clampScale(targetD / d);
+        }
+        return new ResolvedLimb(
+                part, tex, hidePlayerPart,
+                sx, sy, sz,
+                rx, ry, rz,
+                (b[0] + b[3]) * 0.5f, (b[1] + b[4]) * 0.5f, (b[2] + b[5]) * 0.5f,
+                tx, ty, tz,
+                AnimKind.NONE, 0, null, null
+        );
+    }
+
+    /** Like {@link #buildManual} but centred on the part's POSED bounds (see {@link #computePosedBoundsPx}). */
+    private static ResolvedLimb buildPosed(
+            ModelPart part,
+            Identifier tex,
+            boolean hidePlayerPart,
+            float sx, float sy, float sz,
+            float rx, float ry, float rz,
+            float tx, float ty, float tz
+    ) {
+        if (part == null) {
+            return null;
+        }
+        float[] b = computePosedBoundsPx(part);
+        return buildAnchored(part, tex, hidePlayerPart, sx, sy, sz, rx, ry, rz,
+                (b[0] + b[3]) * 0.5f, (b[1] + b[4]) * 0.5f, (b[2] + b[5]) * 0.5f, tx, ty, tz);
+    }
+
+    /**
+     * Posed, unrotated limb chain whose Y scale is derived so its posed height equals {@code targetHeightPx}
+     * (e.g. 12px for a player arm/leg); X/Z keep the given thickness scales.
+     */
+    private static ResolvedLimb buildPosedFitHeight(
+            ModelPart part,
+            Identifier tex,
+            boolean hidePlayerPart,
+            float targetHeightPx,
+            float sx, float sz,
+            float tx, float ty, float tz
+    ) {
+        if (part == null) {
+            return null;
+        }
+        float[] b = computePosedBoundsPx(part);
+        float sy = targetHeightPx / Math.max(1f, b[4] - b[1]);
+        return buildAnchored(part, tex, hidePlayerPart, sx, sy, sz, 0f, 0f, 0f,
+                (b[0] + b[3]) * 0.5f, (b[1] + b[4]) * 0.5f, (b[2] + b[5]) * 0.5f, tx, ty, tz);
+    }
+
+    /** Explicit-pivot variant: model-space point (cx, cy, cz) px lands on the target point after scale/rotation. */
+    private static ResolvedLimb buildAnchored(
+            ModelPart part,
+            Identifier tex,
+            boolean hidePlayerPart,
+            float sx, float sy, float sz,
+            float rx, float ry, float rz,
+            float cx, float cy, float cz,
+            float tx, float ty, float tz
+    ) {
+        if (part == null) {
+            return null;
+        }
+        return new ResolvedLimb(
+                part, tex, hidePlayerPart,
+                sx, sy, sz,
+                rx, ry, rz,
+                cx, cy, cz,
+                tx, ty, tz,
+                AnimKind.NONE, 0, null, null
+        );
+    }
+
+    /**
+     * [minX, minY, minZ, maxX, maxY, maxZ] in model pixel units of every visible cube with all child part
+     * offsets/rotations applied (the root's own pose is ignored, matching how limbs are submitted). Hidden
+     * subtrees are skipped. Unlike {@link #computeBoundsPx}, this is correct for multi-joint chains.
+     */
+    private static float[] computePosedBoundsPx(ModelPart part) {
+        float[] b = new float[]{
+                Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY,
+                Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY
+        };
+        float sx = part.x, sy = part.y, sz = part.z, rx = part.xRot, ry = part.yRot, rz = part.zRot;
+        part.x = 0f; part.y = 0f; part.z = 0f; part.xRot = 0f; part.yRot = 0f; part.zRot = 0f;
+        try {
+            org.joml.Vector3f corner = new org.joml.Vector3f();
+            part.visit(new PoseStack(), (pose, path, idx, cube) -> {
+                if (!isPathVisible(part, path)) {
+                    return;
+                }
+                Matrix4f m = pose.pose();
+                for (int i = 0; i < 8; i++) {
+                    corner.set(
+                            ((i & 1) == 0 ? cube.minX : cube.maxX) / 16f,
+                            ((i & 2) == 0 ? cube.minY : cube.maxY) / 16f,
+                            ((i & 4) == 0 ? cube.minZ : cube.maxZ) / 16f);
+                    m.transformPosition(corner);
+                    b[0] = Math.min(b[0], corner.x * 16f);
+                    b[1] = Math.min(b[1], corner.y * 16f);
+                    b[2] = Math.min(b[2], corner.z * 16f);
+                    b[3] = Math.max(b[3], corner.x * 16f);
+                    b[4] = Math.max(b[4], corner.y * 16f);
+                    b[5] = Math.max(b[5], corner.z * 16f);
+                }
+            });
+        } finally {
+            part.x = sx; part.y = sy; part.z = sz; part.xRot = rx; part.yRot = ry; part.zRot = rz;
+        }
+        if (!Float.isFinite(b[0])) {
+            return new float[]{ -4f, -4f, -4f, 4f, 4f, 4f };
+        }
+        return b;
+    }
+
+    /** {@code path} as passed by {@link ModelPart#visit}: "" for the root, "/child/grandchild" below it. */
+    private static boolean isPathVisible(ModelPart root, String path) {
+        if (!root.visible) {
+            return false;
+        }
+        ModelPart current = root;
+        for (String segment : path.split("/")) {
+            if (segment.isEmpty()) {
+                continue;
+            }
+            if (!current.hasChild(segment)) {
+                return true;
+            }
+            current = current.getChild(segment);
+            if (!current.visible) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static float clampScale(float s) {
+        return Math.max(0.45f, Math.min(1.85f, s));
+    }
+
+    /** Computes [minX, minY, minZ, maxX, maxY, maxZ] in model pixel units for all visible cubes in {@code part}. */
+    private static float[] computeBoundsPx(ModelPart part) {
+        float[] b = new float[]{
+                Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY,
+                Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY
+        };
+        part.visit(new PoseStack(), (pose, path, idx, cube) -> {
+            b[0] = Math.min(b[0], cube.minX);
+            b[1] = Math.min(b[1], cube.minY);
+            b[2] = Math.min(b[2], cube.minZ);
+            b[3] = Math.max(b[3], cube.maxX);
+            b[4] = Math.max(b[4], cube.maxY);
+            b[5] = Math.max(b[5], cube.maxZ);
+        });
+        if (!Float.isFinite(b[0])) {
+            return new float[]{ -4f, -4f, -4f, 4f, 4f, 4f };
+        }
+        return b;
+    }
+}

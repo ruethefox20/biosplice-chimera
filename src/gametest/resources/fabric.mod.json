@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "biosplice_chimera_gametest",
+  "version": "1.0.0",
+  "name": "BioSplice Chimera Visual Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "dev.biosplice.chimera.gametest.ChimeraVisualClientGameTest"
+    ]
+  },
+  "depends": {
+    "biosplice_chimera": "*"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:slime_ball",
+    "minecraft:soul_sand",
+    "minecraft:nether_star"
+  ],
+  "result": {
+    "id": "biosplice_chimera:dark_ooze_vial",
+    "count": 1
+  }
+}

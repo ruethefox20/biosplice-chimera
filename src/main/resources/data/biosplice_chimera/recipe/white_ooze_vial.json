@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:end_stone",
+    "minecraft:chorus_flower",
+    "minecraft:dragon_breath"
+  ],
+  "result": {
+    "id": "biosplice_chimera:white_ooze_vial",
+    "count": 1
+  }
+}

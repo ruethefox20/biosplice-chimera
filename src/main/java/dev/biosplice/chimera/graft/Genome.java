@@ -1,0 +1,192 @@
+package dev.biosplice.chimera.graft;
+
+import com.mojang.serialization.Codec;
+import dev.biosplice.dna.DnaVialComponent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.StringRepresentable;
+
+import java.util.Locale;
+
+/**
+ * Genome carried by an Injection Chimera Vial (29 genomes total).
+ * The serialized name is the exact string stored in the {@code biosplice_chimera:genome} item component.
+ */
+public enum Genome implements StringRepresentable {
+    // Original 7 hand-tuned genomes
+    AXOLOTL("axolotl", "Axolotl", "AXL", 0xFFFF7EC8, Category.SWIMMER, "biosplice:axolotl_gill", "Axolotl Gill Frill"),
+    BAT("bat", "Bat", "BAT", 0xFFB07CFF, Category.FLIER, "biosplice:bat_wing", "Bat Wing Membrane"),
+    FROG("frog", "Frog", "FRG", 0xFF8CE65A, Category.SWIMMER, "biosplice:frog_mucus", "Frog Mucus"),
+    PARROT("parrot", "Parrot", "PRT", 0xFFFF5E4D, Category.FLIER, "biosplice:parrot_feather", "Parrot Feather"),
+    CAT("cat", "Cat", "CAT", 0xFFFFC95C, Category.AGILE_LAND, "biosplice:cat_whisker", "Cat Whisker"),
+    WOLF("wolf", "Wolf", "WLF", 0xFF7FA6E0, Category.AGILE_LAND, "biosplice:wolf_fur", "Wolf Fur Tuft"),
+    GUARDIAN("guardian", "Guardian", "GRD", 0xFF3FD9C4, Category.ARMORED, "biosplice:guardian_spine", "Guardian Spine"),
+
+    // 10 BioSplice BioMaterialItem category-driven genomes
+    ALLAY("allay", "Allay", "ALY", 0xFF4DD0E1, Category.FLIER, "biosplice:allay_dust", "Allay Stardust"),
+    DOLPHIN("dolphin", "Dolphin", "DLP", 0xFF5C8FB8, Category.SWIMMER, "biosplice:dolphin_scale", "Dolphin Scale"),
+    DONKEY("donkey", "Donkey", "DNK", 0xFF8E857B, Category.AGILE_LAND, "biosplice:donkey_hair", "Donkey Hair Tuft"),
+    CAMEL("camel", "Camel", "CML", 0xFFD4A86A, Category.AGILE_LAND, "biosplice:camel_tuft", "Camel Wool Tuft"),
+    LLAMA("llama", "Llama", "LLM", 0xFFE8DEC8, Category.AGILE_LAND, "biosplice:llama_fur", "Llama Fur"),
+    ELDER_GUARDIAN("elder_guardian", "Elder Guardian", "EGD", 0xFFB4C5B9, Category.ARMORED, "biosplice:elder_guardian_eye", "Elder Guardian Eye"),
+    VEX("vex", "Vex", "VEX", 0xFF7A94B0, Category.AMBUSHER, "biosplice:vex_essence", "Vex Ectoplasm"),
+    ENDERMITE("endermite", "Endermite", "EMT", 0xFF8E44AD, Category.AMBUSHER, "biosplice:endermite_shell", "Endermite Carapace"),
+    POLAR_BEAR("polar_bear", "Polar Bear", "PBR", 0xFFEDF2F7, Category.DEFAULT_MISC, "biosplice:polar_bear_fur", "Polar Bear Fur"),
+    PANDA("panda", "Panda", "PND", 0xFFDADADA, Category.DEFAULT_MISC, "biosplice:panda_fur", "Panda Fur"),
+
+    // 12 vanilla-drop genomes (matching BioSplice MobDnaProfile item bindings)
+    CHICKEN("chicken", "Chicken", "CHK", 0xFFF4F4F4, Category.FLIER, "minecraft:feather", "Feather"),
+    BLAZE("blaze", "Blaze", "BLZ", 0xFFF5A623, Category.FLIER, "minecraft:blaze_rod", "Blaze Rod"),
+    SQUID("squid", "Squid", "SQD", 0xFF4A6B8C, Category.SWIMMER, "minecraft:ink_sac", "Ink Sac"),
+    SALMON("salmon", "Salmon", "SLM", 0xFFC85A4B, Category.SWIMMER, "minecraft:salmon", "Raw Salmon"),
+    PUFFERFISH("pufferfish", "Pufferfish", "PUF", 0xFFE8B838, Category.SWIMMER, "minecraft:pufferfish", "Pufferfish"),
+    HORSE("horse", "Horse", "HRS", 0xFF9E6240, Category.AGILE_LAND, "minecraft:leather", "Leather / Horse Leather"),
+    RABBIT("rabbit", "Rabbit", "RBT", 0xFFBFA27A, Category.AGILE_LAND, "minecraft:rabbit_hide", "Rabbit Hide"),
+    ARMADILLO("armadillo", "Armadillo", "ARM", 0xFFB57860, Category.ARMORED, "minecraft:armadillo_scute", "Armadillo Scute"),
+    SPIDER("spider", "Spider", "SPD", 0xFFB83A42, Category.AMBUSHER, "minecraft:spider_eye", "Spider Eye"),
+    COW("cow", "Cow", "COW", 0xFF8C6248, Category.DEFAULT_MISC, "minecraft:beef", "Raw Beef"),
+    SLIME("slime", "Slime", "SLI", 0xFF6FCF57, Category.DEFAULT_MISC, "minecraft:slime_ball", "Slimeball"),
+    ENDERMAN("enderman", "Enderman", "END", 0xFFB84DFF, Category.SPECIAL, "minecraft:ender_pearl", "Ender Pearl"),
+    FOX("fox", "Fox", "FOX", 0xFFE87A24, Category.AGILE_LAND, "biosplice:bio_swab", "Bio-Swab (Fox)"),
+    PIG("pig", "Pig", "PIG", 0xFFF2A2B0, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Pig)"),
+    ENDER_DRAGON("ender_dragon", "Ender Dragon", "DRG", 0xFFD946EF, Category.SPECIAL, "minecraft:dragon_breath", "Dragon Egg Swab / Dragon's Breath"),
+
+    // Secret/curse corruption overwrite genomes (not craftable via normal injection vials)
+    DARK_OOZE("dark_ooze", "Dark Ooze", "OOZ", 0xFF7B2CBF, Category.SPECIAL, "biosplice_chimera:dark_ooze_vial", "Dark Ooze Vial"),
+    WHITE_OOZE("white_ooze", "White Ooze", "WOZ", 0xFFE8ECF4, Category.SPECIAL, "biosplice_chimera:white_ooze_vial", "White Ooze Vial");
+
+    public enum Category {
+        FLIER("Flier"),
+        SWIMMER("Swimmer"),
+        AGILE_LAND("Agile Land"),
+        ARMORED("Armored"),
+        AMBUSHER("Ambusher"),
+        DEFAULT_MISC("Default / Misc"),
+        SPECIAL("Special");
+
+        private final String displayName;
+
+        Category(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String displayName() {
+            return this.displayName;
+        }
+    }
+
+    public static final Codec<Genome> CODEC = StringRepresentable.fromEnum(Genome::values);
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, Genome> STREAM_CODEC = StreamCodec.of(
+            (buf, genome) -> buf.writeVarInt(genome.ordinal()),
+            buf -> {
+                int idx = buf.readVarInt();
+                Genome[] vals = values();
+                return (idx >= 0 && idx < vals.length) ? vals[idx] : AXOLOTL;
+            }
+    );
+
+    private final String serializedName;
+    private final String displayName;
+    private final String shortTag;
+    private final int color;
+    private final Category category;
+    private final Identifier ingredientId;
+    private final String ingredientLabel;
+
+    Genome(
+            String serializedName,
+            String displayName,
+            String shortTag,
+            int color,
+            Category category,
+            String ingredientId,
+            String ingredientLabel
+    ) {
+        this.serializedName = serializedName;
+        this.displayName = displayName;
+        this.shortTag = shortTag;
+        this.color = color;
+        this.category = category;
+        this.ingredientId = Identifier.parse(ingredientId);
+        this.ingredientLabel = ingredientLabel;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return this.serializedName;
+    }
+
+    public String displayName() {
+        return this.displayName;
+    }
+
+    public String shortTag() {
+        return this.shortTag;
+    }
+
+    public int color() {
+        return this.color;
+    }
+
+    public Category category() {
+        return this.category;
+    }
+
+    public Identifier ingredientId() {
+        return this.ingredientId;
+    }
+
+    public String ingredientLabel() {
+        return this.ingredientLabel;
+    }
+
+    /** True for the secret Ooze corruption overwrite genomes (Dark Ooze & White Ooze). */
+    public boolean isOozeGenome() {
+        return this == DARK_OOZE || this == WHITE_OOZE;
+    }
+
+    /** True for the 32 normal/boss genomes; false for Ooze corruption overwrites. */
+    public boolean isCraftableGenome() {
+        return !isOozeGenome();
+    }
+
+    /** True if this genome can be absorbed into Walkers morph history (excludes Ooze overwrites & Ender Dragon). */
+    public boolean isWalkersMorphable() {
+        return !isOozeGenome() && this != ENDER_DRAGON;
+    }
+
+    public static Genome byName(String name) {
+        if (name == null) {
+            return null;
+        }
+        String norm = name.toLowerCase(Locale.ROOT);
+        for (Genome g : values()) {
+            if (g.serializedName.equals(norm)) {
+                return g;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Resolves a BioSplice {@link DnaVialComponent} to a supported craftable {@link Genome},
+     * rejecting invalid vials, human blood vials, or unsupported mob IDs.
+     */
+    public static Genome fromDnaVial(DnaVialComponent vial) {
+        if (vial == null || !vial.isValid() || vial.isHuman()) {
+            return null;
+        }
+        Identifier mobId = vial.mobId();
+        if (mobId == null) {
+            return null;
+        }
+        String ns = mobId.getNamespace();
+        if (!"minecraft".equals(ns) && !"biosplice".equals(ns)) {
+            return null;
+        }
+        Genome genome = byName(mobId.getPath());
+        return (genome != null && genome.isCraftableGenome()) ? genome : null;
+    }
+}
