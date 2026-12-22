@@ -19,7 +19,15 @@ import java.util.UUID;
  * drawbacks, rejection pulses, and station grafting are cleanly suspended.
  */
 public final class ChimeraGuard {
+    /** Resolves BioSplice's activeMorph(UUID) (new) / activeMorphId(UUID) (old) once, whichever is present. */
+    private static final MorphStateProbe MORPH_PROBE = MorphStateProbe.resolve(MorphManager.class);
+
     private ChimeraGuard() {
+    }
+
+    /** {@code true} while BioSplice reports a completed full-body morph, across old and new BioSplice APIs. */
+    public static boolean isMorphActive(UUID uuid) {
+        return MORPH_PROBE.isMorphed(uuid);
     }
 
     /**
@@ -33,7 +41,7 @@ public final class ChimeraGuard {
             return true;
         }
         UUID uuid = player.getUUID();
-        return MorphManager.activeMorphId(uuid) != null || MorphManager.isSubjectActive(uuid);
+        return isMorphActive(uuid) || MorphManager.isSubjectActive(uuid);
     }
 
     /**
@@ -41,6 +49,7 @@ public final class ChimeraGuard {
      * suspend/reapply immediately when morphing or unmorphing.
      */
     public static void init() {
+        BioSpliceChimeraMod.LOGGER.info("BioSplice morph-state API: {}", MORPH_PROBE.api());
         registerWalkersSwapHook();
 
         // TODO(BioSplice integration): Plug directly into a future BioSplice MorphManager unmorph/morph
@@ -59,7 +68,7 @@ public final class ChimeraGuard {
             ShapeEvents.ShapeSwapCallback callback = (ServerPlayer player, LivingEntity toShape) -> {
                 if (player != null) {
                     boolean willBeSuppressed = toShape != null
-                            || MorphManager.activeMorphId(player.getUUID()) != null
+                            || isMorphActive(player.getUUID())
                             || MorphManager.isSubjectActive(player.getUUID());
                     ChimeraEffectHandler.onSuppressionChanged(player, willBeSuppressed);
                 }

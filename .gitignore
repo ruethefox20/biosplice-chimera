@@ -11,9 +11,7 @@ run/
 # Third-party dependency JARs (do not redistribute BioSplice, CraftedCore, etc.)
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
-libs/*.jar
-libs/craftedcore-fabric-8.3.2.jar
-biosplice-0.1.0+26.3.jar
+deps/**/*.jar
 
 # IDE & editor files
 .idea/
