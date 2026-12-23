@@ -81,7 +81,7 @@ public final class FilledGraftNeedleItem extends Item {
     public Component getName(ItemStack stack) {
         Genome genome = genomeOf(stack);
         return genome != null
-                ? Component.translatable("item.biosplice_chimera.filled_graft_needle.genome", genome.displayName())
+                ? Component.translatable("item.biosplice_chimera.filled_graft_needle.genome", genome.label())
                 : super.getName(stack);
     }
 
@@ -98,7 +98,7 @@ public final class FilledGraftNeedleItem extends Item {
             tooltip.accept(Component.literal("Empty load (invalid)").withStyle(ChatFormatting.RED));
             return;
         }
-        tooltip.accept(Component.literal("Genome: " + genome.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+        tooltip.accept(Component.literal("Genome: ").append(genome.label()).withStyle(ChatFormatting.LIGHT_PURPLE));
         if (genome == Genome.ENDER_DRAGON) {
             if (isDecaying(stack)) {
                 long now = DnaVialItem.clientGameTimeSupplier != null ? DnaVialItem.clientGameTimeSupplier.getAsLong() : 0L;

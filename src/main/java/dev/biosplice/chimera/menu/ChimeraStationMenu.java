@@ -198,6 +198,9 @@ public final class ChimeraStationMenu extends AbstractContainerMenu {
 
         // Ender Dragon Vial (dragon_egg_vial with decaying potency OR stabilized dragon_breath_vial)
         if (isDragonVial(vialStack)) {
+            if (GraftService.rejectUnsupported(player, slot, Genome.ENDER_DRAGON)) {
+                return;
+            }
             int potency = DragonVialItem.computePotency(vialStack, player.level().getGameTime());
             this.inputContainer.setItem(SLOT_VIAL, new ItemStack(BioSpliceRegistries.DIRTY_VIAL));
             this.broadcastChanges();
@@ -234,6 +237,10 @@ public final class ChimeraStationMenu extends AbstractContainerMenu {
                     Component.literal("Unsupported Chimera genome: " + vial.displayLabel())
                             .withStyle(ChatFormatting.RED)
             );
+            return;
+        }
+
+        if (GraftService.rejectUnsupported(player, slot, genome)) {
             return;
         }
 

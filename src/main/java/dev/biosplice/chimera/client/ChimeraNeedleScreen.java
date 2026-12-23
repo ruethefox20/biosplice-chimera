@@ -40,6 +40,7 @@ public final class ChimeraNeedleScreen extends Screen {
     private static final int COL_GOOD = 0xFF55E6A5;
     private static final int COL_WARN = 0xFFFFB74D;
     private static final int COL_CRIT = 0xFFFF5A5A;
+    private static final int COL_NOT_OFFERED_VEIL = 0xB0141B26;
 
     private static final BodySlot[] ROW1_SLOTS = { BodySlot.HEAD, BodySlot.TORSO, BodySlot.TAIL };
     private static final BodySlot[] ROW2_SLOTS = { BodySlot.LEFT_ARM, BodySlot.RIGHT_ARM, BodySlot.LEFT_LEG, BodySlot.RIGHT_LEG };
@@ -113,8 +114,8 @@ public final class ChimeraNeedleScreen extends Screen {
             graphics.text(this.font, tag, x + PANEL_W - this.font.width(tag) - 8, y + 6, genome.color() | 0xFF000000);
         }
 
-        drawSlotRow(graphics, x + 9, y + ROW1_Y, ROW1_W, ROW1_SLOTS, state, mouseX, mouseY);
-        drawSlotRow(graphics, x + 9, y + ROW2_Y, ROW2_W, ROW2_SLOTS, state, mouseX, mouseY);
+        drawSlotRow(graphics, x + 9, y + ROW1_Y, ROW1_W, ROW1_SLOTS, state, genome, mouseX, mouseY);
+        drawSlotRow(graphics, x + 9, y + ROW2_Y, ROW2_W, ROW2_SLOTS, state, genome, mouseX, mouseY);
 
         int cardX = x + 9;
         int cardY = y + CARD_Y;
@@ -140,7 +141,7 @@ public final class ChimeraNeedleScreen extends Screen {
                     cardX + 6, cardY + 19, COL_ACCENT);
         }
 
-        boolean canInject = !suppressed && genome != null;
+        boolean canInject = !suppressed && genome != null && ChimeraEffects.supports(this.selectedSlot, genome);
         drawActionButton(graphics, x + INJECT_X, y + ACTION_Y, "INJECT", canInject, 0xFF174B44, COL_ACCENT, mouseX, mouseY);
         drawActionButton(graphics, x + CANCEL_X, y + ACTION_Y, "CANCEL", true, 0xFF2A2F3A, COL_MUTED, mouseX, mouseY);
     }
@@ -150,6 +151,7 @@ public final class ChimeraNeedleScreen extends Screen {
             int startX, int y, int btnW,
             BodySlot[] slots,
             ChimeraState state,
+            Genome loaded,
             int mouseX, int mouseY
     ) {
         for (int i = 0; i < slots.length; i++) {
@@ -160,6 +162,7 @@ public final class ChimeraNeedleScreen extends Screen {
             boolean isOozeSlot = entry != null && entry.genome().isOozeGenome();
             int slotOozeCol = (entry != null && entry.genome() == Genome.WHITE_OOZE) ? OozeVariant.WHITE.uiAccent() : COL_OOZE;
             boolean hover = inRect(mouseX, mouseY, bx, y, btnW, BTN_H);
+            boolean offered = loaded == null || ChimeraEffects.supports(slot, loaded);
 
             int fill = sel ? 0xFF213A4A : (hover ? 0xFF223044 : COL_CARD);
             int border = sel ? COL_ACCENT : (isOozeSlot ? slotOozeCol : (entry != null ? COL_GOOD : COL_BORDER));
@@ -171,6 +174,10 @@ public final class ChimeraNeedleScreen extends Screen {
                     : slot.buttonLabel();
             int txtCol = sel ? COL_TEXT : (isOozeSlot ? slotOozeCol : (entry != null ? COL_GOOD : COL_MUTED));
             graphics.centeredText(this.font, fit(label, btnW - 4), bx + btnW / 2, y + 5, txtCol);
+            if (!offered) {
+                // The loaded mob has no such part: still selectable to inspect or purge, but clearly not a target
+                graphics.fill(bx + 1, y + 1, bx + btnW - 1, y + BTN_H - 1, COL_NOT_OFFERED_VEIL);
+            }
         }
     }
 
@@ -187,7 +194,9 @@ public final class ChimeraNeedleScreen extends Screen {
         }
         if (inRect(mx, my, x + INJECT_X, y + ACTION_Y, ACTION_W, ACTION_H)) {
             Player player = Minecraft.getInstance().player;
-            if (!ChimeraGuard.isSuppressed(player) && FilledGraftNeedleItem.genomeOf(needle()) != null) {
+            Genome genome = FilledGraftNeedleItem.genomeOf(needle());
+            if (!ChimeraGuard.isSuppressed(player) && genome != null
+                    && ChimeraEffects.supports(this.selectedSlot, genome)) {
                 ClientPlayNetworking.send(new ChimeraNeedleInjectPayload(this.hand, this.selectedSlot));
                 this.onClose();
             }

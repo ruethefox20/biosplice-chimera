@@ -1,5 +1,6 @@
 package dev.biosplice.chimera.item;
 
+import dev.biosplice.chimera.graft.Genome;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -11,13 +12,16 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
+import java.util.Arrays;
 import java.util.function.Consumer;
 
 /**
- * Right-click field manual listing all 29 Chimera genomes organized by category,
+ * Right-click field manual listing every Chimera genome organized by category,
  * following BioSplice's {@code LabManualItem} clientOpener pattern (zero-mixin).
  */
 public final class ChimeraManualItem extends Item {
+    private static final long GENOME_COUNT = Arrays.stream(Genome.values()).filter(Genome::isCraftableGenome).count();
+
     public static Runnable clientOpener;
 
     public ChimeraManualItem(Properties properties) {
@@ -40,7 +44,7 @@ public final class ChimeraManualItem extends Item {
             Consumer<Component> tooltip,
             TooltipFlag flag
     ) {
-        tooltip.accept(Component.literal("Right-click to browse all 31 Chimera genomes").withStyle(ChatFormatting.AQUA));
+        tooltip.accept(Component.literal("Right-click to browse all " + GENOME_COUNT + " Chimera genomes").withStyle(ChatFormatting.AQUA));
         tooltip.accept(Component.literal("Recipes, Head / Legs / Tail effects & categories").withStyle(ChatFormatting.GRAY));
     }
 }

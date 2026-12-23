@@ -42,6 +42,8 @@ public final class ChimeraManualScreen extends Screen {
     private static final int CARD_GAP = 3;
     private static final int ROW_PITCH = 12;
     private static final int ROWS_TOP = 23;
+    /** Height shared by the sidebar buttons: 25px each up to 8 categories, tighter beyond that. */
+    private static final int SIDEBAR_ROWS_H = 200;
 
     // BioSplice dark-slate lab color palette
     private static final int COL_BG = 0xF2141B26;
@@ -81,6 +83,9 @@ public final class ChimeraManualScreen extends Screen {
 
     private final Map<Genome.Category, List<Genome>> byCategory = new EnumMap<>(Genome.Category.class);
     private final Map<Genome, ItemStack> ingredientIcons = new EnumMap<>(Genome.class);
+    /** Categories that have genomes, in enum order. */
+    private final List<Genome.Category> categories;
+    private final int sidebarPitch;
     private final ItemStack dnaVialIcon = new ItemStack(BioSpliceRegistries.DNA_VIAL);
 
     /** Set while rendering; shown via setTooltipForNextFrame after everything is drawn. */
@@ -99,6 +104,25 @@ public final class ChimeraManualScreen extends Screen {
             Item ingItem = BuiltInRegistries.ITEM.getValue(genome.ingredientId());
             this.ingredientIcons.put(genome, new ItemStack(ingItem));
         }
+        this.byCategory.values().removeIf(List::isEmpty);
+        this.categories = List.copyOf(this.byCategory.keySet());
+        this.sidebarPitch = Math.min(25, SIDEBAR_ROWS_H / this.categories.size());
+    }
+
+    private boolean inSidebarButton(double mx, double my, int index) {
+        return inRect(mx, my, sidebarButtonX(), sidebarButtonY(index), SIDEBAR_W - 10, sidebarButtonH());
+    }
+
+    private int sidebarButtonX() {
+        return (this.width - PANEL_W) / 2 + 5;
+    }
+
+    private int sidebarButtonY(int index) {
+        return (this.height - PANEL_H) / 2 + 27 + index * this.sidebarPitch;
+    }
+
+    private int sidebarButtonH() {
+        return Math.min(21, this.sidebarPitch - 2);
     }
 
     @Override
@@ -152,15 +176,15 @@ public final class ChimeraManualScreen extends Screen {
         graphics.fill(left + 1, sideTop, left + SIDEBAR_W, top + PANEL_H - 1, COL_SIDEBAR);
         graphics.fill(left + SIDEBAR_W, sideTop, left + SIDEBAR_W + 1, top + PANEL_H - 1, COL_BORDER);
 
-        Genome.Category[] categories = Genome.Category.values();
-        for (int i = 0; i < categories.length; i++) {
-            Genome.Category cat = categories[i];
-            int bx = left + 5;
-            int by = sideTop + 6 + i * 25;
+        for (int i = 0; i < this.categories.size(); i++) {
+            Genome.Category cat = this.categories.get(i);
+            int bx = sidebarButtonX();
+            int by = sidebarButtonY(i);
             int bw = SIDEBAR_W - 10;
-            int bh = 21;
+            int bh = sidebarButtonH();
+            int textY = by + (bh - 9) / 2;
             boolean sel = (cat == activeCategory);
-            boolean hover = inRect(mouseX, mouseY, bx, by, bw, bh);
+            boolean hover = inSidebarButton(mouseX, mouseY, i);
             int fill = sel ? 0xFF213A4A : (hover ? 0xFF1D293B : COL_CARD);
             int border = sel ? COL_ACCENT : COL_BORDER;
             graphics.fill(bx, by, bx + bw, by + bh, fill);
@@ -169,10 +193,10 @@ public final class ChimeraManualScreen extends Screen {
             List<Genome> list = this.byCategory.get(cat);
             String count = splicedCount(list, state) + "/" + list.size();
             int countW = this.font.width(count);
-            graphics.text(this.font, count, bx + bw - countW - 4, by + 6, sel ? COL_ACCENT : COL_MUTED);
+            graphics.text(this.font, count, bx + bw - countW - 4, textY, sel ? COL_ACCENT : COL_MUTED);
             String name = categoryLabel(cat);
             String shown = fit(name, bw - countW - 12);
-            graphics.text(this.font, shown, bx + 4, by + 6, sel ? COL_TEXT : COL_MUTED);
+            graphics.text(this.font, shown, bx + 4, textY, sel ? COL_TEXT : COL_MUTED);
             if (hover && !shown.equals(name)) {
                 this.pendingTooltip = Component.literal(cat.displayName());
             }
@@ -370,16 +394,10 @@ public final class ChimeraManualScreen extends Screen {
         double my = event.y();
         int left = (this.width - PANEL_W) / 2;
         int top = (this.height - PANEL_H) / 2;
-        int sideTop = top + 21;
 
-        Genome.Category[] categories = Genome.Category.values();
-        for (int i = 0; i < categories.length; i++) {
-            int bx = left + 5;
-            int by = sideTop + 6 + i * 25;
-            int bw = SIDEBAR_W - 10;
-            int bh = 21;
-            if (inRect(mx, my, bx, by, bw, bh)) {
-                activeCategory = categories[i];
+        for (int i = 0; i < this.categories.size(); i++) {
+            if (inSidebarButton(mx, my, i)) {
+                activeCategory = this.categories.get(i);
                 activePage = 0;
                 return true;
             }

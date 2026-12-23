@@ -49,6 +49,10 @@ public final class NeedleInjection {
             return;
         }
 
+        if (GraftService.rejectUnsupported(player, slot, genome)) {
+            return;
+        }
+
         int potency = FilledGraftNeedleItem.potencyOf(needle, player.level().getGameTime());
 
         // Spend the load, hand the reusable needle back (stacks into the same hand when possible)

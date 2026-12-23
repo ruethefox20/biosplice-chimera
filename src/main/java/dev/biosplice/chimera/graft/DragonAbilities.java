@@ -123,7 +123,7 @@ public final class DragonAbilities {
     /** Head-slot Dragon graft, or {@code null}. */
     public static GraftEntry dragonHead(Player player) {
         GraftEntry head = ChimeraRegistries.getState(player).get(BodySlot.HEAD);
-        return head != null && head.genome() == Genome.ENDER_DRAGON ? head : null;
+        return head != null && ChimeraEffects.has(BodySlot.HEAD, head.genome(), Trait.DRAGON_BREATH) ? head : null;
     }
 
     private static boolean canBreathe(ServerPlayer player) {

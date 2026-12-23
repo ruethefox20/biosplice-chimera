@@ -51,7 +51,6 @@ public final class GenomeParityClientGameTest implements FabricClientGameTest {
             TestServerContext server = world.getServer();
             server.runCommand("gamemode survival @a");
             server.runCommand("difficulty peaceful");
-            server.runCommand("tick rate 100"); // same tick counts, less waiting
 
             // Real attribute modifiers, one slot at a time. Switching genome without clearing also proves that the
             // previous genome's modifiers are removed.
@@ -103,7 +102,7 @@ public final class GenomeParityClientGameTest implements FabricClientGameTest {
                 BuiltInRegistries.CREATIVE_MODE_TAB.getValue(BioSpliceRegistries.id("main")).getDisplayItems().forEach(s -> {
                     DnaVialComponent vial = s.get(BioSpliceRegistries.DNA_VIAL_COMPONENT);
                     if (s.is(BioSpliceRegistries.DNA_VIAL) && vial != null && vial.mobId() != null
-                            && genomes.contains(Genome.byName(vial.mobId().getPath()))) {
+                            && Genome.byName(vial.mobId().getPath()) instanceof Genome g && genomes.contains(g)) {
                         vials.add("CREATIVE_VIAL " + vial.mobId() + " purity=" + vial.purity());
                     }
                 });

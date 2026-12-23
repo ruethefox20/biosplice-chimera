@@ -32,6 +32,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.OozeVariant;
 import dev.biosplice.dna.DnaVialComponent;
+import dev.biosplice.dna.MobDnaProfile;
 import dev.biosplice.registry.BioSpliceRegistries;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -409,8 +410,14 @@ public final class ChimeraRegistries {
         CreativeModeTabEvents.modifyOutputEvent(biospliceTabKey).register(output -> {
             output.accept(CHIMERA_STATION_ITEM);
             output.accept(CHIMERA_MANUAL);
-            output.accept(createMobDnaVial("fox"));
-            output.accept(createMobDnaVial("pig"));
+            // BioSplice lists vials for the mobs it has profiles for; add the rest (the dragon has its own vials below)
+            for (Genome genome : Genome.values()) {
+                String id = genome.getSerializedName();
+                if (genome.isCraftableGenome() && genome != Genome.ENDER_DRAGON
+                        && MobDnaProfile.byId(Identifier.withDefaultNamespace(id)).isEmpty()) {
+                    output.accept(createMobDnaVial(id));
+                }
+            }
             output.accept(DRAGON_EGG_VIAL);
             output.accept(DRAGON_BREATH_VIAL);
             output.accept(DARK_OOZE_VIAL);
@@ -425,7 +432,7 @@ public final class ChimeraRegistries {
 
     /**
      * Builds a pre-filled 100%-purity Adult {@code biosplice:dna_vial} for Bio-Swab-only mobs
-     * (Fox, Pig) that are not in BioSplice's {@code MobDnaProfile} creative tab list.
+     * (such as Fox and Pig) that are not in BioSplice's {@code MobDnaProfile} creative tab list.
      *
      * <p>Parses through {@link DnaVialComponent#CODEC} (omitting the optional {@code stage} field so it
      * defaults to Adult) to stay binary-compatible across BioSplice builds whose {@code stage} field is

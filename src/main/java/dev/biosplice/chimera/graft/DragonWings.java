@@ -54,7 +54,7 @@ public final class DragonWings {
             return false;
         }
         GraftEntry torso = ChimeraRegistries.getState(player).get(BodySlot.TORSO);
-        return torso != null && torso.genome() == Genome.ENDER_DRAGON && !ChimeraGuard.isSuppressed(player);
+        return torso != null && ChimeraEffects.has(BodySlot.TORSO, torso.genome(), Trait.DRAGON_WINGS) && !ChimeraGuard.isSuppressed(player);
     }
 
     /** {@code true} if any equipped item is a working vanilla glider (e.g. an elytra). */

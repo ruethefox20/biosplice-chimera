@@ -1,5 +1,6 @@
 package dev.biosplice.chimera.graft;
 
+import dev.biosplice.chimera.BioSpliceChimeraMod;
 import dev.biosplice.chimera.ChimeraConfig;
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.compat.ChimeraGuard;
@@ -46,12 +47,15 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Applies Injection Chimera Vial effects, Dark Ooze corruption spread/drain, and Walkers absorbed-genome morphing.
@@ -61,9 +65,9 @@ import java.util.UUID;
  */
 public final class ChimeraEffectHandler {
     private static final int RECONCILE_INTERVAL_TICKS = 15;
-    private static final int BAT_GLOW_INTERVAL_TICKS = 100;
-    private static final int BAT_GLOW_DURATION_TICKS = 60;
-    private static final double BAT_GLOW_RADIUS = 16.0;
+    private static final int ECHOLOCATION_INTERVAL_TICKS = 100;
+    private static final int ECHOLOCATION_DURATION_TICKS = 60;
+    private static final double ECHOLOCATION_RADIUS = 16.0;
 
     private static final int OOZE_BLINDNESS_INTERVAL_TICKS = 400; // every 20s
     private static final int OOZE_BLINDNESS_DURATION_TICKS = 30;  // 1.5s flicker
@@ -87,6 +91,11 @@ public final class ChimeraEffectHandler {
             this.executeAtTick = executeAtTick;
         }
     }
+
+    private static final String MODIFIER_PREFIX = "inject_";
+    /** Every attribute a graft can touch. */
+    private static final Set<Holder<Attribute>> GRAFT_ATTRIBUTES =
+            Arrays.stream(Stat.values()).map(Stat::attribute).collect(Collectors.toUnmodifiableSet());
 
     private static final Map<UUID, Boolean> LAST_SUPPRESSED = new HashMap<>();
     private static final Map<UUID, PendingOozeMorph> PENDING_OOZE_MORPHS = new HashMap<>();
@@ -192,19 +201,25 @@ public final class ChimeraEffectHandler {
     }
 
     /**
-     * Adds/removes every transient modifier so that exactly the modifiers for the player's current
-     * (slot, genome) grafts are present.
+     * Makes the graft modifiers on the player exactly those of the current (slot, genome) grafts: stale ones are
+     * removed, missing or changed ones applied, everything else is left alone.
      */
     public static void reconcilePlayerState(ServerPlayer player, boolean suppressed) {
         ChimeraState state = ChimeraRegistries.getState(player);
-        for (BodySlot slot : BodySlot.values()) {
-            GraftEntry entry = state.get(slot);
-            for (Genome genome : Genome.values()) {
-                boolean active = !suppressed && entry != null && entry.genome() == genome;
-                double potencyScale = active ? entry.potencyMultiplier() : 1.0;
-                for (ChimeraEffects.Mod mod : ChimeraEffects.modifiers(slot, genome)) {
-                    syncTransientModifier(player, mod, modifierId(slot, genome, mod), active, potencyScale);
+        Map<Holder<Attribute>, Map<Identifier, AttributeModifier>> wanted = new HashMap<>();
+        if (!suppressed) {
+            state.grafts().forEach((slot, entry) -> {
+                for (ChimeraEffects.Mod mod : ChimeraEffects.modifiers(slot, entry.genome())) {
+                    Identifier id = modifierId(slot, entry.genome(), mod);
+                    wanted.computeIfAbsent(mod.attribute(), a -> new HashMap<>())
+                            .put(id, new AttributeModifier(id, mod.amount() * entry.potencyMultiplier(), mod.operation()));
                 }
+            });
+        }
+        for (Holder<Attribute> attribute : GRAFT_ATTRIBUTES) {
+            AttributeInstance inst = player.getAttribute(attribute);
+            if (inst != null) {
+                syncModifiers(inst, wanted.getOrDefault(attribute, Map.of()));
             }
         }
         if (player.getHealth() > player.getMaxHealth()) {
@@ -527,14 +542,14 @@ public final class ChimeraEffectHandler {
     }
 
     private static Identifier modifierId(BodySlot slot, Genome genome, ChimeraEffects.Mod mod) {
-        return ChimeraRegistries.id("inject_" + slot.getSerializedName() + "_"
+        return ChimeraRegistries.id(MODIFIER_PREFIX + slot.getSerializedName() + "_"
                 + genome.getSerializedName() + "_" + mod.key().toLowerCase(Locale.ROOT));
     }
 
     private static void onServerTick(MinecraftServer server) {
         long tick = server.getTickCount();
         boolean runPeriodic = (tick % RECONCILE_INTERVAL_TICKS) == 0;
-        boolean runGlow = (tick % BAT_GLOW_INTERVAL_TICKS) == 0;
+        boolean runGlow = (tick % ECHOLOCATION_INTERVAL_TICKS) == 0;
         boolean runOozeBlind = (tick % OOZE_BLINDNESS_INTERVAL_TICKS) == 0;
         boolean runOozeSpread = (tick % OOZE_SPREAD_INTERVAL_TICKS) == 0;
 
@@ -571,29 +586,29 @@ public final class ChimeraEffectHandler {
                 continue;
             }
 
-            // Bat Legs: responsive per-tick sneak slow-fall if either leg is Bat
-            if (hasGenome(state, BodySlot.LEFT_LEG, Genome.BAT) || hasGenome(state, BodySlot.RIGHT_LEG, Genome.BAT)) {
-                tickBatGlide(player);
+            Set<Trait> traits = ChimeraEffects.traits(state);
+
+            // Checked every tick so the glide responds immediately
+            if (traits.contains(Trait.SNEAK_SLOW_FALL)) {
+                tickSneakGlide(player);
             }
 
             if (runPeriodic) {
                 reconcilePlayerState(player, false);
-                if (hasGenome(state, BodySlot.HEAD, Genome.AXOLOTL)) {
+                if (traits.contains(Trait.WATER_BREATHING)) {
                     player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 60, 0, true, false, true));
+                }
+                if (traits.contains(Trait.NIGHT_VISION)) {
                     // >200 ticks so the night-vision fade-out flicker never shows while refreshed
-                    player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));
-                } else if (hasGenome(state, BodySlot.HEAD, Genome.CAT)
-                        || hasGenome(state, BodySlot.HEAD, Genome.ENDER_DRAGON)) {
                     player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));
                 }
             }
 
-            if (runGlow && hasGenome(state, BodySlot.HEAD, Genome.BAT)) {
-                pulseBatGlow(player);
+            if (runGlow && traits.contains(Trait.ECHOLOCATION)) {
+                pulseEcholocation(player);
             }
 
-            if (runOozeBlind && (hasGenome(state, BodySlot.HEAD, Genome.DARK_OOZE)
-                    || hasGenome(state, BodySlot.HEAD, Genome.WHITE_OOZE))
+            if (runOozeBlind && traits.contains(Trait.OOZE_BLINDNESS)
                     && !player.isCreative() && !player.isSpectator()) {
                 player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, OOZE_BLINDNESS_DURATION_TICKS, 0, true, false, false));
             }
@@ -636,7 +651,7 @@ public final class ChimeraEffectHandler {
         return updated;
     }
 
-    private static void tickBatGlide(ServerPlayer player) {
+    private static void tickSneakGlide(ServerPlayer player) {
         if (!player.onGround()
                 && !player.isInWater()
                 && player.isShiftKeyDown()
@@ -646,42 +661,26 @@ public final class ChimeraEffectHandler {
     }
 
     /** Simple radius scan: makes nearby mobs glow (visible through walls) for a few seconds. */
-    private static void pulseBatGlow(ServerPlayer player) {
+    private static void pulseEcholocation(ServerPlayer player) {
         ServerLevel level = player.level();
-        AABB box = player.getBoundingBox().inflate(BAT_GLOW_RADIUS);
+        AABB box = player.getBoundingBox().inflate(ECHOLOCATION_RADIUS);
         for (Mob mob : level.getEntitiesOfClass(Mob.class, box, Mob::isAlive)) {
-            mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, BAT_GLOW_DURATION_TICKS, 0, true, false, false));
+            mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, ECHOLOCATION_DURATION_TICKS, 0, true, false, false));
         }
     }
 
-    private static boolean hasGenome(ChimeraState state, BodySlot slot, Genome genome) {
-        GraftEntry entry = state.get(slot);
-        return entry != null && entry.genome() == genome;
-    }
-
-    private static void syncTransientModifier(
-            ServerPlayer player,
-            ChimeraEffects.Mod mod,
-            Identifier id,
-            boolean active,
-            double potencyScale
-    ) {
-        Holder<Attribute> attribute = mod.attribute();
-        AttributeInstance inst = player.getAttribute(attribute);
-        if (inst == null) {
-            return;
-        }
-        if (active) {
-            double scaledAmount = mod.amount() * potencyScale;
-            AttributeModifier existing = inst.getModifier(id);
-            if (existing == null) {
-                inst.addTransientModifier(new AttributeModifier(id, scaledAmount, mod.operation()));
-            } else if (Math.abs(existing.amount() - scaledAmount) > 1e-6 || existing.operation() != mod.operation()) {
+    private static void syncModifiers(AttributeInstance inst, Map<Identifier, AttributeModifier> wanted) {
+        for (AttributeModifier present : List.copyOf(inst.getModifiers())) {
+            Identifier id = present.id();
+            if (id.getNamespace().equals(BioSpliceChimeraMod.MOD_ID) && id.getPath().startsWith(MODIFIER_PREFIX)
+                    && !present.equals(wanted.get(id))) {
                 inst.removeModifier(id);
-                inst.addTransientModifier(new AttributeModifier(id, scaledAmount, mod.operation()));
             }
-        } else if (inst.hasModifier(id)) {
-            inst.removeModifier(id);
+        }
+        for (AttributeModifier modifier : wanted.values()) {
+            if (!inst.hasModifier(modifier.id())) {
+                inst.addTransientModifier(modifier);
+            }
         }
     }
 }

@@ -9,7 +9,7 @@ For full feature documentation, genome tables, and architecture notes, see **[DO
 ## Prerequisites to Build & Run
 
 1. **JDK 25** (required by Minecraft 26.3 / Java 25 classfiles).
-2. **Gradle 9.2+**.
+2. **Gradle:** nothing to install; the included wrapper (`./gradlew`, or `gradlew` in a Windows command prompt) downloads 9.9.4.
 3. **Local dependency JARs in [`deps/`](deps/README.md)** (git-ignored; obtain separately and check them against the SHA-256 values in `deps/README.md`):
    - `deps/compile/`: `biosplice-0.1.0+26.3.jar` (**variant B**), `walkers-fabric-8.4.0.jar`, `craftedcore-fabric-8.3.2.jar`
    - `deps/runtime/`: `pehkui-rebuilt-fabric-3.9.1+26.3.jar`, `azurelib-fabric-26.3-4.1.16.jar`
@@ -17,7 +17,7 @@ For full feature documentation, genome tables, and architecture notes, see **[DO
 ## Build Commands
 
 ```bash
-gradle build
+./gradlew build   # also runs the unit tests
 ```
 
 Built JAR outputs to `build/libs/biosplice-chimera-0.1.0+26.3.jar`.
@@ -28,11 +28,17 @@ Every jar in `deps/compile/` and `deps/runtime/` is on the dev client's classpat
 CraftedCore, Pehkui and AzureLib all load together. There's nothing to copy into a launcher's `mods/` folder.
 
 ```bash
-gradle runClientWorld                       # launches straight into run/saves/"New World"
-gradle runClientWorld -PtestWorld="My World" # another save in run/saves/
-gradle runClient                            # title screen instead
-gradle runClientGameTest                    # automated: opens a world, grafts, saves screenshots to build/run/clientGameTest/screenshots/
+./gradlew runClientWorld                       # launches straight into run/saves/"New World"
+./gradlew runClientWorld -PtestWorld="My World" # another save in run/saves/
+./gradlew runClient                            # title screen instead
+./gradlew runClientGameTest                    # automated: opens a world, grafts, saves screenshots to build/run/clientGameTest/screenshots/
 ```
+
+`-PonlyGameTest=<text>` runs only the game tests whose class name contains the text.
+
+Two snapshot tests pin the stats, effects and models of the original genomes (`src/test/resources/golden/` and
+`src/gametest/resources/golden/`). If one fails, an original genome changed. For an intended change, re-record with
+`-PwriteGolden` on `test` or `runClientGameTest`, and check the diff before committing.
 
 Dev worlds live in `run/saves/` (git-ignored). The log line `BioSplice morph-state API: ...` shows which BioSplice
 morph API was detected at startup.

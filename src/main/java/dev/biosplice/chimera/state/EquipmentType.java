@@ -1,7 +1,9 @@
 package dev.biosplice.chimera.state;
 
 import com.mojang.serialization.Codec;
+import dev.biosplice.chimera.graft.ChimeraEffects;
 import dev.biosplice.chimera.graft.Genome;
+import dev.biosplice.chimera.graft.Trait;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
@@ -55,10 +57,7 @@ public enum EquipmentType implements StringRepresentable {
             return false;
         }
         return switch (this) {
-            case SADDLE -> torsoGenome == Genome.HORSE
-                    || torsoGenome == Genome.DONKEY
-                    || torsoGenome == Genome.CAMEL
-                    || torsoGenome == Genome.PIG;
+            case SADDLE -> ChimeraEffects.has(BodySlot.TORSO, torsoGenome, Trait.SADDLEABLE);
         };
     }
 }

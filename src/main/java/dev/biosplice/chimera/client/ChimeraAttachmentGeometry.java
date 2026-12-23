@@ -1,6 +1,7 @@
 package dev.biosplice.chimera.client;
 
 import dev.biosplice.chimera.graft.Genome;
+import dev.biosplice.chimera.graft.GenomeDefinitions;
 import dev.biosplice.chimera.state.BodySlot;
 
 import java.util.List;
@@ -62,9 +63,9 @@ public final class ChimeraAttachmentGeometry {
             return torsoPlates(0xFFE8ECF4, 0xFFB8C4D8);
         }
         return switch (genome.category()) {
-            case ARMORED -> torsoPlates(primary, accent);
+            case ARMORED, CONSTRUCT -> torsoPlates(primary, accent);
             case SWIMMER -> torsoFins(primary, accent);
-            case FLIER, AGILE_LAND, AMBUSHER, DEFAULT_MISC, SPECIAL -> torsoChestCrest(primary, accent);
+            case FLIER, AGILE_LAND, AMBUSHER, DEFAULT_MISC, SPECIAL, UNDEAD, HUMANOID -> torsoChestCrest(primary, accent);
         };
     }
 
@@ -78,9 +79,9 @@ public final class ChimeraAttachmentGeometry {
             return armPlates(0xFFE8ECF4, 0xFFB8C4D8, left);
         }
         return switch (genome.category()) {
-            case ARMORED -> armPlates(primary, accent, left);
+            case ARMORED, CONSTRUCT -> armPlates(primary, accent, left);
             case SWIMMER, FLIER, SPECIAL -> armFins(primary, accent, left);
-            case AGILE_LAND, AMBUSHER, DEFAULT_MISC -> armTufts(primary, accent, left);
+            case AGILE_LAND, AMBUSHER, DEFAULT_MISC, UNDEAD, HUMANOID -> armTufts(primary, accent, left);
         };
     }
 
@@ -158,42 +159,7 @@ public final class ChimeraAttachmentGeometry {
     }
 
     private static int accentFor(Genome genome) {
-        return switch (genome) {
-            case AXOLOTL -> 0xFFD81B60;
-            case BAT -> 0xFF3B2854;
-            case FROG -> 0xFF3D7522;
-            case PARROT -> 0xFFFFCA28;
-            case CAT -> 0xFFFFE4B5;
-            case WOLF -> 0xFFD0D8E2;
-            case GUARDIAN -> 0xFFE87A38;
-            case ALLAY -> 0xFFCCF7FF;
-            case DOLPHIN -> 0xFFC8DCEB;
-            case DONKEY -> 0xFF4A433D;
-            case CAMEL -> 0xFF8C6239;
-            case LLAMA -> 0xFF7D5A44;
-            case ELDER_GUARDIAN -> 0xFF467378;
-            case VEX -> 0xFFA8D8F0;
-            case ENDERMITE -> 0xFFA84AC9;
-            case POLAR_BEAR -> 0xFFB8C7D6;
-            case PANDA -> 0xFF242629;
-            case CHICKEN -> 0xFFD93838;
-            case SPIDER -> 0xFFB81D24;
-            case ENDERMAN -> 0xFF1B1624;
-            case HORSE -> 0xFF3B2314;
-            case SLIME -> 0xFFA8F08A;
-            case COW -> 0xFFE6DEC8;
-            case SQUID -> 0xFF6B8BA8;
-            case SALMON -> 0xFF8FA39E;
-            case PUFFERFISH -> 0xFFFFF3C4;
-            case RABBIT -> 0xFFF5F2EB;
-            case ARMADILLO -> 0xFFD9A78B;
-            case BLAZE -> 0xFFE84A1C;
-            case FOX -> 0xFFF5F2EB;
-            case PIG -> 0xFFD9788A;
-            case ENDER_DRAGON -> 0xFFD946EF;
-            case DARK_OOZE -> 0xFF7B2CBF;
-            case WHITE_OOZE -> 0xFFB8C4D8;
-        };
+        return GenomeDefinitions.get(genome).accent();
     }
 
     // -------------------------------------------------------------------------
@@ -268,6 +234,12 @@ public final class ChimeraAttachmentGeometry {
             case ENDER_DRAGON -> armorPlates(0xFF1A1622, 0xFFD946EF, 1.15f);
             case DARK_OOZE -> legTufts(0xFF210B33, 0xFF7B2CBF, 1.00f);
             case WHITE_OOZE -> legTufts(0xFFE8ECF4, 0xFFB8C4D8, 1.00f);
+            // Genomes without hand-tuned shapes: by category, in the genome's own colours
+            default -> switch (genome.category()) {
+                case ARMORED, CONSTRUCT -> armorPlates(genome.color(), accentFor(genome), 1.0f);
+                case SWIMMER, FLIER, SPECIAL -> legFins(genome.color(), accentFor(genome), 1.0f);
+                case AGILE_LAND, AMBUSHER, DEFAULT_MISC, UNDEAD, HUMANOID -> legTufts(genome.color(), accentFor(genome), 1.0f);
+            };
         };
     }
 
@@ -393,6 +365,17 @@ public final class ChimeraAttachmentGeometry {
                     : paddleTail(0xFF1A1622, 0xFFD946EF, 1.25f);
             case DARK_OOZE -> head ? crestSpikes(0xFF210B33, 0xFF7B2CBF, 0.85f) : mammalTail(0xFF210B33, 0xFF7B2CBF, 0.80f);
             case WHITE_OOZE -> head ? crestSpikes(0xFFE8ECF4, 0xFFB8C4D8, 0.85f) : mammalTail(0xFFE8ECF4, 0xFFB8C4D8, 0.80f);
+            default -> {
+                int primary = genome.color();
+                int accent = accentFor(genome);
+                yield switch (genome.category()) {
+                    case FLIER -> head ? crestSpikes(primary, accent, 0.85f) : wingPair(primary, accent, 0.9f);
+                    case SWIMMER, ARMORED, CONSTRUCT, SPECIAL ->
+                            head ? crestSpikes(primary, accent, 0.85f) : paddleTail(primary, accent, 1.0f);
+                    case AGILE_LAND, AMBUSHER, DEFAULT_MISC, UNDEAD, HUMANOID ->
+                            head ? ears(primary, accent, 0.9f) : mammalTail(primary, accent, 0.8f);
+                };
+            }
         };
     }
 

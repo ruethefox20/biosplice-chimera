@@ -1,0 +1,273 @@
+package dev.biosplice.chimera.graft;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+import static dev.biosplice.chimera.graft.Stat.ARMOR;
+import static dev.biosplice.chimera.graft.Stat.ATTACK_DAMAGE;
+import static dev.biosplice.chimera.graft.Stat.ATTACK_DAMAGE_PERCENT;
+import static dev.biosplice.chimera.graft.Stat.ATTACK_KB;
+import static dev.biosplice.chimera.graft.Stat.ATTACK_SPEED;
+import static dev.biosplice.chimera.graft.Stat.BLOCK_REACH;
+import static dev.biosplice.chimera.graft.Stat.BURN_TIME;
+import static dev.biosplice.chimera.graft.Stat.FALL_DAMAGE;
+import static dev.biosplice.chimera.graft.Stat.GRAVITY;
+import static dev.biosplice.chimera.graft.Stat.JUMP;
+import static dev.biosplice.chimera.graft.Stat.KB_RESIST;
+import static dev.biosplice.chimera.graft.Stat.MAX_HEALTH;
+import static dev.biosplice.chimera.graft.Stat.MINE_SPEED;
+import static dev.biosplice.chimera.graft.Stat.MOVE_SPEED;
+import static dev.biosplice.chimera.graft.Stat.OXYGEN;
+import static dev.biosplice.chimera.graft.Stat.REACH;
+import static dev.biosplice.chimera.graft.Stat.SAFE_FALL;
+import static dev.biosplice.chimera.graft.Stat.SNEAK_SPEED;
+import static dev.biosplice.chimera.graft.Stat.STEP_HEIGHT;
+import static dev.biosplice.chimera.graft.Stat.SUBMERGED_MINING;
+import static dev.biosplice.chimera.graft.Stat.SWIM;
+import static dev.biosplice.chimera.graft.Stat.TERRAIN_SPEED;
+import static dev.biosplice.chimera.graft.Stat.TOUGHNESS;
+import static dev.biosplice.chimera.graft.Trait.DRAGON_BREATH;
+import static dev.biosplice.chimera.graft.Trait.DRAGON_WINGS;
+import static dev.biosplice.chimera.graft.Trait.ECHOLOCATION;
+import static dev.biosplice.chimera.graft.Trait.NIGHT_VISION;
+import static dev.biosplice.chimera.graft.Trait.OOZE_BLINDNESS;
+import static dev.biosplice.chimera.graft.Trait.SADDLEABLE;
+import static dev.biosplice.chimera.graft.Trait.SNEAK_SLOW_FALL;
+import static dev.biosplice.chimera.graft.Trait.WATER_BREATHING;
+
+/**
+ * The effect table: what every genome does, one entry each. Arm and leg values are per limb.
+ *
+ * <p>Adding a genome: append a constant to {@link Genome} (never reorder or rename, saves store the name), add its entry
+ * here, and bake its model in {@code VanillaMobPartCache}. Leave out rows the mob has no body part for. The original
+ * genomes keep their hand-written text; for new ones use {@code row(...)} without text so wording always matches the numbers.
+ */
+public final class GenomeDefinitions {
+    private static final Map<Genome, GenomeDefinition> BY_GENOME = new EnumMap<>(Genome.class);
+
+    private GenomeDefinitions() {
+    }
+
+    public static GenomeDefinition get(Genome genome) {
+        return BY_GENOME.get(genome);
+    }
+
+    private static void define(Genome genome, GenomeDefinition.Builder builder) {
+        if (BY_GENOME.put(genome, builder.build()) != null) {
+            throw new IllegalStateException("Genome defined twice: " + genome);
+        }
+    }
+
+    static {
+        define(Genome.AXOLOTL, GenomeDefinition.builder(0xFFD81B60)
+                .head("Water Breathing + Night Vision", OXYGEN.of(1.0), WATER_BREATHING, NIGHT_VISION)
+                .torso("+1.5 oxygen, +15% swim efficiency", OXYGEN.of(1.5), SWIM.of(0.15))
+                .arm("+35% underwater mining, +6% break speed", SUBMERGED_MINING.of(0.35), MINE_SPEED.of(0.06))
+                .leg("Swim boost (50% per leg, stacks)", SWIM.of(0.165))
+                .tail("Swim speed boost (stacks)", SWIM.of(0.33)));
+        define(Genome.BAT, GenomeDefinition.builder(0xFF3B2854)
+                .head("Echolocation: nearby mobs glow briefly", ECHOLOCATION)
+                .torso("-25% fall dmg, -10% gravity", FALL_DAMAGE.of(-0.25), GRAVITY.of(-0.1))
+                .arm("+0.35 reach, +5% atk speed (per arm)", REACH.of(0.35), ATTACK_SPEED.of(0.05))
+                .leg("-25% fall dmg/leg, sneak slow-fall", FALL_DAMAGE.of(-0.25), SAFE_FALL.of(1.5), SNEAK_SLOW_FALL)
+                .tail("Slow-fall assist (stacks)", GRAVITY.of(-0.2), FALL_DAMAGE.of(-0.25)));
+        define(Genome.FROG, GenomeDefinition.builder(0xFF3D7522)
+                .head("Small jump-height boost", JUMP.of(0.05))
+                .torso("+1.5 oxygen, +15% swim efficiency", OXYGEN.of(1.5), SWIM.of(0.15))
+                .arm("+35% underwater mining, +6% break speed", SUBMERGED_MINING.of(0.35), MINE_SPEED.of(0.06))
+                .leg("Jump boost (50% per leg, stacks)", JUMP.of(0.06))
+                .tail("Swim speed boost (stacks)", SWIM.of(0.25)));
+        define(Genome.PARROT, GenomeDefinition.builder(0xFFFFCA28)
+                .head("Fall-damage immunity", FALL_DAMAGE.of(-1.0))
+                .torso("-25% fall dmg, -10% gravity", FALL_DAMAGE.of(-0.25), GRAVITY.of(-0.1))
+                .arm("+0.35 reach, +5% atk speed (per arm)", REACH.of(0.35), ATTACK_SPEED.of(0.05))
+                .leg("+5% speed, +2 safe fall (per leg)", MOVE_SPEED.of(0.05), SAFE_FALL.of(2.0))
+                .tail("-25% gravity, +3 safe fall (stacks)", GRAVITY.of(-0.25), SAFE_FALL.of(3.0)));
+        define(Genome.CAT, GenomeDefinition.builder(0xFFFFE4B5)
+                .head("Night Vision + longer attack reach", REACH.of(0.5), NIGHT_VISION)
+                .torso("+1 max heart, +6% move speed", MAX_HEALTH.of(2.0), MOVE_SPEED.of(0.06))
+                .arm("+6% atk speed, +knockback (per arm)", ATTACK_SPEED.of(0.06), ATTACK_KB.of(0.25))
+                .leg("+6% speed, faster sneak (per leg)", MOVE_SPEED.of(0.06), SNEAK_SPEED.of(0.125))
+                .tail("+6 safe fall, -50% fall dmg", SAFE_FALL.of(6.0), FALL_DAMAGE.of(-0.5)));
+        define(Genome.WOLF, GenomeDefinition.builder(0xFFD0D8E2)
+                .head("+2 melee attack damage", ATTACK_DAMAGE.of(2.0))
+                .torso("+1 max heart, +6% move speed", MAX_HEALTH.of(2.0), MOVE_SPEED.of(0.06))
+                .arm("+1 melee dmg, +6% atk speed (per arm)", ATTACK_DAMAGE.of(1.0), ATTACK_SPEED.of(0.06))
+                .leg("+7.5% speed, +0.2 step (per leg)", MOVE_SPEED.of(0.075), STEP_HEIGHT.of(0.2))
+                .tail("+10% atk speed, +30% KB resist", ATTACK_SPEED.of(0.1), KB_RESIST.of(0.3)));
+        define(Genome.GUARDIAN, GenomeDefinition.builder(0xFFE87A38)
+                .head("Faster underwater mining + oxygen", SUBMERGED_MINING.of(0.6), OXYGEN.of(1.0))
+                .torso("+3 armor, +1 toughness", ARMOR.of(3.0), TOUGHNESS.of(1.0))
+                .arm("+1 armor, +0.75 melee dmg (per arm)", ARMOR.of(1.0), ATTACK_DAMAGE.of(0.75))
+                .leg("+1.5 armor, +12% KB resist (per leg)", ARMOR.of(1.5), KB_RESIST.of(0.125))
+                .tail("Swim speed + 2 armor (stacks)", SWIM.of(0.33), ARMOR.of(2.0)));
+        define(Genome.ALLAY, GenomeDefinition.builder(0xFFCCF7FF)
+                .head("-75% fall dmg, +0.5 reach", FALL_DAMAGE.of(-0.75), REACH.of(0.5))
+                .torso("-25% fall dmg, -10% gravity", FALL_DAMAGE.of(-0.25), GRAVITY.of(-0.1))
+                .arm("+0.35 reach, +5% atk speed (per arm)", REACH.of(0.35), ATTACK_SPEED.of(0.05))
+                .leg("+5% speed, +2 safe fall (per leg)", MOVE_SPEED.of(0.05), SAFE_FALL.of(2.0))
+                .tail("-25% gravity, +3 safe fall", GRAVITY.of(-0.25), SAFE_FALL.of(3.0)));
+        define(Genome.DOLPHIN, GenomeDefinition.builder(0xFFC8DCEB)
+                .head("+2 oxygen, faster underwater mining", OXYGEN.of(2.0), SUBMERGED_MINING.of(0.4))
+                .torso("+1.5 oxygen, +15% swim efficiency", OXYGEN.of(1.5), SWIM.of(0.15))
+                .arm("+35% underwater mining, +6% break speed", SUBMERGED_MINING.of(0.35), MINE_SPEED.of(0.06))
+                .leg("Fast swim boost (50% per leg)", SWIM.of(0.225))
+                .tail("Fast swim speed boost (stacks)", SWIM.of(0.45)));
+        define(Genome.DONKEY, GenomeDefinition.builder(0xFF4A433D)
+                .head("+0.4 step height", STEP_HEIGHT.of(0.4))
+                .torso("+1 max heart, +6% move speed", MAX_HEALTH.of(2.0), MOVE_SPEED.of(0.06), SADDLEABLE)
+                .arm("+6% atk speed, +knockback (per arm)", ATTACK_SPEED.of(0.06), ATTACK_KB.of(0.25))
+                .leg("+6% speed, jump boost (per leg)", MOVE_SPEED.of(0.06), JUMP.of(0.03))
+                .tail("+6% move speed, +3 safe fall (stacks)", SAFE_FALL.of(3.0), MOVE_SPEED.of(0.06)));
+        define(Genome.CAMEL, GenomeDefinition.builder(0xFF8C6239)
+                .head("+0.6 step height", STEP_HEIGHT.of(0.6))
+                .torso("+1 max heart, +6% move speed", MAX_HEALTH.of(2.0), MOVE_SPEED.of(0.06), SADDLEABLE)
+                .arm("+6% atk speed, +knockback (per arm)", ATTACK_SPEED.of(0.06), ATTACK_KB.of(0.25))
+                .leg("+6% speed, jump boost (per leg)", MOVE_SPEED.of(0.06), JUMP.of(0.03))
+                .tail("+6% move speed, +3 safe fall (stacks)", SAFE_FALL.of(3.0), MOVE_SPEED.of(0.06)));
+        define(Genome.LLAMA, GenomeDefinition.builder(0xFF7D5A44)
+                .head("+0.4 step height", STEP_HEIGHT.of(0.4))
+                .torso("+1 max heart, +6% move speed", MAX_HEALTH.of(2.0), MOVE_SPEED.of(0.06))
+                .arm("+6% atk speed, +knockback (per arm)", ATTACK_SPEED.of(0.06), ATTACK_KB.of(0.25))
+                .leg("+6% speed, jump boost (per leg)", MOVE_SPEED.of(0.06), JUMP.of(0.03))
+                .tail("+6% move speed, +3 safe fall (stacks)", SAFE_FALL.of(3.0), MOVE_SPEED.of(0.06)));
+        define(Genome.ELDER_GUARDIAN, GenomeDefinition.builder(0xFF467378)
+                .head("+3 toughness, underwater mining + O2", TOUGHNESS.of(3.0), OXYGEN.of(1.5), SUBMERGED_MINING.of(0.6))
+                .torso("+4 armor, +2 toughness", ARMOR.of(4.0), TOUGHNESS.of(2.0))
+                .arm("+1.5 armor, underwater mining (per arm)", ARMOR.of(1.5), SUBMERGED_MINING.of(0.3))
+                .leg("+2 armor, +12% KB resist (per leg)", ARMOR.of(2.0), KB_RESIST.of(0.125))
+                .tail("+3 armor, swim speed", ARMOR.of(3.0), SWIM.of(0.33)));
+        define(Genome.VEX, GenomeDefinition.builder(0xFFA8D8F0)
+                .head("+12% attack speed, +0.5 reach", ATTACK_SPEED.of(0.12), REACH.of(0.5))
+                .torso("+0.5 heart, +6% speed, faster sneak", MAX_HEALTH.of(1.0), MOVE_SPEED.of(0.06), SNEAK_SPEED.of(0.15))
+                .arm("+1 melee dmg, +6% atk speed (per arm)", ATTACK_DAMAGE.of(1.0), ATTACK_SPEED.of(0.06))
+                .leg("+5% speed, faster sneak (per leg)", SNEAK_SPEED.of(0.125), MOVE_SPEED.of(0.05))
+                .tail("+1.5 dmg, -35% fall, -15% gravity", ATTACK_DAMAGE.of(1.5), FALL_DAMAGE.of(-0.35), GRAVITY.of(-0.15)));
+        define(Genome.ENDERMITE, GenomeDefinition.builder(0xFFA84AC9)
+                .head("+12% attack speed, +0.5 reach", ATTACK_SPEED.of(0.12), REACH.of(0.5))
+                .torso("+0.5 heart, +6% speed, faster sneak", MAX_HEALTH.of(1.0), MOVE_SPEED.of(0.06), SNEAK_SPEED.of(0.15))
+                .arm("+1 melee dmg, +6% atk speed (per arm)", ATTACK_DAMAGE.of(1.0), ATTACK_SPEED.of(0.06))
+                .leg("+5% speed, faster sneak (per leg)", SNEAK_SPEED.of(0.125), MOVE_SPEED.of(0.05))
+                .tail("+1.5 dmg, -35% fall dmg", ATTACK_DAMAGE.of(1.5), FALL_DAMAGE.of(-0.35)));
+        define(Genome.POLAR_BEAR, GenomeDefinition.builder(0xFFB8C7D6)
+                .head("+1 max heart", MAX_HEALTH.of(2.0))
+                .torso("+2 max hearts, +20% KB resist", MAX_HEALTH.of(4.0), KB_RESIST.of(0.2))
+                .arm("+1.5 melee dmg, +knockback (per arm)", ATTACK_DAMAGE.of(1.5), ATTACK_KB.of(0.3))
+                .leg("+12% KB resist, terrain speed (per leg)", KB_RESIST.of(0.125), TERRAIN_SPEED.of(0.1))
+                .tail("+2.5 melee dmg, +1 max heart", ATTACK_DAMAGE.of(2.5), MAX_HEALTH.of(2.0)));
+        define(Genome.PANDA, GenomeDefinition.builder(0xFF242629)
+                .head("+1 max heart", MAX_HEALTH.of(2.0))
+                .torso("+2 max hearts, +20% KB resist", MAX_HEALTH.of(4.0), KB_RESIST.of(0.2))
+                .arm("+1 melee dmg, +knockback (per arm)", ATTACK_DAMAGE.of(1.0), ATTACK_KB.of(0.3))
+                .leg("+12% KB resist, terrain speed (per leg)", KB_RESIST.of(0.125), TERRAIN_SPEED.of(0.1))
+                .tail("+1.5 melee dmg, +1 max heart", ATTACK_DAMAGE.of(1.5), MAX_HEALTH.of(2.0)));
+        define(Genome.CHICKEN, GenomeDefinition.builder(0xFFD93838)
+                .head("-75% fall dmg, +0.5 reach", FALL_DAMAGE.of(-0.75), REACH.of(0.5))
+                .torso("-25% fall dmg, -10% gravity", FALL_DAMAGE.of(-0.25), GRAVITY.of(-0.1))
+                .arm("+0.35 reach, +5% atk speed (per arm)", REACH.of(0.35), ATTACK_SPEED.of(0.05))
+                .leg("+5% speed, +2 safe fall (per leg)", MOVE_SPEED.of(0.05), SAFE_FALL.of(2.0))
+                .tail("-25% gravity, +3 safe fall", GRAVITY.of(-0.25), SAFE_FALL.of(3.0)));
+        define(Genome.BLAZE, GenomeDefinition.builder(0xFFE84A1C)
+                .head("-75% fall dmg, shorter burn", FALL_DAMAGE.of(-0.75), BURN_TIME.of(-0.6))
+                .torso("-25% fall dmg, -40% burn time", FALL_DAMAGE.of(-0.25), BURN_TIME.of(-0.4))
+                .arm("+1 melee dmg, +5% atk speed (per arm)", ATTACK_DAMAGE.of(1.0), ATTACK_SPEED.of(0.05))
+                .leg("+5% speed, +2 safe fall (per leg)", MOVE_SPEED.of(0.05), SAFE_FALL.of(2.0))
+                .tail("-25% gravity, +3 safe fall, +1.5 dmg", GRAVITY.of(-0.25), SAFE_FALL.of(3.0), ATTACK_DAMAGE.of(1.5)));
+        define(Genome.SQUID, GenomeDefinition.builder(0xFF6B8BA8)
+                .head("+2 oxygen, faster underwater mining", OXYGEN.of(2.0), SUBMERGED_MINING.of(0.4))
+                .torso("+1.5 oxygen, +15% swim efficiency", OXYGEN.of(1.5), SWIM.of(0.15))
+                .arm("+35% underwater mining, +6% break speed", SUBMERGED_MINING.of(0.35), MINE_SPEED.of(0.06))
+                .leg("Swim boost (50% per leg)", SWIM.of(0.175))
+                .tail("Swim speed boost (stacks)", SWIM.of(0.35)));
+        define(Genome.SALMON, GenomeDefinition.builder(0xFF8FA39E)
+                .head("+2 oxygen, faster underwater mining", OXYGEN.of(2.0), SUBMERGED_MINING.of(0.4))
+                .torso("+1.5 oxygen, +15% swim efficiency", OXYGEN.of(1.5), SWIM.of(0.15))
+                .arm("+35% underwater mining, +6% break speed", SUBMERGED_MINING.of(0.35), MINE_SPEED.of(0.06))
+                .leg("Swim boost (50% per leg)", SWIM.of(0.175))
+                .tail("Swim speed boost (stacks)", SWIM.of(0.35)));
+        define(Genome.PUFFERFISH, GenomeDefinition.builder(0xFFFFF3C4)
+                .head("+2 oxygen, faster underwater mining", OXYGEN.of(2.0), SUBMERGED_MINING.of(0.4))
+                .torso("+1.5 oxygen, +15% swim efficiency", OXYGEN.of(1.5), SWIM.of(0.15))
+                .arm("+35% underwater mining, +6% break speed", SUBMERGED_MINING.of(0.35), MINE_SPEED.of(0.06))
+                .leg("Swim boost + spiny armor (per leg)", SWIM.of(0.175), ARMOR.of(0.75))
+                .tail("Swim speed boost (stacks)", SWIM.of(0.35)));
+        define(Genome.HORSE, GenomeDefinition.builder(0xFF3B2314)
+                .head("+0.4 step height", STEP_HEIGHT.of(0.4))
+                .torso("+1 max heart, +6% move speed", MAX_HEALTH.of(2.0), MOVE_SPEED.of(0.06), SADDLEABLE)
+                .arm("+6% atk speed, +knockback (per arm)", ATTACK_SPEED.of(0.06), ATTACK_KB.of(0.25))
+                .leg("+8% speed, strong jump (per leg)", MOVE_SPEED.of(0.08), JUMP.of(0.045))
+                .tail("+6% move speed, +3 safe fall (stacks)", SAFE_FALL.of(3.0), MOVE_SPEED.of(0.06)));
+        define(Genome.RABBIT, GenomeDefinition.builder(0xFFF5F2EB)
+                .head("+0.4 step, jump boost", STEP_HEIGHT.of(0.4), JUMP.of(0.05))
+                .torso("+1 max heart, +6% move speed", MAX_HEALTH.of(2.0), MOVE_SPEED.of(0.06))
+                .arm("+6% atk speed, +knockback (per arm)", ATTACK_SPEED.of(0.06), ATTACK_KB.of(0.25))
+                .leg("+6% speed, high jump (per leg)", MOVE_SPEED.of(0.06), JUMP.of(0.05))
+                .tail("+6% move speed, +3 safe fall (stacks)", SAFE_FALL.of(3.0), MOVE_SPEED.of(0.06)));
+        define(Genome.ARMADILLO, GenomeDefinition.builder(0xFFD9A78B)
+                .head("+2 armor toughness", TOUGHNESS.of(2.0))
+                .torso("+3 armor, +1 toughness", ARMOR.of(3.0), TOUGHNESS.of(1.0))
+                .arm("+1 armor, +0.75 melee dmg (per arm)", ARMOR.of(1.0), ATTACK_DAMAGE.of(0.75))
+                .leg("+1.5 armor, +12% KB resist (per leg)", ARMOR.of(1.5), KB_RESIST.of(0.125))
+                .tail("+2 armor, +25% KB resist", ARMOR.of(2.0), KB_RESIST.of(0.25)));
+        define(Genome.SPIDER, GenomeDefinition.builder(0xFFB81D24)
+                .head("+12% attack speed, +0.5 reach", ATTACK_SPEED.of(0.12), REACH.of(0.5))
+                .torso("+0.5 heart, +6% speed, faster sneak", MAX_HEALTH.of(1.0), MOVE_SPEED.of(0.06), SNEAK_SPEED.of(0.15))
+                .arm("+1 melee dmg, +6% atk speed (per arm)", ATTACK_DAMAGE.of(1.0), ATTACK_SPEED.of(0.06))
+                .leg("+5% speed, sneak, +0.25 step (per leg)", SNEAK_SPEED.of(0.125), MOVE_SPEED.of(0.05), STEP_HEIGHT.of(0.25))
+                .tail("+1.5 dmg, -35% fall dmg", ATTACK_DAMAGE.of(1.5), FALL_DAMAGE.of(-0.35)));
+        define(Genome.COW, GenomeDefinition.builder(0xFFE6DEC8)
+                .head("+1 max heart", MAX_HEALTH.of(2.0))
+                .torso("+2 max hearts, +20% KB resist", MAX_HEALTH.of(4.0), KB_RESIST.of(0.2))
+                .arm("+1 melee dmg, +knockback (per arm)", ATTACK_DAMAGE.of(1.0), ATTACK_KB.of(0.3))
+                .leg("+12% KB resist, terrain speed (per leg)", KB_RESIST.of(0.125), TERRAIN_SPEED.of(0.1))
+                .tail("+1.5 melee dmg, +1 max heart", ATTACK_DAMAGE.of(1.5), MAX_HEALTH.of(2.0)));
+        define(Genome.SLIME, GenomeDefinition.builder(0xFFA8F08A)
+                .head("+1 max heart, -60% fall dmg", MAX_HEALTH.of(2.0), FALL_DAMAGE.of(-0.6))
+                .torso("+1 heart, -40% fall damage", MAX_HEALTH.of(2.0), FALL_DAMAGE.of(-0.4))
+                .arm("+1 melee dmg, +knockback (per arm)", ATTACK_DAMAGE.of(1.0), ATTACK_KB.of(0.3))
+                .leg("+12% KB resist, jump, +2 safe fall (per leg)", KB_RESIST.of(0.125), JUMP.of(0.05), SAFE_FALL.of(2.0))
+                .tail("+1.5 melee dmg, +1 max heart", ATTACK_DAMAGE.of(1.5), MAX_HEALTH.of(2.0)));
+        define(Genome.ENDERMAN, GenomeDefinition.builder(0xFF1B1624)
+                .head("+1.5 block & attack reach", REACH.of(1.5), BLOCK_REACH.of(1.5))
+                .torso("+1 max heart, +0.5 attack reach", MAX_HEALTH.of(2.0), REACH.of(0.5))
+                .arm("+0.75 block & attack reach (per arm)", BLOCK_REACH.of(0.75), REACH.of(0.75))
+                .leg("+6% speed, +0.25 step (per leg)", MOVE_SPEED.of(0.06), STEP_HEIGHT.of(0.25))
+                .tail("+2 melee dmg, +1 reach (stacks)", ATTACK_DAMAGE.of(2.0), REACH.of(1.0)));
+        define(Genome.FOX, GenomeDefinition.builder(0xFFF5F2EB)
+                .head("+0.4 step height", STEP_HEIGHT.of(0.4))
+                .torso("+1 max heart, +6% move speed", MAX_HEALTH.of(2.0), MOVE_SPEED.of(0.06))
+                .arm("+6% atk speed, +knockback (per arm)", ATTACK_SPEED.of(0.06), ATTACK_KB.of(0.25))
+                .leg("+6% speed, jump boost (per leg)", MOVE_SPEED.of(0.06), JUMP.of(0.03))
+                .tail("+6% move speed, +3 safe fall (stacks)", SAFE_FALL.of(3.0), MOVE_SPEED.of(0.06)));
+        define(Genome.PIG, GenomeDefinition.builder(0xFFD9788A)
+                .head("+1 max heart", MAX_HEALTH.of(2.0))
+                .torso("+2 max hearts, +20% KB resist", MAX_HEALTH.of(4.0), KB_RESIST.of(0.2), SADDLEABLE)
+                .arm("+1 melee dmg, +knockback (per arm)", ATTACK_DAMAGE.of(1.0), ATTACK_KB.of(0.3))
+                .leg("+12% KB resist, terrain speed (per leg)", KB_RESIST.of(0.125), TERRAIN_SPEED.of(0.1))
+                .tail("+1.5 melee dmg, +1 max heart", ATTACK_DAMAGE.of(1.5), MAX_HEALTH.of(2.0)));
+        define(Genome.ENDER_DRAGON, GenomeDefinition.builder(0xFFD946EF)
+                .head("+1.5 reach, +2 toughness, Night Vision", REACH.of(1.5), TOUGHNESS.of(2.0), NIGHT_VISION, DRAGON_BREATH)
+                .torso("+4 armor, +2 hearts, -35% fall, -15% gravity", ARMOR.of(4.0), MAX_HEALTH.of(4.0), FALL_DAMAGE.of(-0.35), GRAVITY.of(-0.15), DRAGON_WINGS)
+                .arm("+2 dmg, +0.5 KB, +8% atk speed (per arm)", ATTACK_DAMAGE.of(2.0), ATTACK_KB.of(0.5), ATTACK_SPEED.of(0.08))
+                .leg("+8% speed, +jump, +3 safe fall (per leg)", MOVE_SPEED.of(0.08), JUMP.of(0.06), SAFE_FALL.of(3.0))
+                .tail("+2.5 dmg, +35% KB resist, +1 reach", ATTACK_DAMAGE.of(2.5), KB_RESIST.of(0.35), REACH.of(1.0)));
+        define(Genome.DARK_OOZE, GenomeDefinition.builder(0xFF7B2CBF)
+                .head("Corrupted: -1 max heart, periodic blindness", MAX_HEALTH.of(-2.0), OOZE_BLINDNESS)
+                .torso("Corrupted: -1 heart, -10% knockback resist", MAX_HEALTH.of(-2.0), KB_RESIST.of(-0.1))
+                .arm("Corrupted: -6% dmg & attack speed (per arm)", ATTACK_DAMAGE_PERCENT.of(-0.06), ATTACK_SPEED.of(-0.06))
+                .leg("Corrupted: -5% move speed (per leg)", MOVE_SPEED.of(-0.05))
+                .tail("Corrupted: -10% melee dmg & attack speed", ATTACK_DAMAGE_PERCENT.of(-0.1), ATTACK_SPEED.of(-0.1)));
+        define(Genome.WHITE_OOZE, GenomeDefinition.builder(0xFFB8C4D8)
+                .head("Corrupted: -1 max heart, periodic blindness", MAX_HEALTH.of(-2.0), OOZE_BLINDNESS)
+                .torso("Corrupted: -1 heart, -10% knockback resist", MAX_HEALTH.of(-2.0), KB_RESIST.of(-0.1))
+                .arm("Corrupted: -6% dmg & attack speed (per arm)", ATTACK_DAMAGE_PERCENT.of(-0.06), ATTACK_SPEED.of(-0.06))
+                .leg("Corrupted: -5% move speed (per leg)", MOVE_SPEED.of(-0.05))
+                .tail("Corrupted: -10% melee dmg & attack speed", ATTACK_DAMAGE_PERCENT.of(-0.1), ATTACK_SPEED.of(-0.1)));
+
+        for (Genome genome : Genome.values()) {
+            if (!BY_GENOME.containsKey(genome)) {
+                throw new IllegalStateException("Genome without a definition: " + genome);
+            }
+        }
+    }
+}

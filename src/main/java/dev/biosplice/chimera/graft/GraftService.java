@@ -17,9 +17,22 @@ public final class GraftService {
     }
 
     /**
+     * Tells the player and returns {@code true} if the mob has no such body part. Callers check this before they
+     * consume anything.
+     */
+    public static boolean rejectUnsupported(ServerPlayer player, BodySlot slot, Genome genome) {
+        if (ChimeraEffects.supports(slot, genome)) {
+            return false;
+        }
+        player.sendOverlayMessage(Component.translatableWithFallback("message.biosplice_chimera.no_such_part",
+                "%s has no %s to graft.", genome.label(), slot.displayName()).withStyle(ChatFormatting.RED));
+        return true;
+    }
+
+    /**
      * Grafts {@code genome} into {@code slot} (replacing any existing graft there), re-validates Torso equipment,
      * reconciles traits and sends the standard overlay message. Callers handle item consumption and gating
-     * (morph suppression, vial validity) beforehand.
+     * (morph suppression, vial validity, {@link #rejectUnsupported}) beforehand.
      *
      * @param potency 25..100; only Ender Dragon grafts from a decaying Dragon Egg source use less than 100
      */
@@ -40,8 +53,8 @@ public final class GraftService {
             );
         } else {
             player.sendOverlayMessage(
-                    Component.literal(verb + genome.displayName() + " into " + slot.displayName() + ": "
-                                    + ChimeraEffects.describe(slot, genome))
+                    Component.literal(verb).append(genome.label()).append(" into " + slot.displayName() + ": ")
+                            .append(ChimeraEffects.effectText(slot, genome))
                             .withStyle(ChatFormatting.AQUA)
             );
         }

@@ -46,6 +46,7 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
     private static final int COL_GOOD = 0xFF55E6A5;
     private static final int COL_WARN = 0xFFFFB74D;
     private static final int COL_CRIT = 0xFFFF5A5A;
+    private static final int COL_NOT_OFFERED_VEIL = 0xB0141B26;
 
     private static final BodySlot[] ROW1_SLOTS = { BodySlot.HEAD, BodySlot.TORSO, BodySlot.TAIL };
     private static final BodySlot[] ROW2_SLOTS = { BodySlot.LEFT_ARM, BodySlot.RIGHT_ARM, BodySlot.LEFT_LEG, BodySlot.RIGHT_LEG };
@@ -99,10 +100,6 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
         int badgeCol = dominantCorr > 0 ? dominantVar.uiAccent() : COL_MUTED;
         graphics.text(this.font, badge, x + PANEL_W - this.font.width(badge) - 8, y + 6, badgeCol);
 
-        // 2-row 7-slot selector grid
-        drawSlotRow(graphics, x + 9, y + ROW1_Y, ROW1_W, ROW1_SLOTS, state, mouseX, mouseY);
-        drawSlotRow(graphics, x + 9, y + ROW2_Y, ROW2_W, ROW2_SLOTS, state, mouseX, mouseY);
-
         // Inspect Slot 0
         ItemStack vialStack = this.menu.getVialStack();
         OozeVariant vialOoze = ChimeraStationMenu.getOozeVialVariant(vialStack);
@@ -114,6 +111,10 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
         Genome vialGenome = isDragonVial ? Genome.ENDER_DRAGON : Genome.fromDnaVial(dnaVial);
         long gameTime = (Minecraft.getInstance().level != null) ? Minecraft.getInstance().level.getGameTime() : 0L;
         int dragonPotency = isDragonVial ? DragonVialItem.computePotency(vialStack, gameTime) : 100;
+
+        // 2-row 7-slot selector grid
+        drawSlotRow(graphics, x + 9, y + ROW1_Y, ROW1_W, ROW1_SLOTS, state, vialGenome, mouseX, mouseY);
+        drawSlotRow(graphics, x + 9, y + ROW2_Y, ROW2_W, ROW2_SLOTS, state, vialGenome, mouseX, mouseY);
 
         // Info card
         int cardX = x + 9;
@@ -181,7 +182,8 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
         drawSlotBox(graphics, x + ChimeraStationMenu.VIAL_SLOT_X - 1, y + ChimeraStationMenu.INPUT_SLOT_Y - 1);
 
         // Inject / Infuse & Purge action buttons
-        boolean canGraft = !suppressed && (isOozeVial || vialGenome != null);
+        boolean canGraft = !suppressed && (isOozeVial
+                || (vialGenome != null && ChimeraEffects.supports(this.selectedSlot, vialGenome)));
         boolean canPurge = activeEntry != null;
         drawActionButton(graphics, x + GRAFT_BTN_X, y + GRAFT_BTN_Y, GRAFT_BTN_W, GRAFT_BTN_H,
                 isOozeVial ? "INFUSE" : "INJECT",
@@ -210,6 +212,7 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
             int startX, int y, int btnW,
             BodySlot[] slots,
             ChimeraState state,
+            Genome loaded,
             int mouseX, int mouseY
     ) {
         for (int i = 0; i < slots.length; i++) {
@@ -220,6 +223,7 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
             boolean isOozeSlot = entry != null && entry.genome().isOozeGenome();
             int slotOozeCol = (entry != null && entry.genome() == Genome.WHITE_OOZE) ? OozeVariant.WHITE.uiAccent() : COL_OOZE;
             boolean hover = inRect(mouseX, mouseY, bx, y, btnW, BTN_H);
+            boolean offered = loaded == null || ChimeraEffects.supports(slot, loaded);
 
             int fill = sel ? 0xFF213A4A : (hover ? 0xFF223044 : COL_CARD);
             int border = sel ? COL_ACCENT : (isOozeSlot ? slotOozeCol : (entry != null ? COL_GOOD : COL_BORDER));
@@ -231,6 +235,10 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
                     : slot.buttonLabel();
             int txtCol = sel ? COL_TEXT : (isOozeSlot ? slotOozeCol : (entry != null ? COL_GOOD : COL_MUTED));
             graphics.centeredText(this.font, fit(label, btnW - 4), bx + btnW / 2, y + 5, txtCol);
+            if (!offered) {
+                // The loaded mob has no such part: still selectable to inspect or purge, but clearly not a target
+                graphics.fill(bx + 1, y + 1, bx + btnW - 1, y + BTN_H - 1, COL_NOT_OFFERED_VEIL);
+            }
         }
     }
 

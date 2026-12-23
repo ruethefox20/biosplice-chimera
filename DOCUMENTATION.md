@@ -14,7 +14,7 @@
 While BioSplice focuses on full-body creature transformations via its Transformation Pod, BioSplice Chimera lets players take any supported BioSplice **DNA Vial** (`biosplice:dna_vial`) to a **Chimera Station** and splice individual creature traits onto **7 independent body slots** — replacing those specific limbs with scaled, textured parts extracted directly from Minecraft's real vanilla mob models. A player can simultaneously wear, for example, **Wolf Head + Cow Torso + Enderman Left Arm + Ender Dragon Right Arm & Legs + Axolotl Tail**, receiving the combined stat modifiers and mismatched visual anatomy of every active graft.
 
 On top of standard grafting, the mod includes:
-- **31 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab Fox, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
+- **32 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab Fox and Pig, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
 - **Chimera Field Manual** (`biosplice_chimera:chimera_manual`) — an in-game visual reference book styled after BioSplice's Lab Manual. Each genome card shows your discovery status (ACTIVE in which slots, spliced before, or dimmed "not yet spliced"), with spliced counts per category and overall. Slot effects sit in an aligned, striped column with your active slots highlighted. Hovering clipped text shows it in full, and the mouse wheel, arrow keys and Page Up/Down turn pages. Discovery comes from `spliced_history` in the player's Chimera state: every genome ever grafted, including the Ender Dragon. It's backfilled from current grafts and absorbed history for saves created before it existed.
 - **Dark Ooze** — a rare, secret-tier curse mechanic with permanent corruption, passive graft overwrites, an absorbed-form Walkers morph menu (`J`), multi-stage engulfing transformation animations, and a Creative-only purge serum.
 
@@ -49,7 +49,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 | ID / Key | Description |
 |---|---|
 | `biosplice_chimera:chimera_station` | Crafting & grafting station block (2-row 7-slot UI). |
-| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 31 genomes by category. |
+| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 32 genomes by category. |
 | `biosplice_chimera:dragon_egg_vial` | Decaying Ender Dragon DNA vial (swabbed from a placed Dragon Egg). |
 | `biosplice_chimera:dragon_breath_vial` | Permanent 100%-potency Ender Dragon DNA vial (`minecraft:dragon_breath + biosplice:empty_vial`). |
 | `biosplice_chimera:dark_ooze_vial` | Secret curse vial (`slime_ball + soul_sand + nether_star`, stacks to 16). |
@@ -59,7 +59,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 
 ---
 
-## 3. Complete Catalog of All 31 Genomes
+## 3. Complete Catalog of All 32 Genomes
 
 ### Visual Approach Legend
 - **Replace (3D):** Hides the vanilla player limb (+ outer skin layer) via `ChimeraPlayerModelMixin` and renders the real baked vanilla mob `ModelPart` with its vanilla entity texture.
@@ -111,12 +111,13 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 | **Vex** | `biosplice:vex_essence` | +12% atk speed, +0.5 reach | +0.5 heart, +6% speed, +15% sneak | +1 melee dmg, +6% atk speed | +5% speed, +12.5% sneak | +1.5 dmg, -35% fall, -15% gravity | Head/Torso/Arms: Replace; Legs/Tail: Additive (wing wisps) |
 | **Endermite** | `biosplice:endermite_shell` | +12% atk speed, +0.5 reach | +0.5 heart, +6% speed, +15% sneak | +1 melee dmg, +6% atk speed | +5% speed, +12.5% sneak | +1.5 dmg, -35% fall dmg | Head/Torso: Replace; Arms/Legs/Tail: Additive (carapace segments) |
 
-### Default / Misc (4 Genomes)
+### Default / Misc (5 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Cow** | `minecraft:beef` | +1 max heart | +2 hearts, +20% KB resist | +1 melee dmg, +0.3 KB | +12.5% KB resist, +10% terrain speed | +1.5 dmg, +1 heart | Head/Torso\*/Arms/Legs: Replace; Tail: Additive (Geo tufted tail) |
 | **Polar Bear** | `biosplice:polar_bear_fur` | +1 max heart | +2 hearts, +20% KB resist | +1.5 melee dmg, +0.3 KB | +12.5% KB resist, +10% terrain speed | +2.5 dmg, +1 heart | Head/Torso/Arms/Legs: Replace; Tail: Additive (Geo stub) |
 | **Panda** | `biosplice:panda_fur` | +1 max heart | +2 hearts, +20% KB resist | +1 melee dmg, +0.3 KB | +12.5% KB resist, +10% terrain speed | +1.5 dmg, +1 heart | Head/Torso/Arms/Legs: Replace; Tail: Additive (Geo stub) |
+| **Pig** | `biosplice:bio_swab` | +1 max heart | +2 hearts, +20% KB resist | +1 melee dmg, +0.3 KB | +12.5% KB resist, +10% terrain speed | +1.5 dmg, +1 heart | Head/Torso/Arms/Legs: Replace; Tail: Additive (Geo stub) |
 | **Slime** | `minecraft:slime_ball` | +1 heart, -60% fall dmg | +1 heart, -40% fall dmg | +1 melee dmg, +0.3 KB | +12.5% KB resist, +0.05 jump, +2 safe fall | +1.5 dmg, +1 heart | Head/Torso: Replace; Arms/Legs/Tail: Additive (slime cubes) |
 
 \* *Cow Torso strips the secondary udder cube cleanly — see Section 6.*
@@ -153,7 +154,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 - **Morphed Form (`ChimeraMobOozeLayer`):** While transformed into an absorbed mob via Walkers, a matching translucent dark slime shell wraps the morphed creature's rendered model so the corruption remains visible across forms.
 
 ### Absorbed Forms Menu (`J`) & 3-Stage Morph Animation
-Every Walkers-morphable genome a player has ever grafted (all 30 non-Dragon craftable genomes) is recorded in `absorbedHistory`.
+Every Walkers-morphable genome a player has ever grafted (all 31 non-Dragon craftable genomes) is recorded in `absorbedHistory`.
 - Pressing **`J`** opens **`ChimeraOozeMorphScreen`** (styled after the Chimera Manual), pinning **"Human (Unmorph)"** at the top followed by cards for every absorbed genome.
 - **Morph-In (`2.50s` / 50 ticks, costs +5 Corruption):**
   1. **Stage 1 (`0–30%`, `0.00–0.75s`) — Seeping:** Slime squish + honey slide audio, swirling `PORTAL`/`SQUID_INK` particles, dark ooze sweeps upward across limbs, subtle spine hunch & limb shudder (`ChimeraPlayerModelMixin`).
@@ -194,15 +195,25 @@ Because BioSplice has no native Ender Dragon DNA support and the Dragon Egg is a
 
 ## 6. Known Limitations, Architecture & Quirks
 
-1. **Minimal-Mixin Architecture:** The mod uses **only one client-side mixin** (`ChimeraPlayerModelMixin` in `biosplice_chimera.client.mixins.json`), which hides replaced vanilla player limbs (+ 2nd-layer clothing overlays) and applies morph-transition shudder. All rendering layers, data sync, block hooks, and attribute reconciliation use standard Fabric APIs.
+1. **Minimal-Mixin Architecture:** The mod uses three small mixins. `ChimeraPlayerModelMixin` (client) hides replaced vanilla player limbs (+ 2nd-layer clothing overlays) and applies morph-transition shudder. `LivingEntityDragonGlideMixin` and `FireworkRocketEntityDragonBoostMixin` (common) let Ender Dragon wings glide without an elytra and use firework rockets. All rendering layers, data sync, block hooks, and attribute reconciliation use standard Fabric APIs.
 2. **Cow Torso Udder Fix & Proactive Model Audit:**
    - Vanilla `ModelLayers.COW`'s `/body` `ModelPart` contains two cubes directly (no child part): `/body[0]` (`12×18×10` main hide) and `/body[1]` (`4×6×1` pink udder at `z:-8..-7`).
    - `VanillaMobPartCache.keepOnlyFirstCube(...)` reconstructs a clean `ModelPart` containing only `/body[0]` using MC 26.3's public `ModelPart.visit(...)` + `new ModelPart(cubes, Map.of())` (zero reflection), eliminating the pink patch on humanoid torsos.
-   - **Proactive audit of all other torso models:** Cow was the **only** genome among all 31 with an udder/organ cube. Donkey's `left_chest`/`right_chest` and Frog's `croaking_body` were already hidden via `hideChildren(...)`. Camel's `/body/hump` (`9×5×11`) is intentionally left visible as a dorsal hump silhouette.
+   - **Proactive audit of all other torso models:** Cow was the **only** genome among all 32 with an udder/organ cube. Donkey's `left_chest`/`right_chest` and Frog's `croaking_body` were already hidden via `hideChildren(...)`. Camel's `/body/hump` (`9×5×11`) is intentionally left visible as a dorsal hump silhouette.
 3. **2D-Plane & Limbless Fallbacks:** Mobs whose vanilla limbs are zero-thickness 2D planes (Axolotl legs, Bat wings/feet) or non-existent (Guardian, Blaze, Slime, Endermite) use additive attachments (`hidePlayerPart = false`) so the player's limbs never disappear into invisible/paper-thin geometry.
 4. **Scale-Clamp Exceptions:** General limb normalization clamps scales to `0.45×–1.85×`, with explicit manual exceptions for extreme vanilla rigs: **Enderman** (`2×30×2` limbs compressed to `~0.41×` in Y so legs don't clip underground) and **Ender Dragon** (`0.13×–0.42×` across fuselage, wings, legs, and tail).
 5. **Walkers & Pehkui Coordination:** `ChimeraGuard` automatically suppresses Chimera attribute modifiers and limb visuals whenever a player is full-body morphed via Walkers, restoring them immediately on unmorph. The mod never touches Pehkui `WIDTH`, `HEIGHT`, or `EYE_HEIGHT` attributes to avoid conflicting with BioSplice's `MorphShapeApplier`.
 6. **Static Limbs:** Replaced limbs follow vanilla player limb swing/rotation via `translateAndRotate`, but individual mob sub-animations (wing flapping, independent tail wagging, ear twitching) are currently static.
+
+---
+
+### How a genome is defined
+
+- `Genome` is only the identity: saved name, colour, category, DNA source. Saves store the name, so never rename a constant.
+- `GenomeDefinitions` holds one entry per genome with the stats (`Stat`) and behaviours (`Trait`) of each body row. Arm and leg values are per limb. A row that is left out isn't offered: the Station and Graft Needle grey the slot out, and the server refuses it without using up the vial or needle.
+- `VanillaMobPartCache` bakes the model parts, with shared helpers for four-legged and humanoid mobs. If one mob fails to bake, only that mob falls back to simple shapes.
+- Saves are read leniently: a graft or history entry this version doesn't know is skipped with a log warning, and the rest of the player's Chimera state is kept.
+- `en_us.json` holds the names of genomes and categories and the phrases used to build effect text. The hand-written effect text of the first 32 genomes is still English-only.
 
 ---
 

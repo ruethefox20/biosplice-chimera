@@ -3,6 +3,8 @@ package dev.biosplice.chimera.graft;
 import com.mojang.serialization.Codec;
 import dev.biosplice.dna.DnaVialComponent;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
@@ -10,8 +12,9 @@ import net.minecraft.util.StringRepresentable;
 import java.util.Locale;
 
 /**
- * Genome carried by an Injection Chimera Vial (29 genomes total).
- * The serialized name is the exact string stored in the {@code biosplice_chimera:genome} item component.
+ * Identity of a graftable genome; what it does is in {@link GenomeDefinitions}.
+ * The serialized name is the entity id path and is what saves and item components store: never rename one, and append
+ * new constants at the end.
  */
 public enum Genome implements StringRepresentable {
     // Original 7 hand-tuned genomes
@@ -63,7 +66,10 @@ public enum Genome implements StringRepresentable {
         ARMORED("Armored"),
         AMBUSHER("Ambusher"),
         DEFAULT_MISC("Default / Misc"),
-        SPECIAL("Special");
+        SPECIAL("Special"),
+        UNDEAD("Undead"),
+        HUMANOID("Humanoid"),
+        CONSTRUCT("Construct");
 
         private final String displayName;
 
@@ -72,7 +78,11 @@ public enum Genome implements StringRepresentable {
         }
 
         public String displayName() {
-            return this.displayName;
+            return Component.translatableWithFallback(translationKey(), this.displayName).getString();
+        }
+
+        public String translationKey() {
+            return "genome_category.biosplice_chimera." + name().toLowerCase(Locale.ROOT);
         }
     }
 
@@ -118,8 +128,17 @@ public enum Genome implements StringRepresentable {
         return this.serializedName;
     }
 
+    /** Translated by whoever displays it; prefer this over {@link #displayName()} in messages sent to a client. */
+    public MutableComponent label() {
+        return Component.translatableWithFallback(translationKey(), this.displayName);
+    }
+
     public String displayName() {
-        return this.displayName;
+        return label().getString();
+    }
+
+    public String translationKey() {
+        return "genome.biosplice_chimera." + this.serializedName;
     }
 
     public String shortTag() {
@@ -147,7 +166,7 @@ public enum Genome implements StringRepresentable {
         return this == DARK_OOZE || this == WHITE_OOZE;
     }
 
-    /** True for the 32 normal/boss genomes; false for Ooze corruption overwrites. */
+    /** True for the normal and boss genomes; false for Ooze corruption overwrites. */
     public boolean isCraftableGenome() {
         return !isOozeGenome();
     }

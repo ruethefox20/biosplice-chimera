@@ -1,7 +1,10 @@
 package dev.biosplice.chimera.state;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JavaOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.biosplice.chimera.BioSpliceChimeraMod;
 import dev.biosplice.chimera.graft.Genome;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -30,17 +33,42 @@ public final class ChimeraState {
     public static final int INSTABILITY_PER_GRAFT = 10;
     public static final int MAX_CORRUPTION = 100;
 
+    /*
+     * Saves can name genomes, slots or equipment this version doesn't know (written by a newer version of the mod).
+     * Those entries are skipped with a warning; a strict codec would throw away the player's whole state instead.
+     */
+    private static final Codec<Optional<GraftEntry>> LENIENT_ENTRY_CODEC = Codec.PASSTHROUGH.xmap(
+            raw -> GraftEntry.CODEC.parse(raw)
+                    .resultOrPartial(error -> BioSpliceChimeraMod.LOGGER.warn("Skipping unreadable saved graft: {}", error)),
+            entry -> GraftEntry.CODEC.encodeStart(JavaOps.INSTANCE, entry.orElseThrow())
+                    .map(value -> new Dynamic<>(JavaOps.INSTANCE, value)).getOrThrow());
+
+    private static final Codec<List<Genome>> GENOME_LIST_CODEC = Codec.STRING.listOf().xmap(
+            names -> {
+                List<Genome> out = new ArrayList<>();
+                for (String name : names) {
+                    Genome genome = Genome.byName(name);
+                    if (genome != null) {
+                        out.add(genome);
+                    } else {
+                        BioSpliceChimeraMod.LOGGER.warn("Skipping unknown genome in saved history: {}", name);
+                    }
+                }
+                return out;
+            },
+            genomes -> genomes.stream().map(Genome::getSerializedName).toList());
+
     /**
      * Legacy-aware map codec: migrates old 3-slot saves containing {@code "legs"} into both
      * {@link BodySlot#LEFT_LEG} and {@link BodySlot#RIGHT_LEG} while preserving all other slots.
      */
     private static final Codec<Map<BodySlot, GraftEntry>> GRAFTS_CODEC =
-            Codec.unboundedMap(Codec.STRING, GraftEntry.CODEC).xmap(
+            Codec.unboundedMap(Codec.STRING, LENIENT_ENTRY_CODEC).xmap(
                     raw -> {
                         EnumMap<BodySlot, GraftEntry> out = new EnumMap<>(BodySlot.class);
-                        for (Map.Entry<String, GraftEntry> e : raw.entrySet()) {
+                        for (Map.Entry<String, Optional<GraftEntry>> e : raw.entrySet()) {
                             String key = e.getKey();
-                            GraftEntry val = e.getValue();
+                            GraftEntry val = e.getValue().orElse(null);
                             if (val == null) {
                                 continue;
                             }
@@ -57,9 +85,9 @@ public final class ChimeraState {
                         return Collections.unmodifiableMap(out);
                     },
                     map -> {
-                        Map<String, GraftEntry> out = new LinkedHashMap<>();
+                        Map<String, Optional<GraftEntry>> out = new LinkedHashMap<>();
                         for (Map.Entry<BodySlot, GraftEntry> e : map.entrySet()) {
-                            out.put(e.getKey().getSerializedName(), e.getValue());
+                            out.put(e.getKey().getSerializedName(), Optional.of(e.getValue()));
                         }
                         return out;
                     }
@@ -72,14 +100,12 @@ public final class ChimeraState {
                     .forGetter(ChimeraState::corruption),
             Codec.INT.optionalFieldOf("white_corruption", 0)
                     .forGetter(ChimeraState::whiteCorruption),
-            Genome.CODEC.listOf()
-                    .optionalFieldOf("absorbed_history", Collections.emptyList())
+            GENOME_LIST_CODEC.optionalFieldOf("absorbed_history", Collections.emptyList())
                     .forGetter(ChimeraState::absorbedHistory),
-            EquipmentType.CODEC.optionalFieldOf("equipped")
+            EquipmentType.CODEC.lenientOptionalFieldOf("equipped")
                     .forGetter(ChimeraState::equipped),
             // Absent in saves from before this field existed; the constructor backfills it (see splicedHistory()).
-            Genome.CODEC.listOf()
-                    .optionalFieldOf("spliced_history", Collections.emptyList())
+            GENOME_LIST_CODEC.optionalFieldOf("spliced_history", Collections.emptyList())
                     .forGetter(ChimeraState::splicedHistory)
     ).apply(instance, ChimeraState::new));
 
