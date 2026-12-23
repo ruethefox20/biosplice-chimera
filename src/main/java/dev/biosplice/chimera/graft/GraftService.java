@@ -34,7 +34,7 @@ public final class GraftService {
      * reconciles traits and sends the standard overlay message. Callers handle item consumption and gating
      * (morph suppression, vial validity, {@link #rejectUnsupported}) beforehand.
      *
-     * @param potency 25..100; only Ender Dragon grafts from a decaying Dragon Egg source use less than 100
+     * @param potency 25..100; less than 100 only for the Ender Dragon (decaying Dragon Egg) and bosses from impure DNA
      */
     public static void applyGraft(ServerPlayer player, BodySlot slot, Genome genome, int potency) {
         long gameTime = player.level().getGameTime();
@@ -53,7 +53,7 @@ public final class GraftService {
             );
         } else {
             player.sendOverlayMessage(
-                    Component.literal(verb).append(genome.label()).append(" into " + slot.displayName() + ": ")
+                    Component.literal(verb).append(genome.label()).append(potency < GraftEntry.MAX_POTENCY ? " (" + potency + "% potency)" : "").append(" into " + slot.displayName() + ": ")
                             .append(ChimeraEffects.effectText(slot, genome))
                             .withStyle(ChatFormatting.AQUA)
             );

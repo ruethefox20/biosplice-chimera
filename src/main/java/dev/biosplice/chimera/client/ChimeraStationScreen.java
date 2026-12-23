@@ -170,6 +170,8 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
             if (vialGenome != null) {
                 String vial = isDragonVial
                         ? "Dragon Vial: " + dragonPotency + "% potency (leaves Dirty Vial)"
+                        : vialGenome.scalesWithPurity()
+                        ? vialGenome.displayName() + " Vial: " + vialGenome.potencyFrom(dnaVial, gameTime) + "% potency (leaves Dirty Vial)"
                         : "DNA Vial: " + vialGenome.displayName() + " (leaves Dirty Vial)";
                 graphics.text(this.font, fit(vial, cardW - 12), cardX + 6, lineY, vialGenome.color());
                 EffectPreview.draw(graphics, this.font, this.selectedSlot, vialGenome,

@@ -3,7 +3,9 @@ package dev.biosplice.chimera.item;
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.graft.Genome;
 import dev.biosplice.chimera.state.GraftEntry;
+import dev.biosplice.dna.DnaVialComponent;
 import dev.biosplice.item.DnaVialItem;
+import dev.biosplice.registry.BioSpliceRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -47,6 +49,15 @@ public final class FilledGraftNeedleItem extends Item {
         return stack;
     }
 
+    /** Loaded from a DNA vial. For bosses the needle keeps the sample's data, so it loses purity as the vial would. */
+    public static ItemStack create(Genome genome, DnaVialComponent vial) {
+        ItemStack stack = create(genome, (Long) null);
+        if (genome.scalesWithPurity() && vial != null) {
+            stack.set(BioSpliceRegistries.DNA_VIAL_COMPONENT, vial);
+        }
+        return stack;
+    }
+
     public static Genome genomeOf(ItemStack stack) {
         if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof FilledGraftNeedleItem)) {
             return null;
@@ -54,10 +65,11 @@ public final class FilledGraftNeedleItem extends Item {
         return stack.get(ChimeraRegistries.NEEDLE_GENOME);
     }
 
-    /** Graft potency the needle would inject right now (100 for everything except decaying Dragon Egg loads). */
+    /** Graft potency the needle would inject right now (100 except for decaying Dragon Egg loads and bosses). */
     public static int potencyOf(ItemStack stack, long gameTime) {
-        if (genomeOf(stack) != Genome.ENDER_DRAGON) {
-            return GraftEntry.MAX_POTENCY;
+        Genome genome = genomeOf(stack);
+        if (genome != Genome.ENDER_DRAGON) {
+            return genome == null ? GraftEntry.MAX_POTENCY : genome.potencyFrom(stack.get(BioSpliceRegistries.DNA_VIAL_COMPONENT), gameTime);
         }
         return DragonVialItem.potencyFromExtractedTick(stack.get(ChimeraRegistries.EXTRACTED_TICK), gameTime);
     }
@@ -108,6 +120,11 @@ public final class FilledGraftNeedleItem extends Item {
             } else {
                 tooltip.accept(Component.literal("Potency: 100% (Stabilized — No Decay)").withStyle(ChatFormatting.AQUA));
             }
+        }
+        if (genome.scalesWithPurity()) {
+            long now = DnaVialItem.clientGameTimeSupplier != null ? DnaVialItem.clientGameTimeSupplier.getAsLong() : 0L;
+            tooltip.accept(Component.translatable("tooltip.biosplice_chimera.potency_from_purity", potencyOf(stack, now))
+                    .withStyle(ChatFormatting.YELLOW));
         }
         tooltip.accept(Component.literal("Right-click to choose a body slot and inject yourself").withStyle(ChatFormatting.AQUA));
         tooltip.accept(Component.literal("Same graft as the Chimera Station; the needle is returned").withStyle(ChatFormatting.GRAY));

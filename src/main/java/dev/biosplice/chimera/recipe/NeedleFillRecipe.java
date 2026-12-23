@@ -86,6 +86,9 @@ public final class NeedleFillRecipe extends CustomRecipe {
         if (genome == null) {
             return ItemStack.EMPTY;
         }
+        if (genome != Genome.ENDER_DRAGON) {
+            return FilledGraftNeedleItem.create(genome, vial.get(BioSpliceRegistries.DNA_VIAL_COMPONENT));
+        }
         Long extracted = vial.is(ChimeraRegistries.DRAGON_EGG_VIAL) ? vial.get(ChimeraRegistries.EXTRACTED_TICK) : null;
         return FilledGraftNeedleItem.create(genome, extracted);
     }

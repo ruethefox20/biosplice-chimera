@@ -14,7 +14,7 @@
 While BioSplice focuses on full-body creature transformations via its Transformation Pod, BioSplice Chimera lets players take any supported BioSplice **DNA Vial** (`biosplice:dna_vial`) to a **Chimera Station** and splice individual creature traits onto **7 independent body slots** — replacing those specific limbs with scaled, textured parts extracted directly from Minecraft's real vanilla mob models. A player can simultaneously wear, for example, **Wolf Head + Cow Torso + Enderman Left Arm + Ender Dragon Right Arm & Legs + Axolotl Tail**, receiving the combined stat modifiers and mismatched visual anatomy of every active graft.
 
 On top of standard grafting, the mod includes:
-- **85 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
+- **90 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
 - **Chimera Field Manual** (`biosplice_chimera:chimera_manual`) — an in-game visual reference book styled after BioSplice's Lab Manual. Each genome card shows your discovery status (ACTIVE in which slots, spliced before, or dimmed "not yet spliced"), with spliced counts per category and overall. Slot effects sit in an aligned, striped column with your active slots highlighted. Long effects wrap onto a second line, cards grow with their text, and each page holds as many cards as fit. The mouse wheel, arrow keys and Page Up/Down turn pages. Discovery comes from `spliced_history` in the player's Chimera state: every genome ever grafted, including the Ender Dragon. It's backfilled from current grafts and absorbed history for saves created before it existed.
 - **Dark Ooze** — a rare, secret-tier curse mechanic with permanent corruption, passive graft overwrites, an absorbed-form Walkers morph menu (`J`), multi-stage engulfing transformation animations, and a Creative-only purge serum.
 
@@ -49,7 +49,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 | ID / Key | Description |
 |---|---|
 | `biosplice_chimera:chimera_station` | Crafting & grafting station block (2-row 7-slot UI). |
-| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 85 genomes by category. |
+| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 90 genomes by category. |
 | `biosplice_chimera:dragon_egg_vial` | Decaying Ender Dragon DNA vial (swabbed from a placed Dragon Egg). |
 | `biosplice_chimera:dragon_breath_vial` | Permanent 100%-potency Ender Dragon DNA vial (`minecraft:dragon_breath + biosplice:empty_vial`). |
 | `biosplice_chimera:dark_ooze_vial` | Secret curse vial (`slime_ball + soul_sand + nether_star`, stacks to 16). |
@@ -59,7 +59,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 
 ---
 
-## 3. Complete Catalog of All 85 Genomes
+## 3. Complete Catalog of All 90 Genomes
 
 The original 32 genomes only have benefits. Genomes added since (Mule, Trader Llama, Ocelot, Sheep, Mooshroom, Goat, Cave Spider, Glow Squid and all of Undead) have a benefit **and** a drawback in every slot, written as "benefit / drawback". A "-" means the mob has no such body part, so Station and Graft Needle don't offer that slot.
 
@@ -115,14 +115,15 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Ocelot** | `biosplice:bio_swab` | Night Vision / -1 heart | +8% speed / -1 heart | +8% atk speed / -0.25 dmg | +7% speed / -5% KB resist | -50% fall dmg / -5% dmg | Head/Torso/Arms/Legs: Replace; Tail: Additive (tail) |
 | **Goat** | `biosplice:bio_swab` | Goat Charge (key `B`) / -1 heart | +15% KB resist / -0.5 heart | +0.5 KB / -4% atk speed | +0.06 jump, +2 safe fall / -2% speed | -20% fall dmg / -3% speed | Head/Torso/Arms/Legs: Replace; Tail: Additive (Geo stub) |
 
-### Armored (3 Genomes)
+### Armored (4 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Guardian** | `biosplice:guardian_spine` | +60% submerged mining, +1 O₂ | +3 armor, +1 toughness | +1 armor, +0.75 dmg | +1.5 armor, +12.5% KB resist | +33% swim, +2 armor | Head/Torso: Replace; Arms/Legs/Tail: Additive (spikes & tail) |
 | **Elder Guardian** | `biosplice:elder_guardian_eye` | +3 toughness, +60% submerged mining, +1.5 O₂ | +4 armor, +2 toughness | +1.5 armor, +30% submerged mining | +2 armor, +12.5% KB resist | +33% swim, +3 armor | Head/Torso: Replace; Arms/Legs/Tail: Additive (spikes & tail) |
 | **Armadillo** | `minecraft:armadillo_scute` | +2 armor toughness | +3 armor, +1 toughness | +1 armor, +0.75 dmg | +1.5 armor, +12.5% KB resist | +2 armor, +25% KB resist | Head/Torso: Replace; Arms/Legs: Additive (scute bracers/greaves); Tail: Additive (tail) |
+| **Shulker** | `biosplice:bio_swab` | Levitation Bolt / -5% speed | +6 armor while sneaking / -10% speed | - | - | - | Head/Torso: Replace (shell as the torso) |
 
-### Ambusher (5 Genomes)
+### Ambusher (7 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Spider** | `minecraft:spider_eye` | +12% atk speed, +0.5 reach | +0.5 heart, +6% speed, +15% sneak | +1 melee dmg, +6% atk speed | +5% speed, +12.5% sneak, +0.25 step | +1.5 dmg, -35% fall dmg | Head/Torso/Arms/Legs: Replace (arachnid legs); Tail: Additive (abdomen) |
@@ -130,6 +131,8 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Endermite** | `biosplice:endermite_shell` | +12% atk speed, +0.5 reach | +0.5 heart, +6% speed, +15% sneak | +1 melee dmg, +6% atk speed | +5% speed, +12.5% sneak | +1.5 dmg, -35% fall dmg | Head/Torso: Replace; Arms/Legs/Tail: Additive (carapace segments) |
 | **Cave Spider** | `biosplice:bio_swab` | Night Vision / -1 heart | +15% sneak / -1 heart | Poison on hit / -0.25 dmg | Wall climb with both legs / -0.5 heart | +1 dmg / -0.5 heart | Head/Torso/Arms/Legs: Replace (arachnid legs); Tail: Additive (abdomen) |
 | **Silverfish** | `biosplice:bio_swab` | +10% break speed / -1 heart | +15% sneak speed / -1.5 hearts | - | - | +1 melee dmg / -0.5 heart | Head/Torso: Replace (segments); Tail: Additive (last segments) |
+| **Creeper** | `biosplice:bio_swab` | Creepers ignore you / cats scare you (Slowness) | Blast / the Blast costs you 4 hearts | +0.5 knockback / -0.4 melee dmg | +15% sneak speed / -2% speed | - | Head/Torso/Arms/Legs: Replace (its feet, lengthened, as arms and legs) |
+| **Creaking** | `biosplice:bio_swab` | +10% atk speed at night / -8% speed in daylight | -20% dmg taken while standing still / +60% burn time | +1 melee dmg, +0.5 attack reach / -5% atk speed | +0.3 step height / -3% speed | - | Head/Torso/Arms/Legs: Replace (torso evened out to cover both hips) |
 
 ### Default / Misc (13 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
@@ -189,11 +192,13 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Snow Golem** | `biosplice:bio_swab` | Cold immunity / heat hurts you | Leaves a trail of snow / heat hurts you, water and rain hurt you | Throw Snowballs / -0.4 melee dmg | - | - | Head/Torso/Arms: Replace (face without the pumpkin, sticks as arms) |
 | **Copper Golem** | `biosplice:bio_swab` | +0.5 attack reach / lightning seeks you | +2 armor / -9% speed once oxidized | +8% break speed / -0.4 melee dmg | +0.2 step height / -2% speed | - | Head/Torso/Arms/Legs: Replace (always shiny) |
 
-### Special (2 Genomes)
+### Special (4 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Enderman** | `minecraft:ender_pearl` | +1.5 block & entity reach | +1 heart, +0.5 reach | +0.75 block & entity reach | +6% speed, +0.25 step | +2 dmg, +1 reach | Head/Torso/Arms/Legs: Replace (Y-compressed limbs); Tail: Additive (Geo void paddle) |
 | **Ender Dragon** | `dragon_egg_vial` / `dragon_breath_vial` | +1.5 reach, +2 toughness, Night Vision | +4 armor, +2 hearts, -35% fall, -15% gravity | +2 dmg, +0.5 KB, +8% atk speed | +8% speed, +0.06 jump, +3 safe fall | +2.5 dmg, +35% KB resist, +1 reach | Head: Additive (Geo horns); Torso: Replace fuselage + Additive dual wings; Arms/Legs: Replace 3-segment clawed limbs; Tail: Additive 4-segment chained tail |
+| **Warden** | `biosplice:bio_swab` | Sonic Boom / darkness now and then | +5 hearts / -10% speed | +2.5 melee dmg / -10% atk speed | +20% KB resist / -5% speed | - | Head/Torso/Arms/Legs: Replace |
+| **Wither** | `biosplice:bio_swab` | Wither Skull / undead notice you from farther | +3 armor, wither immunity / natural healing halved | Wither on hit / -5% atk speed | - | -25% gravity / -1 heart | Head/Torso: Replace; Arms: Additive (side heads on the shoulders); Tail: Additive |
 
 ---
 
@@ -221,7 +226,7 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 - **Morphed Form (`ChimeraMobOozeLayer`):** While transformed into an absorbed mob via Walkers, a matching translucent dark slime shell wraps the morphed creature's rendered model so the corruption remains visible across forms.
 
 ### Absorbed Forms Menu (`J`) & 3-Stage Morph Animation
-Every Walkers-morphable genome a player has ever grafted (all but the Ender Dragon and the Giant) is recorded in `absorbedHistory`.
+Every Walkers-morphable genome a player has ever grafted (all but the Ender Dragon, Wither, Warden and Giant) is recorded in `absorbedHistory`.
 - Pressing **`J`** opens **`ChimeraOozeMorphScreen`** (styled after the Chimera Manual), pinning **"Human (Unmorph)"** at the top followed by cards for every absorbed genome.
 - **Morph-In (`2.50s` / 50 ticks, costs +5 Corruption):**
   1. **Stage 1 (`0–30%`, `0.00–0.75s`) — Seeping:** Slime squish + honey slide audio, swirling `PORTAL`/`SQUID_INK` particles, dark ooze sweeps upward across limbs, subtle spine hunch & limb shudder (`ChimeraPlayerModelMixin`).
@@ -325,6 +330,15 @@ All of these are decided on the server and work the same in multiplayer. None of
 - **Lightning seeks you (Copper Golem Head, drawback):** a bolt that would strike within 32 blocks strikes you instead if you stand under open sky. Lightning rods still come first, and there are not more bolts than usual.
 - **Slower once oxidized (Copper Golem Torso, drawback):** 3% slower after each Minecraft day since grafting, up to 9%. A new graft starts shiny again.
 - **Bounce and grip (Sulfur Cube Torso and Legs):** use the vanilla attributes for bounciness and friction.
+- **Blast (Creeper Torso):** explodes like a Creeper around you, but only hurts opponents: no blocks, items or decorations, no pets, and no players you can't fight. Costs 4 hearts and needs more than that. 20 s cooldown.
+- **Cats scare you (Creeper Head, drawback):** Slowness while a cat or ocelot is within 6 blocks.
+- **Standing still (Creaking Torso):** 20% less damage once you have not moved for half a second.
+- **Levitation Bolt (Shulker Head):** a Shulker bullet that follows the opponent you look at, up to 16 blocks away. 6 s cooldown.
+- **Sonic Boom (Warden Head):** 10 damage through armor to the opponent you look at, up to 15 blocks away. 30 s cooldown. In return, darkness for 6 s every 30 s.
+- **Wither Skull (Wither Head):** 8 damage and Wither for 10 s; breaks no blocks. 2 s cooldown.
+- **Undead notice you from farther (Wither Head, drawback):** at 1.5 times their usual range.
+- **Natural healing halved (Wither Torso, drawback):** only healing from food; potions and other healing work in full.
+- **Potency of bosses:** Wither and Warden grafts are as potent as the DNA in the vial is pure (25 to 100%), in the Station and with the Graft Needle. Both show it beforehand. All other genomes stay at 100%, and the Ender Dragon works as before.
 
 ---
 

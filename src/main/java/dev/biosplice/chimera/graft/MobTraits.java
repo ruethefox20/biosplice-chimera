@@ -6,7 +6,9 @@ import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.GraftEntry;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -33,9 +35,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Passive {@link Trait}s that came with the all-mob genomes. Everything that changes the world is decided on the server;
@@ -50,6 +56,7 @@ public final class MobTraits {
     private static final int UNHAPPY_TICKS = 40;
 
     private static final int CLOAK_INTERVAL_TICKS = 10;
+    private static final int STILL_TICKS = 10;
     /** In biomes where a Snow Golem melts. Fire Resistance helps, as it does the golem. */
     public static final int HEAT_INTERVAL_TICKS = 40;
     private static final float HEAT_DAMAGE = 1.0f;
@@ -81,6 +88,8 @@ public final class MobTraits {
             }
         });
         HurtBursts.init();
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> STILL.remove(handler.getPlayer().getUUID()));
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> STILL.clear());
         Surroundings.init();
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             InteractionResult result = refuseTrade(player, entity);
@@ -184,6 +193,26 @@ public final class MobTraits {
         return nearest == null ? null : nearest.blockPosition();
     }
 
+    // --- Standing still ------------------------------------------------------
+
+    private record Still(Vec3 position, long since) {
+    }
+
+    private static final Map<UUID, Still> STILL = new HashMap<>();
+
+    public static boolean standsStill(ServerPlayer player) {
+        Still still = STILL.get(player.getUUID());
+        return still != null && still.position.equals(player.position()) && player.level().getGameTime() - still.since >= STILL_TICKS;
+    }
+
+    // --- Healing -------------------------------------------------------------
+
+    /** What healing from food comes to for this player. */
+    public static float naturalHealing(ServerPlayer player, float amount) {
+        return ChimeraEffects.count(ChimeraRegistries.getState(player), Trait.HALF_HEALING) > 0 && !ChimeraGuard.isSuppressed(player)
+                ? amount * 0.5f : amount;
+    }
+
     // --- Lava ----------------------------------------------------------------
 
     /** Needs both legs. Asked on both sides, because players move on their own client. */
@@ -283,6 +312,10 @@ public final class MobTraits {
         }
         if (traits.contains(Trait.SNOW_TRAIL)) {
             leaveSnow(player);
+        }
+        Still still = STILL.get(player.getUUID());
+        if (still == null || !still.position.equals(player.position())) {
+            STILL.put(player.getUUID(), new Still(player.position(), player.level().getGameTime()));
         }
         endEffect(player, MobEffects.POISON);
         endEffect(player, MobEffects.WITHER);

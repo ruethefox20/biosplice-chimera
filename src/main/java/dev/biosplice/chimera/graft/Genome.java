@@ -1,6 +1,7 @@
 package dev.biosplice.chimera.graft;
 
 import com.mojang.serialization.Codec;
+import dev.biosplice.chimera.state.GraftEntry;
 import dev.biosplice.dna.DnaVialComponent;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -126,7 +127,14 @@ public enum Genome implements StringRepresentable {
     COPPER_GOLEM("copper_golem", "Copper Golem", "CGM", 0xFFD07E5C, Category.CONSTRUCT, "biosplice:bio_swab", "Bio-Swab (Copper Golem)"),
     SILVERFISH("silverfish", "Silverfish", "SVF", 0xFF8E9A9C, Category.AMBUSHER, "biosplice:bio_swab", "Bio-Swab (Silverfish)"),
     MAGMA_CUBE("magma_cube", "Magma Cube", "MGC", 0xFFD9622B, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Magma Cube)"),
-    SULFUR_CUBE("sulfur_cube", "Sulfur Cube", "SUL", 0xFFD9CF52, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Sulfur Cube)");
+    SULFUR_CUBE("sulfur_cube", "Sulfur Cube", "SUL", 0xFFD9CF52, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Sulfur Cube)"),
+
+    // Batch 9: bosses and oddities.
+    CREEPER("creeper", "Creeper", "CRP", 0xFF5FBF4F, Category.AMBUSHER, "biosplice:bio_swab", "Bio-Swab (Creeper)"),
+    CREAKING("creaking", "Creaking", "CRK", 0xFF9A8F86, Category.AMBUSHER, "biosplice:bio_swab", "Bio-Swab (Creaking)"),
+    SHULKER("shulker", "Shulker", "SHK", 0xFF976997, Category.ARMORED, "biosplice:bio_swab", "Bio-Swab (Shulker)"),
+    WARDEN("warden", "Warden", "WRD", 0xFF1F8A94, Category.SPECIAL, "biosplice:bio_swab", "Bio-Swab (Warden)"),
+    WITHER("wither", "Wither", "WTH", 0xFF5A5A5A, Category.SPECIAL, "biosplice:bio_swab", "Bio-Swab (Wither)");
 
     public enum Category {
         FLIER("Flier"),
@@ -240,9 +248,20 @@ public enum Genome implements StringRepresentable {
         return !isOozeGenome();
     }
 
-    /** True if this genome can be absorbed into Walkers morph history (excludes Ooze overwrites, Ender Dragon & Giant). */
+    /** True if this genome can be absorbed into Walkers morph history (excludes Ooze overwrites, the bosses and the Giant). */
     public boolean isWalkersMorphable() {
-        return !isOozeGenome() && this != ENDER_DRAGON && this != GIANT;
+        return !isOozeGenome() && this != ENDER_DRAGON && this != GIANT && !scalesWithPurity();
+    }
+
+    /** Bosses of which one swab would otherwise be enough: their grafts are only as strong as the DNA is pure. */
+    public boolean scalesWithPurity() {
+        return this == WITHER || this == WARDEN;
+    }
+
+    /** Potency a graft of this genome gets from the vial, 25 to 100. */
+    public int potencyFrom(DnaVialComponent vial, long gameTime) {
+        return scalesWithPurity() && vial != null
+                ? Math.clamp(vial.effectivePurity(gameTime), GraftEntry.MIN_POTENCY, GraftEntry.MAX_POTENCY) : GraftEntry.MAX_POTENCY;
     }
 
     public static Genome byName(String name) {

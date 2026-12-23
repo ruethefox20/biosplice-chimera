@@ -6,6 +6,7 @@
     "EntityDeflectionMixin",
     "EntityLavaWalkMixin",
     "FireworkRocketEntityDragonBoostMixin",
+    "FoodDataHealingMixin",
     "LivingEntityDragonGlideMixin",
     "LivingEntityMobTraitsMixin",
     "PiglinBarterMixin",

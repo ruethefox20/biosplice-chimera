@@ -147,7 +147,7 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
             player.setAttached(ChimeraRegistries.CHIMERA_STATE, ChimeraState.EMPTY
                     .withGraft(BodySlot.HEAD, new GraftEntry(Genome.ENDER_DRAGON, 0L))
                     .withGraft(BodySlot.LEFT_ARM, new GraftEntry(Genome.HUSK, 0L)));
-            player.setItemInHand(InteractionHand.MAIN_HAND, FilledGraftNeedleItem.create(loaded, null));
+            player.setItemInHand(InteractionHand.MAIN_HAND, FilledGraftNeedleItem.create(loaded, (Long) null));
             player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new ChimeraStationMenu(id, inventory),
                     Component.empty()));
         });

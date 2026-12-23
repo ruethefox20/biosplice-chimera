@@ -44,6 +44,10 @@ import static dev.biosplice.chimera.graft.Stat.BLAST_KB_RESIST;
 import static dev.biosplice.chimera.graft.Stat.BOUNCE;
 import static dev.biosplice.chimera.graft.Stat.GRIP;
 import static dev.biosplice.chimera.graft.Stat.EXPLOSION_DAMAGE;
+import static dev.biosplice.chimera.graft.Stat.NIGHT_ATTACK_SPEED;
+import static dev.biosplice.chimera.graft.Stat.DAYLIGHT_SPEED;
+import static dev.biosplice.chimera.graft.Stat.SNEAK_ARMOR;
+import static dev.biosplice.chimera.graft.Stat.STILL_DAMAGE;
 import static dev.biosplice.chimera.graft.Trait.COLD_IMMUNITY;
 import static dev.biosplice.chimera.graft.Trait.CONSPICUOUS;
 import static dev.biosplice.chimera.graft.Trait.DRAGON_BREATH;
@@ -111,6 +115,16 @@ import static dev.biosplice.chimera.graft.Trait.SNOW_TRAIL;
 import static dev.biosplice.chimera.graft.Trait.SNOWBALLS;
 import static dev.biosplice.chimera.graft.Trait.LIGHTNING_MAGNET;
 import static dev.biosplice.chimera.graft.Trait.IGNITE_HIT;
+import static dev.biosplice.chimera.graft.Trait.CREEPER_TRUCE;
+import static dev.biosplice.chimera.graft.Trait.CAT_FEAR;
+import static dev.biosplice.chimera.graft.Trait.BLAST;
+import static dev.biosplice.chimera.graft.Trait.BLAST_COST;
+import static dev.biosplice.chimera.graft.Trait.LEVITATION_BOLT;
+import static dev.biosplice.chimera.graft.Trait.SONIC_BOOM;
+import static dev.biosplice.chimera.graft.Trait.DARKNESS;
+import static dev.biosplice.chimera.graft.Trait.WITHER_SKULL;
+import static dev.biosplice.chimera.graft.Trait.UNDEAD_HUNT;
+import static dev.biosplice.chimera.graft.Trait.HALF_HEALING;
 
 /**
  * The effect table: what every genome does, one entry each. Arm and leg values are per limb.
@@ -628,6 +642,31 @@ public final class GenomeDefinitions {
                 .row(ARM, ATTACK_KB.of(0.4), ATTACK_DAMAGE.of(-0.4))
                 .row(LEG, JUMP.of(0.05), GRIP.of(-0.25))
                 .row(TAIL, FALL_DAMAGE.of(-0.4), MOVE_SPEED.of(-0.04)));
+
+        // --- Batch 9: bosses and oddities ---
+        define(Genome.CREEPER, GenomeDefinition.builder(0xFF2F6B2A)
+                .row(HEAD, CREEPER_TRUCE, CAT_FEAR)
+                .row(TORSO, BLAST, BLAST_COST)
+                .row(ARM, ATTACK_KB.of(0.5), ATTACK_DAMAGE.of(-0.4))
+                .row(LEG, SNEAK_SPEED.of(0.15), MOVE_SPEED.of(-0.02)));
+        define(Genome.CREAKING, GenomeDefinition.builder(0xFFE07B2E)
+                .row(HEAD, NIGHT_ATTACK_SPEED.of(0.1), DAYLIGHT_SPEED.of(-0.08))
+                .row(TORSO, STILL_DAMAGE.of(-0.2), BURN_TIME.of(0.6))
+                .row(ARM, ATTACK_DAMAGE.of(1.0), REACH.of(0.5), ATTACK_SPEED.of(-0.05))
+                .row(LEG, STEP_HEIGHT.of(0.3), MOVE_SPEED.of(-0.03)));
+        define(Genome.SHULKER, GenomeDefinition.builder(0xFFE6E0B0)
+                .row(HEAD, LEVITATION_BOLT, MOVE_SPEED.of(-0.05))
+                .row(TORSO, SNEAK_ARMOR.of(6.0), MOVE_SPEED.of(-0.1)));
+        define(Genome.WARDEN, GenomeDefinition.builder(0xFF0D2B33)
+                .row(HEAD, SONIC_BOOM, DARKNESS)
+                .row(TORSO, MAX_HEALTH.of(10.0), MOVE_SPEED.of(-0.1))
+                .row(ARM, ATTACK_DAMAGE.of(2.5), ATTACK_SPEED.of(-0.1))
+                .row(LEG, KB_RESIST.of(0.2), MOVE_SPEED.of(-0.05)));
+        define(Genome.WITHER, GenomeDefinition.builder(0xFF1C1C1C)
+                .row(HEAD, WITHER_SKULL, UNDEAD_HUNT)
+                .row(TORSO, ARMOR.of(3.0), WITHER_IMMUNITY, HALF_HEALING)
+                .row(ARM, WITHER_HIT, ATTACK_SPEED.of(-0.05))
+                .row(TAIL, GRAVITY.of(-0.25), MAX_HEALTH.of(-2.0)));
 
         for (Genome genome : Genome.values()) {
             if (!BY_GENOME.containsKey(genome)) {

@@ -221,6 +221,11 @@ public final class VanillaMobPartCache {
     private static final Identifier TEX_MAGMA_CUBE = tex("slime/magmacube.png");
     private static final Identifier TEX_SULFUR_CUBE_INNER = tex("sulfur_cube/sulfur_cube_inner.png");
     private static final Identifier TEX_SULFUR_CUBE_OUTER = tex("sulfur_cube/sulfur_cube_outer.png");
+    private static final Identifier TEX_CREEPER = tex("creeper/creeper.png");
+    private static final Identifier TEX_CREAKING = tex("creaking/creaking.png");
+    private static final Identifier TEX_SHULKER = tex("shulker/shulker.png");
+    private static final Identifier TEX_WARDEN = tex("warden/warden.png");
+    private static final Identifier TEX_WITHER = tex("wither/wither.png");
     private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
     private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
     private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
@@ -379,6 +384,11 @@ public final class VanillaMobPartCache {
             putCube(Genome.SULFUR_CUBE, () -> bakeChild(context, ModelLayers.SULFUR_CUBE_INNER, "cube"), TEX_SULFUR_CUBE_INNER, 16f, 0.88f, -1);
             putCube(Genome.SULFUR_CUBE, () -> bakeChild(context, ModelLayers.SULFUR_CUBE, "cube"), TEX_SULFUR_CUBE_OUTER, 18f, 1f, WIND_TINT);
         });
+        bake(Genome.CREEPER, () -> registerCreeper(context));
+        bake(Genome.CREAKING, () -> registerCreaking(context));
+        bake(Genome.SHULKER, () -> registerShulker(context));
+        bake(Genome.WARDEN, () -> registerWarden(context));
+        bake(Genome.WITHER, () -> registerWither(context));
         try {
             registerSaddles(context);
         } catch (Throwable t) {
@@ -1519,6 +1529,83 @@ public final class VanillaMobPartCache {
             put(g, slot, withTint(buildPosed(cube.get(), tex, slot != BodySlot.TAIL,
                     w * s / size, h * s / size, d * s / size, 0f, 0f, 0f, x, y, slot == BodySlot.TAIL ? 4f : 0f), tint));
         }
+    }
+
+    private static void registerCreeper(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.CREEPER;
+        ModelLayerLocation layer = ModelLayers.CREEPER;
+        for (BodySlot slot : List.of(BodySlot.HEAD, BodySlot.TORSO)) {
+            put(g, slot, buildAnchored(bakeChild(ctx, layer, slot == BodySlot.HEAD ? "head" : "body"), TEX_CREEPER, true,
+                    1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f));
+        }
+        // Its feet, twice as long, make up all four limbs
+        putQuadrupedLimbs(ctx, g, layer, TEX_CREEPER, 1f, 2f, 1f, 1f, 2f, 1f);
+    }
+
+    private static void registerCreaking(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.CREAKING;
+        ModelLayerLocation layer = ModelLayers.CREAKING;
+        put(g, BodySlot.HEAD, buildAnchored(bakeChild(ctx, layer, "root", "upper_body", "head"), TEX_CREAKING, true,
+                1.25f, 0.85f, 1.25f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f));
+        // One side of its body ends at the chest. A second one, turned around, covers the player's hip there;
+        // a bit smaller, so that no two faces are in the same place
+        ModelPart body = bakeChild(ctx, layer, "root", "upper_body", "body");
+        ModelPart turned = bakeChild(ctx, layer, "root", "upper_body", "body");
+        turned.yRot = (float) Math.PI;
+        turned.z -= 1f;
+        turned.xScale = turned.yScale = turned.zScale = 0.97f;
+        put(g, BodySlot.TORSO, buildPosed(new ModelPart(List.of(), Map.of("body", body, "turned", turned)), TEX_CREAKING, true,
+                0.71f, 0.86f, 0.95f, 0f, 0f, 0f, 0f, 6f, 0f));
+        // Its arms and legs are uneven; here both sides end at the same height
+        put(g, BodySlot.LEFT_ARM, buildPosedFitHeight(bakeChild(ctx, layer, "root", "upper_body", "left_arm"), TEX_CREAKING, true,
+                12.5f, 1.3f, 1.3f, 1f, 4f, 0f));
+        put(g, BodySlot.RIGHT_ARM, buildPosedFitHeight(bakeChild(ctx, layer, "root", "upper_body", "right_arm"), TEX_CREAKING, true,
+                12.5f, 1.3f, 1.3f, -1f, 4f, 0f));
+        put(g, BodySlot.LEFT_LEG, buildPosedFitHeight(bakeChild(ctx, layer, "root", "left_leg"), TEX_CREAKING, true,
+                12f, 1.4f, 1.4f, 0f, 6f, 0f));
+        put(g, BodySlot.RIGHT_LEG, buildPosedFitHeight(bakeChild(ctx, layer, "root", "right_leg"), TEX_CREAKING, true,
+                12f, 1.4f, 1.4f, 0f, 6f, 0f));
+    }
+
+    private static void registerShulker(EntityRendererProvider.Context ctx) {
+        put(Genome.SHULKER, BodySlot.HEAD, buildManual(bakeChild(ctx, ModelLayers.SHULKER, "head"), TEX_SHULKER, true,
+                1.35f, 1.35f, 1.35f, 0f, 0f, 0f, 0f, -4f, 0f));
+        put(Genome.SHULKER, BodySlot.TORSO, buildPosed(group(ctx, ModelLayers.SHULKER, "lid", "base"), TEX_SHULKER, true,
+                0.58f, 0.76f, 0.42f, 0f, 0f, 0f, 0f, 6f, 0f));
+    }
+
+    private static void registerWarden(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.WARDEN;
+        ModelLayerLocation layer = ModelLayers.WARDEN;
+        put(g, BodySlot.HEAD, buildAnchored(bakeChild(ctx, layer, "bone", "body", "head"), TEX_WARDEN, true,
+                0.56f, 0.54f, 0.8f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f));
+        put(g, BodySlot.TORSO, buildPosed(hideChildren(bakeChild(ctx, layer, "bone", "body"), "head", "left_arm", "right_arm"),
+                TEX_WARDEN, true, 0.5f, 0.57f, 0.5f, 0f, 0f, 0f, 0f, 6f, 0f));
+        for (BodySlot slot : List.of(BodySlot.LEFT_ARM, BodySlot.RIGHT_ARM)) {
+            float side = slot == BodySlot.LEFT_ARM ? 1f : -1f;
+            put(g, slot, buildPosedFitHeight(bakeChild(ctx, layer, "bone", "body", side > 0 ? "left_arm" : "right_arm"), TEX_WARDEN, true,
+                    12.5f, 0.62f, 0.62f, side * 1.2f, 4f, 0f));
+        }
+        put(g, BodySlot.LEFT_LEG, buildPosedFitHeight(bakeChild(ctx, layer, "bone", "left_leg"), TEX_WARDEN, true,
+                12f, 0.72f, 0.72f, 0f, 6f, 0f));
+        put(g, BodySlot.RIGHT_LEG, buildPosedFitHeight(bakeChild(ctx, layer, "bone", "right_leg"), TEX_WARDEN, true,
+                12f, 0.72f, 0.72f, 0f, 6f, 0f));
+    }
+
+    private static void registerWither(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.WITHER;
+        ModelLayerLocation layer = ModelLayers.WITHER;
+        put(g, BodySlot.HEAD, buildManual(bakeChild(ctx, layer, "center_head"), TEX_WITHER, true,
+                1f, 1f, 1f, 0f, 0f, 0f, 0f, -4f, 0f));
+        put(g, BodySlot.TORSO, buildPosed(group(ctx, layer, "shoulders", "ribcage"), TEX_WITHER, true,
+                0.78f, 0.95f, 1.35f, 0f, 0f, 0f, 0f, 5.5f, 0f));
+        // The side heads ride on the shoulders, so that the hands stay free
+        put(g, BodySlot.LEFT_ARM, buildManual(bakeChild(ctx, layer, "left_head"), TEX_WITHER, false,
+                0.95f, 0.95f, 0.95f, 0f, 0f, 0f, 2f, -4.8f, 0f));
+        put(g, BodySlot.RIGHT_ARM, buildManual(bakeChild(ctx, layer, "right_head"), TEX_WITHER, false,
+                0.95f, 0.95f, 0.95f, 0f, 0f, 0f, -2f, -4.8f, 0f));
+        put(g, BodySlot.TAIL, buildManual(bakeChild(ctx, layer, "tail"), TEX_WITHER, false,
+                1.1f, 1.5f, 1.1f, 35f, 0f, 0f, 0f, 13f, 4f));
     }
 
     private static void poseDragonLeg(ModelPart root, String tipName, String footName, float tipXRot, float footXRot) {

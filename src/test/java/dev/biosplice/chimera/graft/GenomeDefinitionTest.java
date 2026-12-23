@@ -86,13 +86,15 @@ class GenomeDefinitionTest {
                 Genome.SKELETON, Genome.STRAY, Genome.BOGGED, Genome.PARCHED, Genome.WITHER_SKELETON,
                 Genome.VILLAGER, Genome.WANDERING_TRADER, Genome.WITCH, Genome.PILLAGER, Genome.VINDICATOR, Genome.EVOKER, Genome.ILLUSIONER,
                 Genome.PIGLIN, Genome.PIGLIN_BRUTE, Genome.HOGLIN, Genome.ZOGLIN, Genome.RAVAGER, Genome.SNIFFER,
-                Genome.IRON_GOLEM, Genome.COPPER_GOLEM)) {
+                Genome.IRON_GOLEM, Genome.COPPER_GOLEM, Genome.CREEPER, Genome.CREAKING, Genome.WARDEN)) {
             for (BodySlot slot : BodySlot.values()) {
                 assertEquals(slot != BodySlot.TAIL, ChimeraEffects.supports(slot, g), g + " " + slot);
             }
         }
         assertFalse(Genome.GIANT.isWalkersMorphable());
         assertTrue(Genome.ZOMBIE.isWalkersMorphable());
+        assertFalse(Genome.WITHER.isWalkersMorphable());
+        assertFalse(Genome.WARDEN.isWalkersMorphable());
     }
 
     @Test
@@ -117,7 +119,7 @@ class GenomeDefinitionTest {
 
     /** For fall damage, burn time, gravity and damage taken a higher value is worse for the player. */
     private static boolean isHarmful(ChimeraEffects.Mod mod) {
-        boolean lowerIsBetter = List.of(Stat.FALL_DAMAGE, Stat.BURN_TIME, Stat.GRAVITY, Stat.PROJECTILE_DAMAGE, Stat.MAGIC_DAMAGE, Stat.BODY_SIZE, Stat.EXPLOSION_DAMAGE).contains(mod.stat());
+        boolean lowerIsBetter = List.of(Stat.FALL_DAMAGE, Stat.BURN_TIME, Stat.GRAVITY, Stat.PROJECTILE_DAMAGE, Stat.MAGIC_DAMAGE, Stat.BODY_SIZE, Stat.EXPLOSION_DAMAGE, Stat.STILL_DAMAGE).contains(mod.stat());
         return lowerIsBetter == mod.amount() > 0;
     }
 

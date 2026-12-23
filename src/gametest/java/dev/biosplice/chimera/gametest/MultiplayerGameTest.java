@@ -2,6 +2,7 @@ package dev.biosplice.chimera.gametest;
 
 import com.mojang.authlib.GameProfile;
 import dev.biosplice.chimera.ChimeraRegistries;
+import dev.biosplice.chimera.graft.ChimeraEffectHandler;
 import dev.biosplice.chimera.graft.Genome;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
@@ -110,6 +111,8 @@ public abstract class MultiplayerGameTest implements FabricClientGameTest {
             ServerPlayer p = player(srv);
             p.setAttached(ChimeraRegistries.CHIMERA_STATE, ChimeraState.EMPTY);
             p.removeAllEffects();
+            // Otherwise the last graft's maximum health would count for up to 15 more ticks
+            ChimeraEffectHandler.reconcilePlayerState(p, false);
             p.setHealth(p.getMaxHealth());
             p.getInventory().clearContent();
         });

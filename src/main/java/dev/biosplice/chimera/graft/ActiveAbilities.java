@@ -52,6 +52,10 @@ public final class ActiveAbilities {
         ABILITIES.put(Trait.WIND_BURST, new Ability(60, AbilityActions::windBurst));
         ABILITIES.put(Trait.FIREBALL, new Ability(80, AbilityActions::fireball));
         ABILITIES.put(Trait.SNOWBALLS, new Ability(10, AbilityActions::snowball));
+        ABILITIES.put(Trait.BLAST, new Ability(400, AbilityActions::blast));
+        ABILITIES.put(Trait.LEVITATION_BOLT, new Ability(120, AbilityActions::levitationBolt));
+        ABILITIES.put(Trait.SONIC_BOOM, new Ability(600, AbilityActions::sonicBoom));
+        ABILITIES.put(Trait.WITHER_SKULL, new Ability(40, AbilityActions::witherSkull));
     }
 
     private ActiveAbilities() {
@@ -69,6 +73,11 @@ public final class ActiveAbilities {
     /** Whether the ground is right for {@link Trait#SNIFF}; the client uses it to explain a refusal. */
     public static boolean canSniffHere(Player player) {
         return AbilityActions.canSniffHere(player);
+    }
+
+    /** Health the player must have more of for {@link Trait#BLAST}. */
+    public static float blastCost() {
+        return AbilityActions.BLAST_COST;
     }
 
     public static int cooldownTicks(Trait ability) {

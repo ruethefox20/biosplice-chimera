@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.spider.Spider;
@@ -51,6 +52,7 @@ public final class MobAttitudes {
             new Truce(Trait.RAIDER_TRUCE, mob -> mob.is(EntityTypeTags.RAIDERS)),
             // Not the Brutes, which don't care about gold armor either
             new Truce(Trait.PIGLIN_TRUCE, mob -> mob instanceof Piglin),
+            new Truce(Trait.CREEPER_TRUCE, mob -> mob instanceof Creeper),
             new Truce(Trait.LLAMA_TRUCE, mob -> mob instanceof Llama),
     };
 
@@ -64,6 +66,7 @@ public final class MobAttitudes {
                     && !(mob instanceof Spider && mob.getLightLevelDependentMagicValue() >= 0.5f), MobAttitudes::enlargedRange),
             new Hunt(Trait.VILLAGE_ENEMIES_HUNT, mob -> isAlwaysHostile(mob)
                     && (mob.is(EntityTypeTags.ILLAGER) || mob.is(EntityTypeTags.ZOMBIES)), MobAttitudes::enlargedRange),
+            new Hunt(Trait.UNDEAD_HUNT, mob -> isAlwaysHostile(mob) && mob.is(EntityTypeTags.UNDEAD), MobAttitudes::enlargedRange),
             new Hunt(Trait.GOLEM_HOSTILITY, mob -> mob instanceof IronGolem, mob -> HUNT_RANGE),
             new Hunt(Trait.NEUTRAL_HOSTILITY, mob -> mob instanceof NeutralMob && !(mob instanceof TamableAnimal pet && pet.isTame()),
                     mob -> HUNT_RANGE),

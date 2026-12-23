@@ -1,10 +1,12 @@
 package dev.biosplice.chimera.graft;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -15,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
@@ -23,6 +26,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ShulkerBullet;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
@@ -32,6 +36,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -49,7 +56,16 @@ final class AbilityActions {
     static final int VANISH_TICKS = 120;
     private static final double VANISH_RADIUS = 24.0;
     private static final double DASH_SPEED = 1.3;
+    /** Cosine of the angle within which a target counts as aimed at, about 18 degrees. */
+    private static final double AIM_CONE = 0.95;
     private static final double ROAR_RADIUS = 6.0;
+    private static final float BLAST_RADIUS = 3.0f;
+    /** Has to be there, so the Blast never kills the one who sets it off. */
+    static final float BLAST_COST = 8.0f;
+    private static final double BOLT_RANGE = 16.0;
+    private static final double BOOM_RANGE = 15.0;
+    private static final float BOOM_DAMAGE = 10.0f;
+    private static final double BOOM_PUSH = 2.0;
     private static final double ROAR_SPEED = 1.3;
 
     /** What a Witch throws at its enemies. */
@@ -194,6 +210,86 @@ final class AbilityActions {
     static boolean snowball(ServerPlayer player, float power) {
         Projectile.spawnProjectileFromRotation(Snowball::new, player.level(), new ItemStack(Items.SNOWBALL), player, 0.0f, 1.5f, 1.0f);
         play(player, SoundEvents.SNOWBALL_THROW, 0.5f);
+        return true;
+    }
+
+    /** The opponent closest to where the player looks, or {@code null}, which the player is told. */
+    private static LivingEntity aimedAt(ServerPlayer player, double range, Trait ability) {
+        LivingEntity best = null;
+        double closest = AIM_CONE;
+        for (LivingEntity other : opponents(player, range)) {
+            double aim = other.getBoundingBox().getCenter().subtract(player.getEyePosition()).normalize().dot(player.getLookAngle());
+            if (aim > closest) {
+                closest = aim;
+                best = other;
+            }
+        }
+        if (best == null) {
+            player.sendOverlayMessage(Component.translatable("message.biosplice_chimera.ability_no_target", ability.text())
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        return best;
+    }
+
+    /** An explosion as strong as a Creeper's that only touches opponents: no blocks, items or decorations. */
+    static boolean blast(ServerPlayer player, float power) {
+        if (player.getHealth() <= BLAST_COST) {
+            return false;
+        }
+        List<LivingEntity> targets = opponents(player, BLAST_RADIUS * 2.0);
+        player.level().explode(player, null, new ExplosionDamageCalculator() {
+            @Override
+            public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
+                return entity instanceof LivingEntity living && targets.contains(living);
+            }
+
+            @Override
+            public float getKnockbackMultiplier(Entity entity) {
+                return entity instanceof LivingEntity living && targets.contains(living) ? 1.0f : 0.0f;
+            }
+        }, player.getX(), player.getY(0.5), player.getZ(), BLAST_RADIUS, false, Level.ExplosionInteraction.NONE);
+        player.setHealth(player.getHealth() - BLAST_COST);
+        return true;
+    }
+
+    static boolean levitationBolt(ServerPlayer player, float power) {
+        LivingEntity target = aimedAt(player, BOLT_RANGE, Trait.LEVITATION_BOLT);
+        if (target == null) {
+            return false;
+        }
+        ShulkerBullet bullet = new ShulkerBullet(player.level(), player, target, Direction.Axis.Y);
+        bullet.setPos(player.getEyePosition().add(player.getLookAngle()));
+        player.level().addFreshEntity(bullet);
+        play(player, SoundEvents.SHULKER_SHOOT, 1.0f);
+        return true;
+    }
+
+    /** The Warden's: goes through armor. Damage and push scale with the graft's potency. */
+    static boolean sonicBoom(ServerPlayer player, float power) {
+        LivingEntity target = aimedAt(player, BOOM_RANGE, Trait.SONIC_BOOM);
+        if (target == null) {
+            return false;
+        }
+        ServerLevel level = player.level();
+        Vec3 from = player.getEyePosition();
+        Vec3 way = target.getEyePosition().subtract(from);
+        Vec3 direction = way.normalize();
+        for (int i = 1; i < Mth.floor(way.length()) + 2; i++) {
+            Vec3 at = from.add(direction.scale(i));
+            level.sendParticles(ParticleTypes.SONIC_BOOM, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+        }
+        play(player, SoundEvents.WARDEN_SONIC_BOOM, 1.0f);
+        if (target.hurtServer(level, player.damageSources().sonicBoom(player), BOOM_DAMAGE * power)) {
+            double push = BOOM_PUSH * power * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+            target.push(direction.x * push, 0.25 * push, direction.z * push);
+            target.syncVelocity = true;
+        }
+        return true;
+    }
+
+    static boolean witherSkull(ServerPlayer player, float power) {
+        player.level().addFreshEntity(new GraftSkull(player, power));
+        play(player, SoundEvents.WITHER_SHOOT, 0.6f);
         return true;
     }
 }

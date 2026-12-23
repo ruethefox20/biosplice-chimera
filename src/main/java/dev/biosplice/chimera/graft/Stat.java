@@ -54,11 +54,15 @@ public enum Stat {
     BLAST_KB_RESIST(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, "blast_kb_resist", Operation.ADD_VALUE, Unit.PERCENT, "%s blast KB resist"),
     BOUNCE(Attributes.BOUNCINESS, "bounce", Operation.ADD_VALUE, Unit.PERCENT, "%s bounce when landing"),
     GRIP(Attributes.FRICTION_MODIFIER, "grip", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s grip on the ground"),
+    NIGHT_ATTACK_SPEED(Attributes.ATTACK_SPEED, "night_attack_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s atk speed at night"),
+    DAYLIGHT_SPEED(Attributes.MOVEMENT_SPEED, "daylight_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed in daylight"),
+    SNEAK_ARMOR(Attributes.ARMOR, "sneak_armor", Operation.ADD_VALUE, Unit.NUMBER, "%s armor while sneaking"),
     /** This and the following have no attribute; {@link DamageStats} applies them. */
     PROJECTILE_DAMAGE("projectile_damage", "%s projectile dmg taken"),
     ARROW_DAMAGE("arrow_damage", "%s arrow dmg"),
     MAGIC_DAMAGE("magic_damage", "%s magic dmg taken"),
-    EXPLOSION_DAMAGE("explosion_damage", "%s explosion dmg taken");
+    EXPLOSION_DAMAGE("explosion_damage", "%s explosion dmg taken"),
+    STILL_DAMAGE("still_damage", "%s dmg taken while standing still");
 
     /** Three Minecraft days. */
     public static final long OXIDATION_TICKS = 72000L;
@@ -131,6 +135,9 @@ public enum Stat {
             case SNOW_SPEED -> isOver(entity, BlockTags.SNOW);
             case SAND_SPEED -> isOver(entity, BlockTags.SAND);
             case OVERWORLD_DAMAGE -> entity.level().dimension() == Level.OVERWORLD;
+            case NIGHT_ATTACK_SPEED -> entity.level().isDarkOutside();
+            case DAYLIGHT_SPEED -> entity.level().isBrightOutside() && entity.level().canSeeSky(entity.blockPosition());
+            case SNEAK_ARMOR -> entity.isShiftKeyDown();
             default -> true;
         };
     }

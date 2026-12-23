@@ -136,7 +136,7 @@ public final class ChimeraNeedleScreen extends Screen {
             }
             int potency = FilledGraftNeedleItem.potencyOf(needle, gameTime);
             int lineY = cardY + 4 + EffectPreview.LINE_H;
-            if (genome == Genome.ENDER_DRAGON) {
+            if (genome == Genome.ENDER_DRAGON || genome.scalesWithPurity()) {
                 graphics.text(this.font, "Potency: " + potency + "%", cardX + 6, lineY, COL_MUTED);
                 lineY += EffectPreview.LINE_H;
             }

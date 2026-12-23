@@ -94,6 +94,9 @@ public final class ClientAbilities {
             say(player, Component.translatable("message.biosplice_chimera.ability_needs_water", ability.text()));
         } else if (ability == Trait.SNIFF && !ActiveAbilities.canSniffHere(player)) {
             say(player, Component.translatable("message.biosplice_chimera.ability_needs_soil", ability.text()));
+        } else if (ability == Trait.BLAST && player.getHealth() <= ActiveAbilities.blastCost()) {
+            say(player, Component.translatable("message.biosplice_chimera.ability_needs_health", ability.text(),
+                    Math.round(ActiveAbilities.blastCost() / 2.0f)));
         } else {
             ClientPlayNetworking.send(new UseAbilityPayload(ability));
         }

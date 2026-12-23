@@ -1,6 +1,6 @@
 # Genome expansion plan
 
-Status: **approved, including all four recommendations in section 8**. Batches 0 to 8 are done.
+Status: **approved, including all four recommendations in section 8**. Batches 0 to 9 are done.
 
 Sources: the entity registry, default attributes and baked model layers were dumped from the Minecraft 26.3 jar this
 project builds against. BioSplice behaviour was read from `deps/compile/biosplice-0.1.0+26.3.jar`.
@@ -251,6 +251,10 @@ Changed while building:
 | Shulker | Levitation bolt, active / -5% speed | +6 armor while sneaking / -10% speed | - | - | - | A, N7 | L |
 | Warden | Sonic boom, active, long cooldown / periodic Darkness | +5 hearts / -10% speed | +2.5 dmg / -10% attack speed | +20% knockback resist / -5% speed | - | A, E, N7, N9 | L |
 | Wither | Wither skull, active / undead no longer ignore you | +3 armor, Wither immunity / natural healing halved | Side head: Wither on hit / -5% attack speed | - | -25% gravity / -1 heart | A, N1, N6, N7 | L |
+
+Changed while building:
+
+- Wither and Warden are left out of the full Walkers morph, like the Ender Dragon and the Giant.
 
 ## 6. Mobs that don't fit the slots
 

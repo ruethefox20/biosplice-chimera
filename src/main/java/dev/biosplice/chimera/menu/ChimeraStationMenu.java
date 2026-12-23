@@ -10,7 +10,6 @@ import dev.biosplice.chimera.item.DarkOozeVialItem;
 import dev.biosplice.chimera.item.DragonVialItem;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
-import dev.biosplice.chimera.state.GraftEntry;
 import dev.biosplice.chimera.state.OozeVariant;
 import dev.biosplice.dna.DnaVialComponent;
 import dev.biosplice.registry.BioSpliceRegistries;
@@ -247,7 +246,7 @@ public final class ChimeraStationMenu extends AbstractContainerMenu {
         // Turn the used BioSplice DNA Vial into a BioSplice Dirty Bio-Vial (consistent with BioSplice machines)
         this.inputContainer.setItem(SLOT_VIAL, new ItemStack(BioSpliceRegistries.DIRTY_VIAL));
         this.broadcastChanges();
-        GraftService.applyGraft(player, slot, genome, GraftEntry.MAX_POTENCY);
+        GraftService.applyGraft(player, slot, genome, genome.potencyFrom(vial, player.level().getGameTime()));
     }
 
     /**

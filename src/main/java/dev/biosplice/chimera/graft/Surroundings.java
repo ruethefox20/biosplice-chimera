@@ -10,6 +10,9 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.feline.Ocelot;
 import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,6 +33,9 @@ public final class Surroundings {
     private static final int EFFECT_TICKS = 45;
     private static final int BLOCK_RADIUS = 5;
     public static final int DRY_OUT_TICKS = 1200;
+    public static final int DARKNESS_INTERVAL_TICKS = 600;
+    private static final int DARKNESS_TICKS = 120;
+    private static final double CAT_RADIUS = 6.0;
     public static final int POLLINATE_INTERVAL_TICKS = 100;
     private static final int POLLINATE_RADIUS = 4;
     private static final int POLLINATE_TRIES = 12;
@@ -54,11 +60,15 @@ public final class Surroundings {
                 && isNear(player, s -> s.is(BlockTags.CORALS) || s.is(BlockTags.WALL_CORALS) || s.is(BlockTags.CORAL_BLOCKS))) {
             give(player, MobEffects.DOLPHINS_GRACE);
         }
+        if (tick % DARKNESS_INTERVAL_TICKS == 0 && traits.contains(Trait.DARKNESS)) {
+            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, DARKNESS_TICKS, 0, true, false, true));
+        }
         if (tick % POLLINATE_INTERVAL_TICKS == 0 && traits.contains(Trait.POLLINATE)) {
             pollinate(player);
         }
         if (traits.contains(Trait.SOUL_FIRE_FEAR) && isNear(player, s -> s.is(BlockTags.PIGLIN_REPELLENTS))
                 || traits.contains(Trait.WARPED_FEAR) && isNear(player, s -> s.is(BlockTags.HOGLIN_REPELLENTS))
+                || traits.contains(Trait.CAT_FEAR) && isNearCat(player)
                 || traits.contains(Trait.COLD_SLOWS) && isCold(player)) {
             give(player, MobEffects.SLOWNESS);
         }
@@ -114,5 +124,11 @@ public final class Surroundings {
                 }
             }
         }
+    }
+
+    /** The animals Creepers run away from. */
+    private static boolean isNearCat(ServerPlayer player) {
+        return !player.level().getEntitiesOfClass(Animal.class, player.getBoundingBox().inflate(CAT_RADIUS),
+                animal -> animal instanceof Cat || animal instanceof Ocelot).isEmpty();
     }
 }

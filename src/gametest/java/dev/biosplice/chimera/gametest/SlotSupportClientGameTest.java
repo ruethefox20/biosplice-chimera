@@ -47,11 +47,11 @@ public final class SlotSupportClientGameTest implements FabricClientGameTest {
 
             server.runOnServer(srv -> {
                 ServerPlayer p = player(srv);
-                p.setItemInHand(InteractionHand.MAIN_HAND, FilledGraftNeedleItem.create(Genome.ZOMBIE, null));
+                p.setItemInHand(InteractionHand.MAIN_HAND, FilledGraftNeedleItem.create(Genome.ZOMBIE, (Long) null));
                 NeedleInjection.handle(p, InteractionHand.MAIN_HAND, BodySlot.TAIL);
                 check(state(p).isEmpty() && FilledGraftNeedleItem.genomeOf(p.getMainHandItem()) == Genome.ZOMBIE,
                         "needle: a Zombie has no Tail to graft");
-                p.setItemInHand(InteractionHand.MAIN_HAND, FilledGraftNeedleItem.create(Genome.WOLF, null));
+                p.setItemInHand(InteractionHand.MAIN_HAND, FilledGraftNeedleItem.create(Genome.WOLF, (Long) null));
                 NeedleInjection.handle(p, InteractionHand.MAIN_HAND, BodySlot.TAIL);
                 check(state(p).isEmpty() && FilledGraftNeedleItem.genomeOf(p.getMainHandItem()) == Genome.WOLF,
                         "needle: Tail refused, needle still loaded");

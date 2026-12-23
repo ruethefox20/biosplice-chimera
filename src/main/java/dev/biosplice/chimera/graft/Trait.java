@@ -81,7 +81,17 @@ public enum Trait implements GraftEffect {
     SNOW_TRAIL("leaves a trail of snow"),
     SNOWBALLS("Throw Snowballs"),
     LIGHTNING_MAGNET("lightning seeks you", true),
-    IGNITE_HIT("sets targets on fire");
+    IGNITE_HIT("sets targets on fire"),
+    CREEPER_TRUCE("Creepers ignore you"),
+    CAT_FEAR("cats scare you (Slowness)", true),
+    BLAST("Blast"),
+    BLAST_COST("the Blast costs you 4 hearts", true),
+    LEVITATION_BOLT("Levitation Bolt"),
+    SONIC_BOOM("Sonic Boom"),
+    DARKNESS("darkness now and then", true),
+    WITHER_SKULL("Wither Skull"),
+    UNDEAD_HUNT("undead notice you from farther", true),
+    HALF_HEALING("natural healing halved", true);
 
     private final String english;
     private final boolean drawback;

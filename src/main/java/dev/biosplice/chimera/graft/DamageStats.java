@@ -18,6 +18,9 @@ public final class DamageStats {
             if (source.is(DamageTypeTags.IS_PROJECTILE)) {
                 factor += ChimeraEffects.total(player, Stat.PROJECTILE_DAMAGE);
             }
+            if (MobTraits.standsStill(player)) {
+                factor += ChimeraEffects.total(player, Stat.STILL_DAMAGE);
+            }
             if (source.is(DamageTypeTags.IS_EXPLOSION)) {
                 factor += ChimeraEffects.total(player, Stat.EXPLOSION_DAMAGE);
             }
