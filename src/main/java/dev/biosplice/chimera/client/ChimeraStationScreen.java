@@ -126,11 +126,11 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
         graphics.fill(cardX, cardY, cardX + cardW, cardY + cardH, COL_CARD);
         graphics.outline(cardX, cardY, cardW, cardH, suppressed ? COL_CRIT : (isOozeVial ? oozeAccent : COL_BORDER));
 
-        int lineY = cardY + 5;
+        int lineY = cardY + 4;
         if (suppressed) {
             graphics.fill(cardX + 1, cardY + 1, cardX + cardW - 1, cardY + 13, 0xCC6B1818);
             graphics.centeredText(this.font, "MORPHED — GRAFTING & TRAITS SUSPENDED", cardX + cardW / 2, cardY + 3, 0xFFFFD0D0);
-            lineY = cardY + 16;
+            lineY = cardY + 15;
         }
 
         GraftEntry activeEntry = state.get(this.selectedSlot);
@@ -147,34 +147,40 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
             graphics.text(this.font, fit("Permanent curse — cannot be purged!", cardW - 12),
                     cardX + 6, lineY + 23, COL_CRIT);
         } else {
-            if (activeEntry != null) {
+            // The effect needs up to three lines, so while morphed the banner takes the place of the first one
+            boolean showsVial = vialGenome != null || (dnaVial != null && (dnaVial.isHuman() || dnaVial.isValid()));
+            if (suppressed && showsVial) {
+                lineY -= EffectPreview.LINE_H;
+            } else if (activeEntry != null) {
                 int col = activeEntry.genome() == Genome.WHITE_OOZE
                         ? OozeVariant.WHITE.uiAccent()
                         : (activeEntry.genome() == Genome.DARK_OOZE ? COL_OOZE : COL_GOOD);
                 String potTag = activeEntry.potency() < 100 ? (" [" + activeEntry.potency() + "%]") : "";
-                graphics.text(this.font, fit("Active: " + activeEntry.genome().displayName() + potTag + " — "
-                        + ChimeraEffects.describe(this.selectedSlot, activeEntry.genome()), cardW - 12), cardX + 6, lineY, col);
+                graphics.text(this.font, fit("Active: " + activeEntry.genome().displayName() + potTag, cardW - 12),
+                        cardX + 6, lineY, col);
+                if (!showsVial) {
+                    lineY = EffectPreview.draw(graphics, this.font, this.selectedSlot, activeEntry.genome(),
+                            cardX + 6, lineY + EffectPreview.LINE_H, COL_TEXT) - EffectPreview.LINE_H;
+                }
             } else {
                 graphics.text(this.font, this.selectedSlot.displayName() + " slot: empty", cardX + 6, lineY, COL_MUTED);
             }
 
-            if (isDragonVial) {
-                graphics.text(this.font, fit("Dragon Vial: " + dragonPotency + "% potency (leaves Dirty Vial)", cardW - 12),
-                        cardX + 6, lineY + 12, Genome.ENDER_DRAGON.color());
-                graphics.text(this.font, fit("-> " + ChimeraEffects.describe(this.selectedSlot, Genome.ENDER_DRAGON), cardW - 12),
-                        cardX + 6, lineY + 23, COL_ACCENT);
-            } else if (vialGenome != null) {
-                graphics.text(this.font, fit("DNA Vial: " + vialGenome.displayName() + " (leaves Dirty Vial)", cardW - 12),
-                        cardX + 6, lineY + 12, vialGenome.color());
-                graphics.text(this.font, fit("-> " + ChimeraEffects.describe(this.selectedSlot, vialGenome), cardW - 12),
-                        cardX + 6, lineY + 23, COL_ACCENT);
+            lineY += EffectPreview.LINE_H;
+            if (vialGenome != null) {
+                String vial = isDragonVial
+                        ? "Dragon Vial: " + dragonPotency + "% potency (leaves Dirty Vial)"
+                        : "DNA Vial: " + vialGenome.displayName() + " (leaves Dirty Vial)";
+                graphics.text(this.font, fit(vial, cardW - 12), cardX + 6, lineY, vialGenome.color());
+                EffectPreview.draw(graphics, this.font, this.selectedSlot, vialGenome,
+                        cardX + 6, lineY + EffectPreview.LINE_H, COL_ACCENT);
             } else if (dnaVial != null && dnaVial.isHuman()) {
-                graphics.text(this.font, "Human blood vials cannot be grafted.", cardX + 6, lineY + 12, COL_WARN);
+                graphics.text(this.font, "Human blood vials cannot be grafted.", cardX + 6, lineY, COL_WARN);
             } else if (dnaVial != null && dnaVial.isValid()) {
                 graphics.text(this.font, fit("Unsupported DNA: " + dnaVial.displayLabel(), cardW - 12),
-                        cardX + 6, lineY + 12, COL_WARN);
-            } else {
-                graphics.text(this.font, "Insert a BioSplice DNA Vial or Dark Ooze.", cardX + 6, lineY + 12, COL_MUTED);
+                        cardX + 6, lineY, COL_WARN);
+            } else if (!suppressed) {
+                graphics.text(this.font, "Insert a BioSplice DNA Vial or Dark Ooze.", cardX + 6, lineY, COL_MUTED);
             }
         }
 
@@ -238,6 +244,9 @@ public final class ChimeraStationScreen extends AbstractContainerScreen<ChimeraS
             if (!offered) {
                 // The loaded mob has no such part: still selectable to inspect or purge, but clearly not a target
                 graphics.fill(bx + 1, y + 1, bx + btnW - 1, y + BTN_H - 1, COL_NOT_OFFERED_VEIL);
+            }
+            if (hover && entry != null) {
+                EffectPreview.tooltip(graphics, this.font, slot, entry, mouseX, mouseY);
             }
         }
     }

@@ -135,7 +135,7 @@ Changed while building:
 - "No sunburn" on the Husk Head is not listed as a benefit. Only heads burn in sunlight, and a player has one head.
 - Undead healing works both ways, as in vanilla: Harming heals. The text says so.
 - The Wither ignores the undead truce. A mob the player hits fights back, or undead could be killed without any risk.
-- Hunger on hit does nothing to mobs, only to players. Husk Arms may want a second benefit in the balance pass.
+- Hunger on hit does nothing to mobs, only to players, so Husk Arms also give +0.5 melee damage each.
 - The Giant is excluded from the Ooze morph menu (section 6).
 
 ### Batch 3: skeletons and undead mounts (8)

@@ -136,7 +136,7 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Zombie** | `biosplice:bio_swab` | Undead ignore you / burns in sunlight without a helmet | +3 hearts / undead healing | +1 melee dmg / -5% atk speed | +12% KB resist / -3% speed | - | Head/Torso/Arms/Legs: Replace |
-| **Husk** | `biosplice:bio_swab` | Undead ignore you / -5% speed | +2 hearts, -30% burn time / undead healing | Hunger on hit / -5% atk speed | +10% terrain speed / -3% speed | - | Head/Torso/Arms/Legs: Replace |
+| **Husk** | `biosplice:bio_swab` | Undead ignore you / -5% speed | +2 hearts, -30% burn time / undead healing | +0.5 dmg, Hunger on hit / -5% atk speed | +10% terrain speed / -3% speed | - | Head/Torso/Arms/Legs: Replace |
 | **Drowned** | `biosplice:bio_swab` | Water Breathing / burns in sunlight without a helmet | +15% swim / -4% speed on land | +35% submerged mining / -4% atk speed | +17% swim / -3% speed on land | - | Head/Torso/Arms/Legs: Replace, with the ragged outer layer |
 | **Zombie Villager** | `biosplice:bio_swab` | Undead ignore you / Villagers charge a quarter more | +2 hearts / undead healing | +0.75 dmg / -4% atk speed | +8% KB resist / -2% speed | - | Head/Torso/Arms/Legs: Replace, with plains clothes |
 | **Zombified Piglin** | `biosplice:bio_swab` | Zombified Piglins never gang up on you / -5% speed | Fire Resistance / -1 heart | +1 dmg / -4% atk speed | +4% speed, -10% burn time / -5% KB resist | - | Head/Torso/Arms/Legs: Replace |

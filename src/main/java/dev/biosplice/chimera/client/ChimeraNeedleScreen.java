@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class ChimeraNeedleScreen extends Screen {
     private static final int PANEL_W = 230;
-    private static final int PANEL_H = 132;
+    private static final int PANEL_H = 148;
 
     private static final int COL_BG = 0xF0141B26;
     private static final int COL_HEADER = 0xFF192332;
@@ -53,8 +53,8 @@ public final class ChimeraNeedleScreen extends Screen {
     private static final int ROW2_W = (PANEL_W - 18 - 3 * ROW_GAP) / 4;
 
     private static final int CARD_Y = 66;
-    private static final int CARD_H = 36;
-    private static final int ACTION_Y = 107;
+    private static final int CARD_H = 52;
+    private static final int ACTION_Y = 123;
     private static final int ACTION_W = 74;
     private static final int ACTION_H = 18;
     private static final int INJECT_X = 36;
@@ -130,15 +130,17 @@ public final class ChimeraNeedleScreen extends Screen {
             GraftEntry existing = state.get(this.selectedSlot);
             if (existing != null) {
                 graphics.text(this.font, fit("Replaces: " + existing.genome().displayName() + " in "
-                        + this.selectedSlot.displayName(), cardW - 12), cardX + 6, cardY + 5, COL_WARN);
+                        + this.selectedSlot.displayName(), cardW - 12), cardX + 6, cardY + 4, COL_WARN);
             } else {
-                graphics.text(this.font, this.selectedSlot.displayName() + " slot: empty", cardX + 6, cardY + 5, COL_MUTED);
+                graphics.text(this.font, this.selectedSlot.displayName() + " slot: empty", cardX + 6, cardY + 4, COL_MUTED);
             }
-            String potency = genome == Genome.ENDER_DRAGON
-                    ? " (" + FilledGraftNeedleItem.potencyOf(needle, gameTime) + "% potency)"
-                    : "";
-            graphics.text(this.font, fit("-> " + ChimeraEffects.describe(this.selectedSlot, genome) + potency, cardW - 12),
-                    cardX + 6, cardY + 19, COL_ACCENT);
+            int potency = FilledGraftNeedleItem.potencyOf(needle, gameTime);
+            int lineY = cardY + 4 + EffectPreview.LINE_H;
+            if (genome == Genome.ENDER_DRAGON) {
+                graphics.text(this.font, "Potency: " + potency + "%", cardX + 6, lineY, COL_MUTED);
+                lineY += EffectPreview.LINE_H;
+            }
+            EffectPreview.draw(graphics, this.font, this.selectedSlot, genome, cardX + 6, lineY, COL_ACCENT);
         }
 
         boolean canInject = !suppressed && genome != null && ChimeraEffects.supports(this.selectedSlot, genome);
@@ -177,6 +179,9 @@ public final class ChimeraNeedleScreen extends Screen {
             if (!offered) {
                 // The loaded mob has no such part: still selectable to inspect or purge, but clearly not a target
                 graphics.fill(bx + 1, y + 1, bx + btnW - 1, y + BTN_H - 1, COL_NOT_OFFERED_VEIL);
+            }
+            if (hover && entry != null) {
+                EffectPreview.tooltip(graphics, this.font, slot, entry, mouseX, mouseY);
             }
         }
     }

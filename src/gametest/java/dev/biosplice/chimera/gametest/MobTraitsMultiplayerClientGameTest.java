@@ -488,8 +488,8 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
         facePosition(0.5, 0.5, 0f);
         graft(Genome.HUSK, BodySlot.HEAD);
         check(!burnsWithin(150), "Husk Head does not burn in sunlight");
-        graft(Genome.ZOMBIE, BodySlot.HEAD);
         server.runCommand("item replace entity @a[limit=1,sort=nearest,x=0,y=" + floor + ",z=0] armor.head with minecraft:leather_helmet");
+        graft(Genome.ZOMBIE, BodySlot.HEAD);
         check(!burnsWithin(150), "Zombie Head with a helmet does not burn");
         server.runOnServer(srv -> player(srv).getInventory().clearContent());
         check(burnsWithin(300), "Zombie Head without a helmet burns in sunlight");

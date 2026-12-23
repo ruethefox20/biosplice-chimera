@@ -443,7 +443,7 @@ public final class ChimeraRegistries {
      * defaults to Adult) to stay binary-compatible across BioSplice builds whose {@code stage} field is
      * either {@code String} or {@code DnaLifeStage}.
      */
-    private static ItemStack createMobDnaVial(String mobPath) {
+    public static ItemStack createMobDnaVial(String mobPath) {
         ItemStack stack = new ItemStack(BioSpliceRegistries.DNA_VIAL);
         try {
             JsonObject json = new JsonObject();

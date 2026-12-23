@@ -5,15 +5,23 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.client.ChimeraManualScreen;
+import dev.biosplice.chimera.client.ChimeraNeedleScreen;
 import dev.biosplice.chimera.client.ChimeraOozeMorphScreen;
+import dev.biosplice.chimera.client.EffectPreview;
 import dev.biosplice.chimera.graft.ChimeraEffects;
 import dev.biosplice.chimera.graft.Genome;
+import dev.biosplice.chimera.item.FilledGraftNeedleItem;
+import dev.biosplice.chimera.menu.ChimeraStationMenu;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.GraftEntry;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleMenuProvider;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
@@ -112,6 +120,7 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
                 showGenome(context, zombie);
             }
             context.setScreen(() -> null);
+            effectPreviews(context, server);
 
             // Layout with all 10 categories, two of which have no genomes yet
             Map<Genome, Genome.Category> borrowed = Map.of(Genome.GOAT, Genome.Category.HUMANOID, Genome.MULE, Genome.Category.CONSTRUCT);
@@ -129,6 +138,67 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
                 own.forEach(ChimeraUiScreenshotClientGameTest::setCategory);
             }
         }
+    }
+
+    /** Station and Graft Needle: every effect of every genome wraps into the lines their cards leave for it. */
+    private static void effectPreviews(ClientGameTestContext context, TestServerContext server) {
+        context.runOnClient(mc -> {
+            int longest = 0;
+            for (Genome genome : Genome.values()) {
+                for (BodySlot slot : BodySlot.values()) {
+                    List<String> lines = EffectPreview.lines(mc.font, slot, genome);
+                    longest = Math.max(longest, lines.size());
+                    if (lines.size() > EffectPreview.MAX_LINES
+                            || !String.join(" ", lines).equals(ChimeraEffects.describe(slot, genome))
+                            || lines.stream().anyMatch(line -> mc.font.width(line) > EffectPreview.TEXT_W)) {
+                        check(false, genome + " " + slot + " preview is shown in full: " + lines);
+                    }
+                }
+            }
+            check(true, "Station and Graft Needle show every effect in full (at most " + longest + " lines)");
+        });
+
+        Genome loaded = longestEffect(BodySlot.HEAD);
+        server.runOnServer(srv -> {
+            var player = srv.getPlayerList().getPlayers().get(0);
+            player.setAttached(ChimeraRegistries.CHIMERA_STATE, ChimeraState.EMPTY
+                    .withGraft(BodySlot.HEAD, new GraftEntry(Genome.ENDER_DRAGON, 0L))
+                    .withGraft(BodySlot.LEFT_ARM, new GraftEntry(Genome.HUSK, 0L)));
+            player.setItemInHand(InteractionHand.MAIN_HAND, FilledGraftNeedleItem.create(loaded, null));
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new ChimeraStationMenu(id, inventory),
+                    Component.empty()));
+        });
+        context.waitTicks(5);
+        context.takeScreenshot("ui_station_active_graft");
+        server.runOnServer(srv -> srv.getPlayerList().getPlayers().get(0).containerMenu.getSlot(0)
+                .set(ChimeraRegistries.createMobDnaVial(loaded.getSerializedName())));
+        context.waitTicks(5);
+        context.takeScreenshot("ui_station_vial_loaded");
+        hover(context, 230, 242, 30, 50);
+        context.takeScreenshot("ui_station_slot_tooltip");
+        context.runOnClient(mc -> mc.player.closeContainer());
+        context.waitTicks(3);
+        context.setScreen(() -> new ChimeraNeedleScreen(InteractionHand.MAIN_HAND));
+        context.waitTicks(3);
+        context.takeScreenshot("ui_graft_needle");
+        context.setScreen(() -> null);
+    }
+
+    private static Genome longestEffect(BodySlot slot) {
+        return Arrays.stream(Genome.values()).filter(Genome::isCraftableGenome)
+                .filter(genome -> ChimeraEffects.supports(slot, genome))
+                .max(java.util.Comparator.comparingInt(genome -> ChimeraEffects.describe(slot, genome).length())).orElseThrow();
+    }
+
+    /** Moves the mouse to a point of a centred panel. */
+    private static void hover(ClientGameTestContext context, int panelW, int panelH, int x, int y) {
+        double[] at = context.computeOnClient(mc -> {
+            double scale = mc.getWindow().getGuiScale();
+            return new double[]{((mc.getWindow().getGuiScaledWidth() - panelW) / 2 + x) * scale,
+                    ((mc.getWindow().getGuiScaledHeight() - panelH) / 2 + y) * scale};
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(3);
     }
 
     /** Opens the manual on the page that has the genome. */

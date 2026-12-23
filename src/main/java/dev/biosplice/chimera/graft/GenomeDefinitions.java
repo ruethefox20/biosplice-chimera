@@ -343,7 +343,7 @@ public final class GenomeDefinitions {
         define(Genome.HUSK, GenomeDefinition.builder(0xFF7A6242)
                 .row(HEAD, UNDEAD_TRUCE, MOVE_SPEED.of(-0.05))
                 .row(TORSO, MAX_HEALTH.of(4.0), BURN_TIME.of(-0.3), UNDEAD_HEALING)
-                .row(ARM, HUNGER_HIT, ATTACK_SPEED.of(-0.05))
+                .row(ARM, ATTACK_DAMAGE.of(0.5), HUNGER_HIT, ATTACK_SPEED.of(-0.05))
                 .row(LEG, TERRAIN_SPEED.of(0.1), MOVE_SPEED.of(-0.03)));
         define(Genome.DROWNED, GenomeDefinition.builder(0xFF8FF1D7)
                 .row(HEAD, WATER_BREATHING, SUN_BURN)
