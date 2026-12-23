@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
@@ -399,6 +400,8 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         // Slime inner core (Head/Torso) stays slightly denser (~83% alpha) so eyes/mouth read clearly inside the ~59% outer jelly
         int tint = isSlime ? (limb.hidePlayerPart() ? 0xD4FFFFFF : 0x96FFFFFF) : -1;
 
+        int light = genome == Genome.GLOW_SQUID ? LightCoordsUtil.FULL_BRIGHT : packedLight;
+
         poseStack.pushPose();
         anchor.translateAndRotate(poseStack);
 
@@ -440,7 +443,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             }
             try {
                 collector.submitModelPart(
-                        limb.part(), poseStack, renderType, packedLight, OverlayTexture.NO_OVERLAY, null, tint);
+                        limb.part(), poseStack, renderType, light, OverlayTexture.NO_OVERLAY, null, tint);
             } finally {
                 if (le != null) {
                     le.zRot = lZ;
@@ -453,7 +456,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             }
         } else {
             collector.submitModelPart(
-                    limb.part(), poseStack, renderType, packedLight, OverlayTexture.NO_OVERLAY, null, tint);
+                    limb.part(), poseStack, renderType, light, OverlayTexture.NO_OVERLAY, null, tint);
         }
         poseStack.popPose();
     }

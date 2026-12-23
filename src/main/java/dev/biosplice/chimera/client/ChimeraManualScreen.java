@@ -135,9 +135,12 @@ public final class ChimeraManualScreen extends Screen {
         return ChimeraRegistries.getState(player);
     }
 
-    /** Sidebar name; "Default / Misc" is shortened so it never clips. */
+    /** Sidebar name; the two long ones have a short form so they never clip. */
     private static String categoryLabel(Genome.Category cat) {
-        return cat == Genome.Category.DEFAULT_MISC ? "Misc" : cat.displayName();
+        return switch (cat) {
+            case DEFAULT_MISC, AGILE_LAND -> Component.translatable(cat.translationKey() + ".short").getString();
+            default -> cat.displayName();
+        };
     }
 
     private int splicedCount(List<Genome> genomes, ChimeraState state) {

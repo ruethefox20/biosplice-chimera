@@ -4,10 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.item.ChimeraManualItem;
 import dev.biosplice.chimera.item.FilledGraftNeedleItem;
+import dev.biosplice.chimera.network.AbilityCooldownPayload;
 import dev.biosplice.chimera.network.ChimeraInjectionFxPayload;
 import dev.biosplice.chimera.network.ChimeraOozeTransitionPayload;
 import dev.biosplice.chimera.network.ChimeraUnequipPayload;
-import dev.biosplice.chimera.network.DragonBreathCooldownPayload;
 import dev.biosplice.chimera.state.ChimeraState;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -28,7 +28,7 @@ import net.minecraft.network.chat.Component;
 
 public final class BioSpliceChimeraClient implements ClientModInitializer {
     private static KeyMapping oozeMorphKey;
-    private static KeyMapping dragonBreathKey;
+    private static KeyMapping headAbilityKey;
     private static boolean wasUseDown = false;
 
     @Override
@@ -57,9 +57,9 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
                         payload.variant()
                 )));
 
-        ClientPlayNetworking.registerGlobalReceiver(DragonBreathCooldownPayload.TYPE, (payload, context) ->
-                context.client().execute(() -> ClientDragonAbilities.onCooldownSync(
-                        payload.readyAtGameTime(), payload.totalTicks())));
+        ClientPlayNetworking.registerGlobalReceiver(AbilityCooldownPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> ClientHeadAbilities.onCooldownSync(
+                        payload.ability(), payload.readyAtGameTime(), payload.totalTicks())));
 
         ClientPlayNetworking.registerGlobalReceiver(ChimeraInjectionFxPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> ClientNeedleInjection.start(
@@ -69,6 +69,7 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
             ClientOozeTransition.clear();
             ClientNeedleInjection.clear();
             ClientDragonAbilities.reset();
+            ClientHeadAbilities.reset();
         });
 
         oozeMorphKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -77,8 +78,9 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
                 KeyMapping.Category.GAMEPLAY
         ));
 
+        // Shared by every active Head ability. The id keeps its first name so players' own key bindings carry over.
         // B: free in vanilla 26.3 (F3+B is only a debug combo), BioSplice, Walkers and this addon
-        dragonBreathKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        headAbilityKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.biosplice_chimera.dragon_breath",
                 InputConstants.KEY_B,
                 KeyMapping.Category.GAMEPLAY
@@ -97,7 +99,8 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
             }
             wasUseDown = useDown;
 
-            ClientDragonAbilities.tick(client, dragonBreathKey);
+            ClientDragonAbilities.tick(client);
+            ClientHeadAbilities.tick(client, headAbilityKey);
 
             while (oozeMorphKey != null && oozeMorphKey.consumeClick()) {
                 if (client.player == null) {

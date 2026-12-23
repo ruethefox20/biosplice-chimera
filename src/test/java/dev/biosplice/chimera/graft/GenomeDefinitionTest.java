@@ -6,6 +6,7 @@ import dev.biosplice.chimera.client.ChimeraAttachmentGeometry;
 import dev.biosplice.chimera.state.BodySlot;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
@@ -77,6 +78,77 @@ class GenomeDefinitionTest {
                 assertFalse(ChimeraAttachmentGeometry.boxesFor(slot, g).isEmpty(), "no fallback shape: " + g + " " + slot);
             }
         }
+    }
+
+    @Test
+    void newGenomesHaveABenefitAndADrawbackInEverySlot() {
+        for (Genome g : List.of(Genome.values()).subList(34, Genome.values().length)) {
+            for (BodySlot slot : BodySlot.values()) {
+                if (!ChimeraEffects.supports(slot, g)) {
+                    continue;
+                }
+                List<ChimeraEffects.Mod> mods = ChimeraEffects.modifiers(slot, g);
+                List<Trait> traits = GenomeDefinitions.get(g).traits(slot);
+                boolean drawback = traits.contains(Trait.CONSPICUOUS) || mods.stream().anyMatch(m -> isHarmful(m));
+                boolean benefit = traits.stream().anyMatch(t -> t != Trait.CONSPICUOUS) || mods.stream().anyMatch(m -> !isHarmful(m));
+                assertTrue(benefit, "no benefit: " + g + " " + slot);
+                assertTrue(drawback, "no drawback: " + g + " " + slot);
+                // Penalties on these do nothing: the player already has the minimum
+                assertFalse(mods.stream().anyMatch(m -> m.amount() < 0 && List.of(Stat.ARMOR, Stat.TOUGHNESS, Stat.OXYGEN, Stat.SWIM)
+                        .contains(m.stat())), "drawback without effect: " + g + " " + slot);
+            }
+        }
+    }
+
+    /** For fall damage, burn time and gravity a higher value is worse for the player. */
+    private static boolean isHarmful(ChimeraEffects.Mod mod) {
+        boolean lowerIsBetter = List.of(Stat.FALL_DAMAGE, Stat.BURN_TIME, Stat.GRAVITY).contains(mod.stat());
+        return lowerIsBetter == mod.amount() > 0;
+    }
+
+    @Test
+    void newGenomesUseOnlyTranslatableText() {
+        for (Genome g : List.of(Genome.values()).subList(34, Genome.values().length)) {
+            for (BodySlot slot : BodySlot.values()) {
+                assertNoLiteralWords(ChimeraEffects.effectText(slot, g), g + " " + slot);
+            }
+        }
+        assertEquals("poison on hit, -0.25 melee dmg (per arm)", ChimeraEffects.describe(BodySlot.LEFT_ARM, Genome.CAVE_SPIDER));
+        assertEquals("wall climb with both legs, -0.5 heart (per leg)", ChimeraEffects.describe(BodySlot.LEFT_LEG, Genome.CAVE_SPIDER));
+        assertEquals("ink burst when hurt, -4% speed on land", ChimeraEffects.describe(BodySlot.TORSO, Genome.GLOW_SQUID));
+    }
+
+    /** Vanilla ignores a melee hit without damage, so on-hit effects would silently stop working with bare hands. */
+    @Test
+    void noPairOfArmsTakesAwayAllUnarmedDamage() {
+        for (Genome left : Genome.values()) {
+            for (Genome right : Genome.values()) {
+                double damage = 1.0;
+                for (Genome g : List.of(left, right)) {
+                    damage += ChimeraEffects.modifiers(BodySlot.LEFT_ARM, g).stream().filter(m -> m.stat() == Stat.ATTACK_DAMAGE)
+                            .mapToDouble(ChimeraEffects.Mod::amount).sum();
+                }
+                assertTrue(damage > 0.0, left + " + " + right + " arms leave no unarmed damage");
+            }
+        }
+    }
+
+    private static void assertNoLiteralWords(Component c, String where) {
+        if (c.getContents() instanceof PlainTextContents literal) {
+            assertFalse(literal.text().chars().anyMatch(Character::isLetter), where + ": " + literal.text());
+        } else if (c.getContents() instanceof TranslatableContents t) {
+            for (Object arg : t.getArgs()) {
+                if (arg instanceof Component inner) {
+                    assertNoLiteralWords(inner, where);
+                }
+            }
+        }
+        c.getSiblings().forEach(s -> assertNoLiteralWords(s, where));
+    }
+
+    @Test
+    void shortTagsAreUnique() {
+        assertEquals(Genome.values().length, java.util.Arrays.stream(Genome.values()).map(Genome::shortTag).distinct().count());
     }
 
     @Test

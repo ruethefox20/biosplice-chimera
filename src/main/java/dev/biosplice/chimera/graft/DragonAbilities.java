@@ -2,7 +2,7 @@ package dev.biosplice.chimera.graft;
 
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.compat.ChimeraGuard;
-import dev.biosplice.chimera.network.DragonBreathCooldownPayload;
+import dev.biosplice.chimera.network.AbilityCooldownPayload;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.GraftEntry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -145,7 +145,7 @@ public final class DragonAbilities {
         BREATH_ELAPSED.put(id, 0);
         int total = duration + BREATH_COOLDOWN_TICKS;
         BREATH_READY_AT.put(id, now + total);
-        ServerPlayNetworking.send(player, new DragonBreathCooldownPayload(now + total, total));
+        ServerPlayNetworking.send(player, new AbilityCooldownPayload(Trait.DRAGON_BREATH, now + total, total));
 
         player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(),
                 SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.PLAYERS, 1.0f, 1.15f);

@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "FireworkRocketEntityDragonBoostMixin",
-    "LivingEntityDragonGlideMixin"
+    "LivingEntityDragonGlideMixin",
+    "LivingEntityMobTraitsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

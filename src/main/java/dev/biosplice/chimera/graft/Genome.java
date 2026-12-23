@@ -57,7 +57,17 @@ public enum Genome implements StringRepresentable {
 
     // Secret/curse corruption overwrite genomes (not craftable via normal injection vials)
     DARK_OOZE("dark_ooze", "Dark Ooze", "OOZ", 0xFF7B2CBF, Category.SPECIAL, "biosplice_chimera:dark_ooze_vial", "Dark Ooze Vial"),
-    WHITE_OOZE("white_ooze", "White Ooze", "WOZ", 0xFFE8ECF4, Category.SPECIAL, "biosplice_chimera:white_ooze_vial", "White Ooze Vial");
+    WHITE_OOZE("white_ooze", "White Ooze", "WOZ", 0xFFE8ECF4, Category.SPECIAL, "biosplice_chimera:white_ooze_vial", "White Ooze Vial"),
+
+    // All-mob expansion, batch 1: relatives of the original genomes. No drop carries their DNA, so Bio-Swab only.
+    MULE("mule", "Mule", "MUL", 0xFFB08560, Category.AGILE_LAND, "biosplice:bio_swab", "Bio-Swab (Mule)"),
+    TRADER_LLAMA("trader_llama", "Trader Llama", "TLL", 0xFF3E7CB8, Category.AGILE_LAND, "biosplice:bio_swab", "Bio-Swab (Trader Llama)"),
+    OCELOT("ocelot", "Ocelot", "OCL", 0xFFF0C75A, Category.AGILE_LAND, "biosplice:bio_swab", "Bio-Swab (Ocelot)"),
+    SHEEP("sheep", "Sheep", "SHP", 0xFFF1EDE4, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Sheep)"),
+    MOOSHROOM("mooshroom", "Mooshroom", "MSH", 0xFFE0484E, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Mooshroom)"),
+    GOAT("goat", "Goat", "GOT", 0xFFD9D2C3, Category.AGILE_LAND, "biosplice:bio_swab", "Bio-Swab (Goat)"),
+    CAVE_SPIDER("cave_spider", "Cave Spider", "CSP", 0xFF35A7B5, Category.AMBUSHER, "biosplice:bio_swab", "Bio-Swab (Cave Spider)"),
+    GLOW_SQUID("glow_squid", "Glow Squid", "GSQ", 0xFF39C6B0, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Glow Squid)");
 
     public enum Category {
         FLIER("Flier"),

@@ -9,9 +9,10 @@ import dev.biosplice.chimera.item.ChimeraManualItem;
 import dev.biosplice.chimera.item.DarkOozeCleanserItem;
 import dev.biosplice.chimera.item.DarkOozeVialItem;
 import dev.biosplice.chimera.graft.DragonAbilities;
+import dev.biosplice.chimera.graft.GoatCharge;
 import dev.biosplice.chimera.item.DragonVialItem;
-import dev.biosplice.chimera.network.DragonBreathCooldownPayload;
-import dev.biosplice.chimera.network.DragonBreathPayload;
+import dev.biosplice.chimera.network.AbilityCooldownPayload;
+import dev.biosplice.chimera.network.HeadAbilityPayload;
 import dev.biosplice.chimera.network.DragonTakeoffPayload;
 import dev.biosplice.chimera.menu.ChimeraStationMenu;
 import dev.biosplice.chimera.network.ChimeraGraftPayload;
@@ -267,7 +268,7 @@ public final class ChimeraRegistries {
 
     /**
      * Shift+Right-Click while holding a {@code minecraft:saddle} equips it to the Chimera Equipment slot
-     * when a saddle-eligible Torso graft (Horse, Donkey, Camel, or Pig) is active.
+     * when a saddle-eligible Torso graft (Horse, Donkey, Mule, Camel, or Pig) is active.
      */
     private static void registerEquipmentHooks() {
         UseItemCallback.EVENT.register((player, level, hand) -> {
@@ -352,9 +353,9 @@ public final class ChimeraRegistries {
         PayloadTypeRegistry.serverboundPlay().register(ChimeraOozeMorphPayload.TYPE, ChimeraOozeMorphPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ChimeraUnequipPayload.TYPE, ChimeraUnequipPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(DragonTakeoffPayload.TYPE, DragonTakeoffPayload.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(DragonBreathPayload.TYPE, DragonBreathPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(HeadAbilityPayload.TYPE, HeadAbilityPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ChimeraOozeTransitionPayload.TYPE, ChimeraOozeTransitionPayload.STREAM_CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(DragonBreathCooldownPayload.TYPE, DragonBreathCooldownPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AbilityCooldownPayload.TYPE, AbilityCooldownPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ChimeraNeedleInjectPayload.TYPE, ChimeraNeedleInjectPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ChimeraInjectionFxPayload.TYPE, ChimeraInjectionFxPayload.STREAM_CODEC);
 
@@ -398,9 +399,13 @@ public final class ChimeraRegistries {
             context.server().execute(() -> DragonAbilities.handleTakeoff(player));
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(DragonBreathPayload.TYPE, (payload, context) -> {
+        ServerPlayNetworking.registerGlobalReceiver(HeadAbilityPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
-            context.server().execute(() -> DragonAbilities.handleBreath(player));
+            context.server().execute(() -> {
+                // Each checks for its own Head graft, so at most one of them acts
+                DragonAbilities.handleBreath(player);
+                GoatCharge.handle(player);
+            });
         });
     }
 

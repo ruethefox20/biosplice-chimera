@@ -18,7 +18,16 @@ public enum Trait implements GraftEffect {
     DRAGON_WINGS("Dragon glide"),
     DRAGON_BREATH("Dragon Breath"),
     /** Torso only: accepts a Saddle in the Equipment slot. */
-    SADDLEABLE("Saddle slot");
+    SADDLEABLE("Saddle slot"),
+    COLD_IMMUNITY("cold immunity"),
+    FED_REGENERATION("slow regeneration when fed"),
+    /** Head only: active ability on the Head ability key. */
+    RAM_CHARGE("Goat Charge"),
+    POISON_HIT("poison on hit"),
+    WALL_CLIMB("wall climb with both legs"),
+    INK_BURST("ink burst when hurt"),
+    /** Drawback. */
+    CONSPICUOUS("hostile mobs notice you from farther");
 
     private final String english;
 

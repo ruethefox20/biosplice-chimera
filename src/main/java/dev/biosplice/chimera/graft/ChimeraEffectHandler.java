@@ -210,6 +210,9 @@ public final class ChimeraEffectHandler {
         if (!suppressed) {
             state.grafts().forEach((slot, entry) -> {
                 for (ChimeraEffects.Mod mod : ChimeraEffects.modifiers(slot, entry.genome())) {
+                    if (!mod.stat().activeFor(player)) {
+                        continue;
+                    }
                     Identifier id = modifierId(slot, entry.genome(), mod);
                     wanted.computeIfAbsent(mod.attribute(), a -> new HashMap<>())
                             .put(id, new AttributeModifier(id, mod.amount() * entry.potencyMultiplier(), mod.operation()));
@@ -229,7 +232,7 @@ public final class ChimeraEffectHandler {
 
     /**
      * Equips a physical {@code minecraft:saddle} into the dedicated Equipment slot when a compatible
-     * Torso graft (Horse, Donkey, Camel, or Pig) is active.
+     * Torso graft (Horse, Donkey, Mule, Camel, or Pig) is active.
      */
     public static void handleSaddleEquip(ServerPlayer player, ItemStack held) {
         if (!player.isAlive()) {
@@ -246,7 +249,7 @@ public final class ChimeraEffectHandler {
         GraftEntry torso = state.get(BodySlot.TORSO);
         if (torso == null || !EquipmentType.SADDLE.isCompatibleWith(torso.genome())) {
             player.sendOverlayMessage(
-                    Component.literal("Saddle requires a Horse, Donkey, Camel, or Pig Torso graft.")
+                    Component.translatable("message.biosplice_chimera.saddle_needs_torso")
                             .withStyle(ChatFormatting.YELLOW)
             );
             return;
@@ -553,6 +556,7 @@ public final class ChimeraEffectHandler {
         boolean runOozeBlind = (tick % OOZE_BLINDNESS_INTERVAL_TICKS) == 0;
         boolean runOozeSpread = (tick % OOZE_SPREAD_INTERVAL_TICKS) == 0;
 
+        MobTraits.tickNoticed(tick);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!player.isAlive()) {
                 PENDING_OOZE_MORPHS.remove(player.getUUID());
@@ -592,6 +596,8 @@ public final class ChimeraEffectHandler {
             if (traits.contains(Trait.SNEAK_SLOW_FALL)) {
                 tickSneakGlide(player);
             }
+
+            MobTraits.tick(player, traits, tick);
 
             if (runPeriodic) {
                 reconcilePlayerState(player, false);

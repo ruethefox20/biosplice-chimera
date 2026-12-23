@@ -3,6 +3,7 @@ package dev.biosplice.chimera.graft;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -24,6 +25,8 @@ public enum Stat {
     REACH(Attributes.ENTITY_INTERACTION_RANGE, "reach", Operation.ADD_VALUE, Unit.NUMBER, "%s attack reach"),
     BLOCK_REACH(Attributes.BLOCK_INTERACTION_RANGE, "block_reach", Operation.ADD_VALUE, Unit.NUMBER, "%s block reach"),
     MOVE_SPEED(Attributes.MOVEMENT_SPEED, "move_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed"),
+    /** Only while out of the water, see {@link #activeFor}. */
+    LAND_SPEED(Attributes.MOVEMENT_SPEED, "land_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed on land"),
     TERRAIN_SPEED(Attributes.MOVEMENT_EFFICIENCY, "terrain_speed", Operation.ADD_VALUE, Unit.PERCENT, "%s terrain speed"),
     SNEAK_SPEED(Attributes.SNEAKING_SPEED, "sneak_speed", Operation.ADD_VALUE, Unit.PERCENT, "%s sneak speed"),
     STEP_HEIGHT(Attributes.STEP_HEIGHT, "step_height", Operation.ADD_VALUE, Unit.NUMBER, "%s step height"),
@@ -81,6 +84,11 @@ public enum Stat {
 
     public Operation operation() {
         return this.operation;
+    }
+
+    /** False while the player's surroundings switch this stat off. */
+    public boolean activeFor(LivingEntity entity) {
+        return this != LAND_SPEED || !entity.isInWater();
     }
 
     public String translationKey() {

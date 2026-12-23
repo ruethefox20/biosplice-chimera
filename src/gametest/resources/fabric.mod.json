@@ -11,7 +11,8 @@
       "dev.biosplice.chimera.gametest.ChimeraUiScreenshotClientGameTest",
       "dev.biosplice.chimera.gametest.ChimeraDeathPersistenceClientGameTest",
       "dev.biosplice.chimera.gametest.ChimeraVisualClientGameTest",
-      "dev.biosplice.chimera.gametest.DragonAbilitiesClientGameTest"
+      "dev.biosplice.chimera.gametest.DragonAbilitiesClientGameTest",
+      "dev.biosplice.chimera.gametest.MobTraitsMultiplayerClientGameTest"
     ]
   },
   "depends": {

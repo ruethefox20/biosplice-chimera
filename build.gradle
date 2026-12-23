@@ -99,6 +99,13 @@ if (project.hasProperty('writeGolden')) {
     }
 }
 
+// Genomes for the visual screenshots: ./gradlew runClientGameTest -PonlyGameTest=Visual -PvisualGenomes=GOAT,SHEEP
+if (project.hasProperty('visualGenomes')) {
+    loom.runs.named('clientGameTest') {
+        vmArg "-Dchimera.visual.genome=${project.visualGenomes}"
+    }
+}
+
 // Run only the game tests whose class name contains the given text: ./gradlew runClientGameTest -PonlyGameTest=Parity
 def onlyGameTest = project.findProperty('onlyGameTest')
 tasks.named('processGametestResources') {

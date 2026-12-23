@@ -10,14 +10,18 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Bakes vanilla mob {@link ModelPart}s directly from MC 26.3's {@link ModelLayers} without needing live entities,
@@ -64,6 +68,14 @@ public final class VanillaMobPartCache {
                     scaleX, scaleY, scaleZ, rotXDeg, rotYDeg, rotZDeg,
                     centerX, centerY, centerZ, targetX, targetY, targetZ,
                     kind, chainIdx, leftEar, rightEar);
+        }
+
+        /** Another model part drawn in exactly the same place; only the first layer of a slot matters for hiding. */
+        ResolvedLimb withPart(ModelPart otherPart, Identifier otherTexture) {
+            return new ResolvedLimb(otherPart, otherTexture, hidePlayerPart,
+                    scaleX, scaleY, scaleZ, rotXDeg, rotYDeg, rotZDeg,
+                    centerX, centerY, centerZ, targetX, targetY, targetZ,
+                    animKind, chainIndex, null, null);
         }
 
         public ResolvedLimb withEars(ModelPart left, ModelPart right) {
@@ -121,6 +133,16 @@ public final class VanillaMobPartCache {
     private static final Identifier TEX_ENDERMAN = tex("enderman/enderman.png");
     private static final Identifier TEX_FOX = tex("fox/fox.png");
     private static final Identifier TEX_PIG = tex("pig/pig_temperate.png");
+    private static final Identifier TEX_MULE = tex("horse/mule.png");
+    private static final Identifier TEX_TRADER_LLAMA_DECOR = tex("equipment/llama_body/trader_llama.png");
+    private static final Identifier TEX_OCELOT = tex("cat/ocelot.png");
+    private static final Identifier TEX_SHEEP = tex("sheep/sheep.png");
+    private static final Identifier TEX_SHEEP_WOOL = tex("sheep/sheep_wool.png");
+    private static final Identifier TEX_MOOSHROOM = tex("cow/mooshroom_red.png");
+    private static final Identifier TEX_RED_MUSHROOM = Identifier.withDefaultNamespace("textures/block/red_mushroom.png");
+    private static final Identifier TEX_GOAT = tex("goat/goat.png");
+    private static final Identifier TEX_CAVE_SPIDER = tex("spider/cave_spider.png");
+    private static final Identifier TEX_GLOW_SQUID = tex("squid/glow_squid.png");
     private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
     private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
     private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
@@ -152,17 +174,17 @@ public final class VanillaMobPartCache {
         initialized = true;
         CACHE.clear();
 
-        bake(Genome.SPIDER, () -> registerSpider(context));
+        bake(Genome.SPIDER, () -> registerSpider(context, Genome.SPIDER, ModelLayers.SPIDER, TEX_SPIDER));
         bake(Genome.WOLF, () -> registerWolf(context));
         bake(Genome.GUARDIAN, () -> registerGuardianFamily(context, Genome.GUARDIAN, ModelLayers.GUARDIAN, TEX_GUARDIAN));
         bake(Genome.ELDER_GUARDIAN, () -> registerGuardianFamily(context, Genome.ELDER_GUARDIAN, ModelLayers.ELDER_GUARDIAN, TEX_ELDER_GUARDIAN));
         bake(Genome.FOX, () -> registerFox(context));
-        bake(Genome.CAT, () -> registerCat(context));
+        bake(Genome.CAT, () -> registerCat(context, Genome.CAT, ModelLayers.CAT, TEX_CAT));
         bake(Genome.HORSE, () -> registerEquine(context, Genome.HORSE, ModelLayers.HORSE, TEX_HORSE));
         bake(Genome.DONKEY, () -> registerEquine(context, Genome.DONKEY, ModelLayers.DONKEY, TEX_DONKEY));
         bake(Genome.CAMEL, () -> registerCamel(context));
-        bake(Genome.LLAMA, () -> registerLlama(context));
-        bake(Genome.COW, () -> registerCow(context));
+        bake(Genome.LLAMA, () -> registerLlama(context, Genome.LLAMA, ModelLayers.LLAMA, TEX_LLAMA));
+        bake(Genome.COW, () -> registerCow(context, Genome.COW, ModelLayers.COW, TEX_COW));
         bake(Genome.PIG, () -> registerPig(context));
         bake(Genome.POLAR_BEAR, () -> registerPolarBear(context));
         bake(Genome.PANDA, () -> registerPanda(context));
@@ -178,7 +200,7 @@ public final class VanillaMobPartCache {
         bake(Genome.ALLAY, () -> registerSpiritFlier(context, Genome.ALLAY, ModelLayers.ALLAY, TEX_ALLAY));
         bake(Genome.VEX, () -> registerSpiritFlier(context, Genome.VEX, ModelLayers.VEX, TEX_VEX));
         bake(Genome.DOLPHIN, () -> registerDolphin(context));
-        bake(Genome.SQUID, () -> registerSquid(context));
+        bake(Genome.SQUID, () -> registerSquid(context, Genome.SQUID, ModelLayers.SQUID, TEX_SQUID));
         bake(Genome.SALMON, () -> registerSalmon(context));
         bake(Genome.PUFFERFISH, () -> registerPufferfish(context));
         bake(Genome.BLAZE, () -> registerBlaze(context));
@@ -186,6 +208,20 @@ public final class VanillaMobPartCache {
         bake(Genome.ARMADILLO, () -> registerArmadillo(context));
         bake(Genome.SLIME, () -> registerSlime(context));
         bake(Genome.ENDER_DRAGON, () -> registerEnderDragon(context));
+        bake(Genome.MULE, () -> registerEquine(context, Genome.MULE, ModelLayers.MULE, TEX_MULE));
+        bake(Genome.TRADER_LLAMA, () -> {
+            registerLlama(context, Genome.TRADER_LLAMA, ModelLayers.TRADER_LLAMA, TEX_LLAMA);
+            putQuadrupedOverlay(context, Genome.TRADER_LLAMA, ModelLayers.LLAMA_DECOR, TEX_TRADER_LLAMA_DECOR);
+        });
+        bake(Genome.OCELOT, () -> registerCat(context, Genome.OCELOT, ModelLayers.OCELOT, TEX_OCELOT));
+        bake(Genome.SHEEP, () -> registerSheep(context));
+        bake(Genome.MOOSHROOM, () -> {
+            registerCow(context, Genome.MOOSHROOM, ModelLayers.MOOSHROOM, TEX_MOOSHROOM);
+            putMushrooms(Genome.MOOSHROOM);
+        });
+        bake(Genome.GOAT, () -> registerGoat(context));
+        bake(Genome.CAVE_SPIDER, () -> registerSpider(context, Genome.CAVE_SPIDER, ModelLayers.CAVE_SPIDER, TEX_CAVE_SPIDER));
+        bake(Genome.GLOW_SQUID, () -> registerSquid(context, Genome.GLOW_SQUID, ModelLayers.GLOW_SQUID, TEX_GLOW_SQUID));
         try {
             registerSaddles(context);
         } catch (Throwable t) {
@@ -238,27 +274,28 @@ public final class VanillaMobPartCache {
     // 1. Verified Test Trio + Elder Guardian
     // -------------------------------------------------------------------------
 
-    private static void registerSpider(EntityRendererProvider.Context ctx) {
-        put(Genome.SPIDER, BodySlot.HEAD,
-                buildFit(bakeChild(ctx, ModelLayers.SPIDER, "head"), TEX_SPIDER, true,
+    private static void registerSpider(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        put(genome, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, layer, "head"), tex, true,
                         8f, 8f, 8f, 0f, 0f, 0f, 0f, -4f, 0f, false));
-        put(Genome.SPIDER, BodySlot.TORSO,
-                buildFit(bakeChild(ctx, ModelLayers.SPIDER, "body0"), TEX_SPIDER, true,
+        put(genome, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, layer, "body0"), tex, true,
                         8f, 11f, 5f, 0f, 0f, 0f, 0f, 6f, 0f, false));
-        put(Genome.SPIDER, BodySlot.LEFT_ARM,
-                buildManual(bakeChild(ctx, ModelLayers.SPIDER, "left_front_leg"), TEX_SPIDER, true,
+        put(genome, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, layer, "left_front_leg"), tex, true,
                         0.75f, 1.35f, 1.35f, 0f, 0f, 90f, 1.0f, 4.0f, 0f));
-        put(Genome.SPIDER, BodySlot.RIGHT_ARM,
-                buildManual(bakeChild(ctx, ModelLayers.SPIDER, "right_front_leg"), TEX_SPIDER, true,
+        put(genome, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, layer, "right_front_leg"), tex, true,
                         0.75f, 1.35f, 1.35f, 0f, 0f, -90f, -1.0f, 4.0f, 0f));
-        put(Genome.SPIDER, BodySlot.LEFT_LEG,
-                buildManual(bakeChild(ctx, ModelLayers.SPIDER, "left_hind_leg"), TEX_SPIDER, true,
+        put(genome, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, layer, "left_hind_leg"), tex, true,
                         0.75f, 1.45f, 1.45f, 0f, 0f, 90f, 0.0f, 6.0f, 0f));
-        put(Genome.SPIDER, BodySlot.RIGHT_LEG,
-                buildManual(bakeChild(ctx, ModelLayers.SPIDER, "right_hind_leg"), TEX_SPIDER, true,
+        put(genome, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, layer, "right_hind_leg"), tex, true,
                         0.75f, 1.45f, 1.45f, 0f, 0f, -90f, 0.0f, 6.0f, 0f));
-        put(Genome.SPIDER, BodySlot.TAIL,
-                buildManual(bakeChild(ctx, ModelLayers.SPIDER, "body1"), TEX_SPIDER, false,
+        put(genome, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, layer, "body1"), tex, false,
                         0.68f, 0.68f, 0.68f, -12f, 0f, 0f, 0f, 9.5f, 6.2f));
     }
 
@@ -338,16 +375,17 @@ public final class VanillaMobPartCache {
                         0.95f, 0.95f, 0.95f, 65f, 0f, 0f, 0f, 10.2f, 6.0f));
     }
 
-    private static void registerCat(EntityRendererProvider.Context ctx) {
-        put(Genome.CAT, BodySlot.HEAD,
-                buildFit(bakeChild(ctx, ModelLayers.CAT, "head"), TEX_CAT, true,
+    private static void registerCat(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        put(genome, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, layer, "head"), tex, true,
                         8.2f, 8.2f, 8.2f, 0f, 0f, 0f, 0f, -4.0f, 0f, true));
-        put(Genome.CAT, BodySlot.TORSO,
-                buildFit(bakeChild(ctx, ModelLayers.CAT, "body"), TEX_CAT, true,
+        put(genome, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, layer, "body"), tex, true,
                         7.5f, 12f, 5.0f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
-        putQuadrupedLimbs(ctx, Genome.CAT, ModelLayers.CAT, TEX_CAT, 1.35f, 1.15f, 1.35f, 1.45f, 1.80f, 1.45f);
-        put(Genome.CAT, BodySlot.TAIL,
-                buildManual(bakeChild(ctx, ModelLayers.CAT, "tail1"), TEX_CAT, false,
+        putQuadrupedLimbs(ctx, genome, layer, tex, 1.35f, 1.15f, 1.35f, 1.45f, 1.80f, 1.45f);
+        put(genome, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, layer, "tail1"), tex, false,
                         1.15f, 1.25f, 1.15f, 70f, 0f, 0f, 0f, 9.8f, 6.0f));
     }
 
@@ -376,26 +414,28 @@ public final class VanillaMobPartCache {
                 buildManual(bakeChild(ctx, ModelLayers.CAMEL, "body", "tail"), TEX_CAMEL, false, 0.85f, 0.80f, 0.85f, 25f, 0f, 0f, 0f, 11.2f, 3.8f));
     }
 
-    private static void registerLlama(EntityRendererProvider.Context ctx) {
-        put(Genome.LLAMA, BodySlot.HEAD,
-                buildFit(bakeChild(ctx, ModelLayers.LLAMA, "head"), TEX_LLAMA, true,
+    private static void registerLlama(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        put(genome, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, layer, "head"), tex, true,
                         8.5f, 10.5f, 8.5f, 0f, 0f, 0f, 0f, -5.0f, -0.5f, true));
-        put(Genome.LLAMA, BodySlot.TORSO,
-                buildFit(bakeChild(ctx, ModelLayers.LLAMA, "body"), TEX_LLAMA, true,
+        put(genome, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, layer, "body"), tex, true,
                         8.5f, 12f, 5.5f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
-        putQuadrupedLimbs(ctx, Genome.LLAMA, ModelLayers.LLAMA, TEX_LLAMA, 0.88f, 0.84f, 0.88f, 0.92f, 0.86f, 0.92f);
+        putQuadrupedLimbs(ctx, genome, layer, tex, 0.88f, 0.84f, 0.88f, 0.92f, 0.86f, 0.92f);
         // LlamaModel has no tail part -> falls through cleanly to ChimeraAttachmentGeometry stub tail
     }
 
-    private static void registerCow(EntityRendererProvider.Context ctx) {
-        put(Genome.COW, BodySlot.HEAD,
-                buildFit(bakeChild(ctx, ModelLayers.COW, "head"), TEX_COW, true,
+    private static void registerCow(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        put(genome, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, layer, "head"), tex, true,
                         8.5f, 8.5f, 8.0f, 0f, 0f, 0f, 0f, -4.0f, -0.5f, true));
         // Strip CowModel's secondary udder cube (/body[1], 4x6x1 at z:-8..-7) so the humanoid torso shows clean hide only
-        put(Genome.COW, BodySlot.TORSO,
-                buildFit(keepOnlyFirstCube(bakeChild(ctx, ModelLayers.COW, "body")), TEX_COW, true,
+        put(genome, BodySlot.TORSO,
+                buildFit(keepOnlyFirstCube(bakeChild(ctx, layer, "body")), tex, true,
                         8.5f, 12f, 5.5f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
-        putQuadrupedLimbs(ctx, Genome.COW, ModelLayers.COW, TEX_COW, 0.92f, 0.96f, 0.92f, 0.96f, 1.00f, 0.96f);
+        putQuadrupedLimbs(ctx, genome, layer, tex, 0.92f, 0.96f, 0.92f, 0.96f, 1.00f, 0.96f);
         // CowModel has no tail part -> falls through to ChimeraAttachmentGeometry tufted cow tail
     }
 
@@ -411,11 +451,80 @@ public final class VanillaMobPartCache {
         // PigModel has no tail part -> falls through to ChimeraAttachmentGeometry curly pink stub tail
     }
 
+    private static void registerSheep(EntityRendererProvider.Context ctx) {
+        // Sheep: head(6x6x8), body(8x16x6), legs(4x12x4), plus the thicker wool model on top (its head leaves the face bare)
+        put(Genome.SHEEP, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.SHEEP, "head"), TEX_SHEEP, true,
+                        8.0f, 8.0f, 9.0f, 0f, 0f, 0f, 0f, -4.0f, -0.5f, true));
+        put(Genome.SHEEP, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.SHEEP, "body"), TEX_SHEEP, true,
+                        7.5f, 11.5f, 4.5f, 0f, 0f, 0f, 0f, 6.0f, 0f, false));
+        putQuadrupedLimbs(ctx, Genome.SHEEP, ModelLayers.SHEEP, TEX_SHEEP, 0.88f, 0.96f, 0.88f, 0.92f, 1.00f, 0.92f);
+        putQuadrupedOverlay(ctx, Genome.SHEEP, ModelLayers.SHEEP_WOOL, TEX_SHEEP_WOOL);
+        // SheepModel has no tail part -> falls through to stub tail
+    }
+
+    private static void registerGoat(EntityRendererProvider.Context ctx) {
+        // Goat: head = ears + beard with the muzzle and horns as children
+        ModelPart head = bakeChild(ctx, ModelLayers.GOAT, "head");
+        ResolvedLimb headLimb = buildPosed(head, TEX_GOAT, true, 0.95f, 0.95f, 0.95f, 0f, 0f, 0f, 0f, -5.0f, -1.0f);
+        put(Genome.GOAT, BodySlot.HEAD, headLimb);
+        // The underside of the muzzle, bare skin that the mob's neck hides, is the back of the head here: cover it with
+        // fur from the back of the same texture
+        ModelPart fur = new ModelPart(List.of(new ModelPart.Cube(7, 1, -3f, 3f, -8f, 5f, 1f, 10f,
+                0.05f, 0.05f, 0.05f, false, 64f, 64f, EnumSet.allOf(Direction.class))), Map.of());
+        fur.loadPose(head.getChild("nose").storePose());
+        put(Genome.GOAT, BodySlot.HEAD, headLimb.withPart(new ModelPart(List.of(), Map.of("fur", fur)), TEX_GOAT));
+        // Body lies along Z: stand it up with the chest at the top and the spine at the back
+        put(Genome.GOAT, BodySlot.TORSO,
+                buildFit(bakeChild(ctx, ModelLayers.GOAT, "body"), TEX_GOAT, true,
+                        8.5f, 6.3f, 12.0f, -90f, 0f, 0f, 0f, 6.0f, 0f, false));
+        putQuadrupedLimbs(ctx, Genome.GOAT, ModelLayers.GOAT, TEX_GOAT, 1.20f, 1.20f, 1.20f, 1.28f, 1.85f, 1.28f);
+        // GoatModel has no tail part -> falls through to stub tail
+    }
+
+    /** Adds the head, body and legs of a second model (wool, trader decor) exactly over the parts already put. */
+    private static void putQuadrupedOverlay(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        Map<BodySlot, String> parts = Map.of(
+                BodySlot.HEAD, "head", BodySlot.TORSO, "body",
+                BodySlot.LEFT_ARM, "left_front_leg", BodySlot.RIGHT_ARM, "right_front_leg",
+                BodySlot.LEFT_LEG, "left_hind_leg", BodySlot.RIGHT_LEG, "right_hind_leg");
+        parts.forEach((slot, name) -> {
+            ModelPart part = bakeChild(ctx, layer, name);
+            if (part != null) {
+                put(genome, slot, getAll(slot, genome).getFirst().withPart(part, tex));
+            }
+        });
+    }
+
+    /** Red mushrooms like the mob's: one on the head, two growing out of the back. */
+    private static void putMushrooms(Genome genome) {
+        put(genome, BodySlot.HEAD, buildAnchored(mushroom(), TEX_RED_MUSHROOM, false,
+                0.45f, 0.45f, 0.45f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, -6.6f, 0.5f));
+        put(genome, BodySlot.TORSO, buildAnchored(mushroom(), TEX_RED_MUSHROOM, false,
+                0.55f, 0.55f, 0.55f, -10f, 0f, 0f, 0f, 0f, 0f, 2.0f, 6.0f, 3.2f));
+        put(genome, BodySlot.TORSO, buildAnchored(mushroom(), TEX_RED_MUSHROOM, false,
+                0.48f, 0.48f, 0.48f, -10f, 0f, 0f, 0f, 0f, 0f, -2.0f, 10.0f, 3.2f));
+    }
+
+    /** Two crossed 16x16 planes standing on the origin, like the block model. Each side of a plane is its own quad. */
+    private static ModelPart mushroom() {
+        Map<String, ModelPart> planes = new HashMap<>();
+        for (int i = 0; i < 4; i++) {
+            ModelPart plane = new ModelPart(List.of(new ModelPart.Cube(0, 0, -8f, -16f, 0f, 16f, 16f, 0f,
+                    0f, 0f, 0f, false, 16f, 16f, Set.of(Direction.NORTH))), Map.of());
+            plane.setRotation(0f, (float) Math.toRadians(45 + 90 * i), 0f);
+            planes.put("plane" + i, plane);
+        }
+        return new ModelPart(List.of(), planes);
+    }
+
     private static void registerSaddles(EntityRendererProvider.Context ctx) {
         // Pig Saddle: ModelLayers.PIG_SADDLE /body wraps cleanly over the Pig Torso
         pigSaddleLimb = buildFit(bakeChild(ctx, ModelLayers.PIG_SADDLE, "body"), TEX_PIG_SADDLE, false,
                 8.9f, 12.4f, 5.9f, 0f, 0f, 0f, 0f, 6.0f, 0f, false);
-        // Horse/Donkey/Camel Saddle: standalone /body/saddle (10x9x9) oriented upright over equine/camel torso
+        // Horse/Donkey/Mule/Camel Saddle: standalone /body/saddle (10x9x9) oriented upright over equine/camel torso
         horseSaddleLimb = buildFit(bakeChild(ctx, ModelLayers.HORSE_SADDLE, "body", "saddle"), TEX_HORSE_SADDLE, false,
                 8.9f, 7.6f, 6.1f, 90f, 0f, 0f, 0f, 5.5f, 0.25f, false);
     }
@@ -656,22 +765,23 @@ public final class VanillaMobPartCache {
                         0.85f, 0.85f, 0.85f, -10f, 0f, 0f, 0f, 10.0f, 6.8f));
     }
 
-    private static void registerSquid(EntityRendererProvider.Context ctx) {
+    private static void registerSquid(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
         // Squid: mantle body(12x16x12), 8x tentacles(2x18x2) -> Y-compressed tentacles as arms/legs/tail
-        put(Genome.SQUID, BodySlot.HEAD,
-                buildManual(bakeChild(ctx, ModelLayers.SQUID, "body"), TEX_SQUID, true, 0.58f, 0.55f, 0.58f, 0f, 0f, 0f, 0f, -4.5f, 0f));
-        put(Genome.SQUID, BodySlot.TORSO,
-                buildManual(bakeChild(ctx, ModelLayers.SQUID, "body"), TEX_SQUID, true, 0.65f, 0.72f, 0.45f, 0f, 0f, 0f, 0f, 6.0f, 0f));
-        put(Genome.SQUID, BodySlot.LEFT_ARM,
-                buildManual(bakeChild(ctx, ModelLayers.SQUID, "tentacle0"), TEX_SQUID, true, 1.35f, 0.65f, 1.35f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
-        put(Genome.SQUID, BodySlot.RIGHT_ARM,
-                buildManual(bakeChild(ctx, ModelLayers.SQUID, "tentacle1"), TEX_SQUID, true, 1.35f, 0.65f, 1.35f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
-        put(Genome.SQUID, BodySlot.LEFT_LEG,
-                buildManual(bakeChild(ctx, ModelLayers.SQUID, "tentacle2"), TEX_SQUID, true, 1.45f, 0.66f, 1.45f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
-        put(Genome.SQUID, BodySlot.RIGHT_LEG,
-                buildManual(bakeChild(ctx, ModelLayers.SQUID, "tentacle3"), TEX_SQUID, true, 1.45f, 0.66f, 1.45f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
-        put(Genome.SQUID, BodySlot.TAIL,
-                buildManual(bakeChild(ctx, ModelLayers.SQUID, "tentacle4"), TEX_SQUID, false, 1.20f, 0.65f, 1.20f, 55f, 0f, 0f, 0f, 10.5f, 5.5f));
+        put(genome, BodySlot.HEAD,
+                buildManual(bakeChild(ctx, layer, "body"), tex, true, 0.58f, 0.55f, 0.58f, 0f, 0f, 0f, 0f, -4.5f, 0f));
+        put(genome, BodySlot.TORSO,
+                buildManual(bakeChild(ctx, layer, "body"), tex, true, 0.65f, 0.72f, 0.45f, 0f, 0f, 0f, 0f, 6.0f, 0f));
+        put(genome, BodySlot.LEFT_ARM,
+                buildManual(bakeChild(ctx, layer, "tentacle0"), tex, true, 1.35f, 0.65f, 1.35f, 0f, 0f, 0f, 1.0f, 4.0f, 0f));
+        put(genome, BodySlot.RIGHT_ARM,
+                buildManual(bakeChild(ctx, layer, "tentacle1"), tex, true, 1.35f, 0.65f, 1.35f, 0f, 0f, 0f, -1.0f, 4.0f, 0f));
+        put(genome, BodySlot.LEFT_LEG,
+                buildManual(bakeChild(ctx, layer, "tentacle2"), tex, true, 1.45f, 0.66f, 1.45f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(genome, BodySlot.RIGHT_LEG,
+                buildManual(bakeChild(ctx, layer, "tentacle3"), tex, true, 1.45f, 0.66f, 1.45f, 0f, 0f, 0f, 0.0f, 6.0f, 0f));
+        put(genome, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, layer, "tentacle4"), tex, false, 1.20f, 0.65f, 1.20f, 55f, 0f, 0f, 0f, 10.5f, 5.5f));
     }
 
     private static void registerSalmon(EntityRendererProvider.Context ctx) {

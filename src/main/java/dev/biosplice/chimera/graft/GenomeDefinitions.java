@@ -3,6 +3,11 @@ package dev.biosplice.chimera.graft;
 import java.util.EnumMap;
 import java.util.Map;
 
+import static dev.biosplice.chimera.graft.GenomeDefinition.Row.ARM;
+import static dev.biosplice.chimera.graft.GenomeDefinition.Row.HEAD;
+import static dev.biosplice.chimera.graft.GenomeDefinition.Row.LEG;
+import static dev.biosplice.chimera.graft.GenomeDefinition.Row.TAIL;
+import static dev.biosplice.chimera.graft.GenomeDefinition.Row.TORSO;
 import static dev.biosplice.chimera.graft.Stat.ARMOR;
 import static dev.biosplice.chimera.graft.Stat.ATTACK_DAMAGE;
 import static dev.biosplice.chimera.graft.Stat.ATTACK_DAMAGE_PERCENT;
@@ -14,6 +19,7 @@ import static dev.biosplice.chimera.graft.Stat.FALL_DAMAGE;
 import static dev.biosplice.chimera.graft.Stat.GRAVITY;
 import static dev.biosplice.chimera.graft.Stat.JUMP;
 import static dev.biosplice.chimera.graft.Stat.KB_RESIST;
+import static dev.biosplice.chimera.graft.Stat.LAND_SPEED;
 import static dev.biosplice.chimera.graft.Stat.MAX_HEALTH;
 import static dev.biosplice.chimera.graft.Stat.MINE_SPEED;
 import static dev.biosplice.chimera.graft.Stat.MOVE_SPEED;
@@ -26,13 +32,20 @@ import static dev.biosplice.chimera.graft.Stat.SUBMERGED_MINING;
 import static dev.biosplice.chimera.graft.Stat.SWIM;
 import static dev.biosplice.chimera.graft.Stat.TERRAIN_SPEED;
 import static dev.biosplice.chimera.graft.Stat.TOUGHNESS;
+import static dev.biosplice.chimera.graft.Trait.COLD_IMMUNITY;
+import static dev.biosplice.chimera.graft.Trait.CONSPICUOUS;
 import static dev.biosplice.chimera.graft.Trait.DRAGON_BREATH;
 import static dev.biosplice.chimera.graft.Trait.DRAGON_WINGS;
 import static dev.biosplice.chimera.graft.Trait.ECHOLOCATION;
+import static dev.biosplice.chimera.graft.Trait.FED_REGENERATION;
+import static dev.biosplice.chimera.graft.Trait.INK_BURST;
 import static dev.biosplice.chimera.graft.Trait.NIGHT_VISION;
 import static dev.biosplice.chimera.graft.Trait.OOZE_BLINDNESS;
+import static dev.biosplice.chimera.graft.Trait.POISON_HIT;
+import static dev.biosplice.chimera.graft.Trait.RAM_CHARGE;
 import static dev.biosplice.chimera.graft.Trait.SADDLEABLE;
 import static dev.biosplice.chimera.graft.Trait.SNEAK_SLOW_FALL;
+import static dev.biosplice.chimera.graft.Trait.WALL_CLIMB;
 import static dev.biosplice.chimera.graft.Trait.WATER_BREATHING;
 
 /**
@@ -263,6 +276,56 @@ public final class GenomeDefinitions {
                 .arm("Corrupted: -6% dmg & attack speed (per arm)", ATTACK_DAMAGE_PERCENT.of(-0.06), ATTACK_SPEED.of(-0.06))
                 .leg("Corrupted: -5% move speed (per leg)", MOVE_SPEED.of(-0.05))
                 .tail("Corrupted: -10% melee dmg & attack speed", ATTACK_DAMAGE_PERCENT.of(-0.1), ATTACK_SPEED.of(-0.1)));
+
+        // --- All-mob expansion, batch 1. From here on every row has a benefit first and a drawback last. ---
+        define(Genome.MULE, GenomeDefinition.builder(0xFF3B2A20)
+                .row(HEAD, STEP_HEIGHT.of(0.4), ATTACK_SPEED.of(-0.05))
+                .row(TORSO, MAX_HEALTH.of(4.0), SADDLEABLE, MOVE_SPEED.of(-0.04))
+                .row(ARM, ATTACK_KB.of(0.4), ATTACK_SPEED.of(-0.04))
+                .row(LEG, MOVE_SPEED.of(0.05), JUMP.of(-0.02))
+                .row(TAIL, SAFE_FALL.of(3.0), MOVE_SPEED.of(-0.03)));
+        define(Genome.TRADER_LLAMA, GenomeDefinition.builder(0xFFE0B04A)
+                .row(HEAD, STEP_HEIGHT.of(0.4), REACH.of(-0.25))
+                .row(TORSO, MAX_HEALTH.of(2.0), MOVE_SPEED.of(-0.04))
+                .row(ARM, ATTACK_KB.of(0.3), ATTACK_SPEED.of(-0.04))
+                .row(LEG, MOVE_SPEED.of(0.06), SAFE_FALL.of(-0.5))
+                .row(TAIL, SAFE_FALL.of(3.0), ATTACK_SPEED.of(-0.03)));
+        define(Genome.OCELOT, GenomeDefinition.builder(0xFF6B4A1E)
+                .row(HEAD, NIGHT_VISION, MAX_HEALTH.of(-2.0))
+                .row(TORSO, MOVE_SPEED.of(0.08), MAX_HEALTH.of(-2.0))
+                .row(ARM, ATTACK_SPEED.of(0.08), ATTACK_DAMAGE.of(-0.25))
+                .row(LEG, MOVE_SPEED.of(0.07), KB_RESIST.of(-0.05))
+                .row(TAIL, FALL_DAMAGE.of(-0.5), ATTACK_DAMAGE_PERCENT.of(-0.05)));
+        define(Genome.SHEEP, GenomeDefinition.builder(0xFFD8B8A6)
+                .row(HEAD, COLD_IMMUNITY, REACH.of(-0.25))
+                .row(TORSO, MAX_HEALTH.of(4.0), COLD_IMMUNITY, BURN_TIME.of(0.5))
+                .row(ARM, ATTACK_KB.of(0.3), ATTACK_DAMAGE.of(-0.25))
+                .row(LEG, TERRAIN_SPEED.of(0.1), MOVE_SPEED.of(-0.02))
+                .row(TAIL, SAFE_FALL.of(2.0), BURN_TIME.of(0.15)));
+        define(Genome.MOOSHROOM, GenomeDefinition.builder(0xFFF2EDE6)
+                .row(HEAD, MAX_HEALTH.of(2.0), ATTACK_SPEED.of(-0.05))
+                .row(TORSO, FED_REGENERATION, MOVE_SPEED.of(-0.06))
+                .row(ARM, ATTACK_DAMAGE.of(0.75), ATTACK_SPEED.of(-0.04))
+                .row(LEG, KB_RESIST.of(0.1), MOVE_SPEED.of(-0.03))
+                .row(TAIL, MAX_HEALTH.of(2.0), MOVE_SPEED.of(-0.03)));
+        define(Genome.GOAT, GenomeDefinition.builder(0xFF8A7B68)
+                .row(HEAD, RAM_CHARGE, MAX_HEALTH.of(-2.0))
+                .row(TORSO, KB_RESIST.of(0.15), MAX_HEALTH.of(-1.0))
+                .row(ARM, ATTACK_KB.of(0.5), ATTACK_SPEED.of(-0.04))
+                .row(LEG, JUMP.of(0.06), SAFE_FALL.of(2.0), MOVE_SPEED.of(-0.02))
+                .row(TAIL, FALL_DAMAGE.of(-0.2), MOVE_SPEED.of(-0.03)));
+        define(Genome.CAVE_SPIDER, GenomeDefinition.builder(0xFFB81D24)
+                .row(HEAD, NIGHT_VISION, MAX_HEALTH.of(-2.0))
+                .row(TORSO, SNEAK_SPEED.of(0.15), MAX_HEALTH.of(-2.0))
+                .row(ARM, POISON_HIT, ATTACK_DAMAGE.of(-0.25))
+                .row(LEG, WALL_CLIMB, MAX_HEALTH.of(-1.0))
+                .row(TAIL, ATTACK_DAMAGE.of(1.0), MAX_HEALTH.of(-1.0)));
+        define(Genome.GLOW_SQUID, GenomeDefinition.builder(0xFFA8FFE8)
+                .row(HEAD, WATER_BREATHING, CONSPICUOUS)
+                .row(TORSO, INK_BURST, LAND_SPEED.of(-0.04))
+                .row(ARM, SUBMERGED_MINING.of(0.35), ATTACK_DAMAGE.of(-0.25))
+                .row(LEG, SWIM.of(0.17), LAND_SPEED.of(-0.02))
+                .row(TAIL, SWIM.of(0.35), LAND_SPEED.of(-0.03)));
 
         for (Genome genome : Genome.values()) {
             if (!BY_GENOME.containsKey(genome)) {

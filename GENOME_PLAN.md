@@ -1,6 +1,6 @@
 # Genome expansion plan
 
-Status: **approved, including all four recommendations in section 8**. Batch 0 is done. Each later batch waits for approval.
+Status: **approved, including all four recommendations in section 8**. Batches 0 and 1 are done. Each later batch waits for approval.
 
 Sources: the entity registry, default attributes and baked model layers were dumped from the Minecraft 26.3 jar this
 project builds against. BioSplice behaviour was read from `deps/compile/biosplice-0.1.0+26.3.jar`.
@@ -112,8 +112,12 @@ New mechanics, each built once and reused:
 | Sheep | Cold immunity / -0.25 reach | +2 hearts, cold immunity / +50% burn time | +0.3 knockback / -0.25 dmg | +10% terrain speed / -2% speed | +2 safe fall / +15% burn time (fallback shape) | A, N3, N9 | M |
 | Mooshroom | +1 heart / -5% attack speed | Slow regeneration when fed / -6% speed | +0.75 dmg / -4% attack speed | +10% knockback resist / -3% speed | +1 heart / -3% speed (fallback shape) | A, E, N9 | M |
 | Goat | Charge that knocks back / -1 heart | +15% knockback resist / -0.5 heart | +0.5 knockback / -4% attack speed | +0.06 jump, +2 safe fall / -2% speed | -20% fall dmg / -3% speed (fallback shape) | A, N7 | M |
-| Cave Spider | Night Vision / -1 heart | +15% sneak speed / -1 heart | Poison on hit / -0.5 dmg | Wall climb (both legs) / -0.5 heart | +1 dmg / -0.5 heart | A, E, N1, N8 | M |
+| Cave Spider | Night Vision / -1 heart | +15% sneak speed / -1 heart | Poison on hit / -0.25 dmg | Wall climb (both legs) / -0.5 heart | +1 dmg / -0.5 heart | A, E, N1, N8 | M |
 | Glow Squid | Water Breathing / hostile mobs notice you from farther | Ink burst when hurt / -4% speed on land | +35% underwater mining / -0.25 dmg | +17% swim / -2% speed on land | +35% swim / -3% speed on land | A, E, N2, N5, N6, N9 | M |
+
+Changed while building: Cave Spider Arms cost 0.25 damage each instead of 0.5. Two arms at 0.5 took away all bare-handed
+damage, and the game ignores a hit without damage, so the poison never applied. Later batches: keep the arm penalty of
+any on-hit effect below 0.5. A unit test checks every pair of arms.
 
 ### Batch 2: zombies (6)
 

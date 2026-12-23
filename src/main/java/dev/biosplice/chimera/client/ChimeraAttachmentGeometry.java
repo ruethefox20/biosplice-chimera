@@ -363,6 +363,11 @@ public final class ChimeraAttachmentGeometry {
                     new Box(Anchor.HEAD, -3.6f, -12.6f, 0.6f, -2.0f, -10.0f, 2.8f, 0xFF2E263B),
                     new Box(Anchor.HEAD, -3.5f, -13.8f, 2.4f, -2.4f, -11.8f, 4.4f, 0xFFD946EF))
                     : paddleTail(0xFF1A1622, 0xFFD946EF, 1.25f);
+            // The vanilla models of these have no tail, so this shape is what players see
+            case TRADER_LLAMA -> head ? ears(0xFFE8DEC8, 0xFF7D5A44, 1.20f) : mammalTail(0xFFE8DEC8, 0xFF7D5A44, 0.65f);
+            case SHEEP -> head ? ears(0xFFF1EDE4, 0xFFD8B8A6, 0.70f) : mammalTail(0xFFF1EDE4, 0xFFFFFFFF, 0.60f);
+            case MOOSHROOM -> head ? ears(0xFFB3262B, 0xFFF2EDE6, 0.85f) : mammalTail(0xFFB3262B, 0xFFF2EDE6, 1.05f);
+            case GOAT -> head ? ears(0xFFD9D2C3, 0xFF8A7B68, 1.00f) : mammalTail(0xFFD9D2C3, 0xFFF4F0E8, 0.55f);
             case DARK_OOZE -> head ? crestSpikes(0xFF210B33, 0xFF7B2CBF, 0.85f) : mammalTail(0xFF210B33, 0xFF7B2CBF, 0.80f);
             case WHITE_OOZE -> head ? crestSpikes(0xFFE8ECF4, 0xFFB8C4D8, 0.85f) : mammalTail(0xFFE8ECF4, 0xFFB8C4D8, 0.80f);
             default -> {
