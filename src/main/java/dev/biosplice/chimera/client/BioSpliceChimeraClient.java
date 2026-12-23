@@ -3,9 +3,11 @@ package dev.biosplice.chimera.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.item.ChimeraManualItem;
+import dev.biosplice.chimera.item.FilledGraftNeedleItem;
+import dev.biosplice.chimera.network.AbilityCooldownPayload;
+import dev.biosplice.chimera.network.ChimeraInjectionFxPayload;
 import dev.biosplice.chimera.network.ChimeraOozeTransitionPayload;
 import dev.biosplice.chimera.network.ChimeraUnequipPayload;
-import dev.biosplice.chimera.network.DragonBreathCooldownPayload;
 import dev.biosplice.chimera.state.ChimeraState;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -26,13 +28,15 @@ import net.minecraft.network.chat.Component;
 
 public final class BioSpliceChimeraClient implements ClientModInitializer {
     private static KeyMapping oozeMorphKey;
-    private static KeyMapping dragonBreathKey;
+    private static KeyMapping abilityKey;
     private static boolean wasUseDown = false;
 
     @Override
     public void onInitializeClient() {
         MenuScreens.register(ChimeraRegistries.CHIMERA_STATION_MENU, ChimeraStationScreen::new);
+        MenuScreens.register(ChimeraRegistries.BIO_BAG_MENU, BioBagScreen::new);
         ChimeraManualItem.clientOpener = () -> Minecraft.getInstance().setScreenAndShow(new ChimeraManualScreen());
+        FilledGraftNeedleItem.clientOpener = hand -> Minecraft.getInstance().setScreenAndShow(new ChimeraNeedleScreen(hand));
         HudElementRegistry.addLast(ChimeraRegistries.id("chimera_hud"), new ChimeraHudOverlay());
 
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
@@ -53,13 +57,19 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
                         payload.variant()
                 )));
 
-        ClientPlayNetworking.registerGlobalReceiver(DragonBreathCooldownPayload.TYPE, (payload, context) ->
-                context.client().execute(() -> ClientDragonAbilities.onCooldownSync(
-                        payload.readyAtGameTime(), payload.totalTicks())));
+        ClientPlayNetworking.registerGlobalReceiver(AbilityCooldownPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> ClientAbilities.onCooldownSync(
+                        payload.ability(), payload.readyAtGameTime(), payload.totalTicks())));
+
+        ClientPlayNetworking.registerGlobalReceiver(ChimeraInjectionFxPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> ClientNeedleInjection.start(
+                        payload.entityId(), payload.slot(), payload.genome(), payload.durationTicks())));
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientOozeTransition.clear();
+            ClientNeedleInjection.clear();
             ClientDragonAbilities.reset();
+            ClientAbilities.reset();
         });
 
         oozeMorphKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -68,8 +78,9 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
                 KeyMapping.Category.GAMEPLAY
         ));
 
+        // Shared by every active ability. The id keeps its first name so players' own key bindings carry over.
         // B: free in vanilla 26.3 (F3+B is only a debug combo), BioSplice, Walkers and this addon
-        dragonBreathKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        abilityKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.biosplice_chimera.dragon_breath",
                 InputConstants.KEY_B,
                 KeyMapping.Category.GAMEPLAY
@@ -88,7 +99,8 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
             }
             wasUseDown = useDown;
 
-            ClientDragonAbilities.tick(client, dragonBreathKey);
+            ClientDragonAbilities.tick(client);
+            ClientAbilities.tick(client, abilityKey);
 
             while (oozeMorphKey != null && oozeMorphKey.consumeClick()) {
                 if (client.player == null) {

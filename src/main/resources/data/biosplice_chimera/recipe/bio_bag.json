@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LWL",
+    "LPL",
+    "LCL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "W": "minecraft:white_wool",
+    "P": "minecraft:packed_ice",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "biosplice_chimera:bio_bag",
+    "count": 1
+  }
+}

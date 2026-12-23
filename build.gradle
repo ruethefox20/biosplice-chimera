@@ -36,6 +36,18 @@ dependencies {
 
     implementation fileTree(dir: new File(depsDir, 'compile'), include: ['*.jar'])
     runtimeOnly fileTree(dir: new File(depsDir, 'runtime'), include: ['*.jar'])
+
+    // Fast unit tests (./gradlew test, also part of ./gradlew build): runs JUnit inside Fabric Loader
+    testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+}
+
+test {
+    useJUnitPlatform()
+    // Rewrite the recorded genome snapshot instead of checking it: ./gradlew test -PwriteGolden
+    if (project.hasProperty('writeGolden')) {
+        systemProperty 'chimera.golden.write', file('src/test/resources/golden').absolutePath
+        outputs.upToDateWhen { false }
+    }
 }
 
 processResources {
@@ -77,6 +89,34 @@ fabricApi {
         enableGameTests = false
         enableClientGameTests = true
         eula = true
+    }
+}
+
+// Rewrite the in-game genome snapshot instead of checking it: ./gradlew runClientGameTest -PwriteGolden
+if (project.hasProperty('writeGolden')) {
+    loom.runs.named('clientGameTest') {
+        vmArg "-Dchimera.golden.write=${file('src/gametest/resources/golden').absolutePath}"
+    }
+}
+
+// Genomes for the visual screenshots: ./gradlew runClientGameTest -PonlyGameTest=Visual -PvisualGenomes=GOAT,SHEEP
+if (project.hasProperty('visualGenomes')) {
+    loom.runs.named('clientGameTest') {
+        vmArg "-Dchimera.visual.genome=${project.visualGenomes}"
+    }
+}
+
+// Run only the game tests whose class name contains one of the given texts: ./gradlew runClientGameTest -PonlyGameTest=Parity,Slot
+def onlyGameTest = project.findProperty('onlyGameTest')
+tasks.named('processGametestResources') {
+    inputs.property 'onlyGameTest', onlyGameTest ?: ''
+    doLast {
+        if (onlyGameTest) {
+            def json = new File(destinationDir, 'fabric.mod.json')
+            def mod = new groovy.json.JsonSlurper().parse(json)
+            mod.entrypoints['fabric-client-gametest'] = mod.entrypoints['fabric-client-gametest'].findAll { name -> onlyGameTest.split(',').any { name.contains(it) } }
+            json.text = groovy.json.JsonOutput.toJson(mod)
+        }
     }
 }
 

@@ -79,7 +79,12 @@ public final class ChimeraDeathPersistenceClientGameTest implements FabricClient
                 check(resetExceptDiscoveries(afterOff), "persistOnDeath off: grafts/corruption/absorbed/equipment reset after respawn");
                 check(afterOff.splicedHistory().containsAll(List.of(Genome.HORSE, Genome.ENDER_DRAGON, Genome.WOLF)),
                         "persistOnDeath off: 'ever spliced' discoveries survive death (client " + afterOff.splicedHistory() + ")");
-                check(inventorySaddles(server) == 0, "dropped Saddle not also duplicated into the inventory");
+                // The new player may respawn on top of the item and pick it up, so count both places
+                int onGround = server.computeOnServer(srv -> srv.overworld().getEntitiesOfClass(ItemEntity.class,
+                        new AABB(deathPos, deathPos).inflate(64), e -> e.getItem().is(Items.SADDLE)).size());
+                int carried = inventorySaddles(server);
+                check(onGround + carried == 1, "dropped Saddle not duplicated (" + onGround + " on the ground, " + carried + " picked up)");
+                server.runCommand("clear @a");
                 server.runCommand("kill @e[type=minecraft:item]");
 
                 // keepInventory on: the Saddle is kept (handed back into the inventory), not dropped or deleted

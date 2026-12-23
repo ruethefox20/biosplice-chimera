@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Lets an Ender Dragon Torso graft glide like an elytra without an elytra item (see {@link DragonWings}).
+ * Lets an Ender Dragon or Phantom Torso graft glide like an elytra without an elytra item (see {@link DragonWings}).
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityDragonGlideMixin extends Entity {
@@ -38,7 +38,7 @@ public abstract class LivingEntityDragonGlideMixin extends Entity {
         }
         LivingEntity self = (LivingEntity) (Object) this;
         if (!self.onGround() && !self.isPassenger() && !self.hasEffect(MobEffects.LEVITATION)
-                && DragonWings.hasDragonWings(self)) {
+                && DragonWings.canGlide(self)) {
             cir.setReturnValue(true);
         }
     }
@@ -51,7 +51,7 @@ public abstract class LivingEntityDragonGlideMixin extends Entity {
     @Inject(method = "updateFallFlying", at = @At("HEAD"), cancellable = true)
     private void biospliceChimera$wingsOnlyUpdateFallFlying(CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
-        if (DragonWings.hasRealGlider(self) || !DragonWings.hasDragonWings(self)) {
+        if (DragonWings.hasRealGlider(self) || !DragonWings.canGlide(self)) {
             return;
         }
         ci.cancel();

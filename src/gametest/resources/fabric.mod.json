@@ -6,10 +6,20 @@
   "environment": "*",
   "entrypoints": {
     "fabric-client-gametest": [
+      "dev.biosplice.chimera.gametest.GenomeParityClientGameTest",
+      "dev.biosplice.chimera.gametest.SlotSupportClientGameTest",
       "dev.biosplice.chimera.gametest.ChimeraUiScreenshotClientGameTest",
       "dev.biosplice.chimera.gametest.ChimeraDeathPersistenceClientGameTest",
       "dev.biosplice.chimera.gametest.ChimeraVisualClientGameTest",
-      "dev.biosplice.chimera.gametest.DragonAbilitiesClientGameTest"
+      "dev.biosplice.chimera.gametest.DragonAbilitiesClientGameTest",
+      "dev.biosplice.chimera.gametest.MobTraitsMultiplayerClientGameTest",
+      "dev.biosplice.chimera.gametest.SkeletonsMultiplayerClientGameTest",
+      "dev.biosplice.chimera.gametest.VillagersMultiplayerClientGameTest",
+      "dev.biosplice.chimera.gametest.AquaticMultiplayerClientGameTest",
+      "dev.biosplice.chimera.gametest.BeastsMultiplayerClientGameTest",
+      "dev.biosplice.chimera.gametest.FlyersMultiplayerClientGameTest",
+      "dev.biosplice.chimera.gametest.ConstructsMultiplayerClientGameTest",
+      "dev.biosplice.chimera.gametest.BossesMultiplayerClientGameTest"
     ]
   },
   "depends": {

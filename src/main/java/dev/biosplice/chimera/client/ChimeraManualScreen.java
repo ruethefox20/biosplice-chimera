@@ -15,11 +15,15 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -30,18 +34,25 @@ import java.util.Map;
  *
  * <p>Readability aids: per-genome discovery status from the player's synced {@link ChimeraState#splicedHistory()}
  * (ACTIVE in which slots / spliced before / dimmed "not yet spliced"), spliced counts per category and overall,
- * an aligned slot-label column with striped rows and the player's active slots highlighted, hover tooltips for any
- * clipped text, and mouse-wheel / arrow / Page Up-Down paging.
+ * an aligned slot-label column with striped rows and the player's active slots highlighted, and mouse-wheel / arrow /
+ * Page Up-Down paging. Effect text is never cut off: long rows wrap, cards grow with them, and a page holds as many
+ * cards as fit.
  */
 public final class ChimeraManualScreen extends Screen {
+    private static final Identifier BIO_SWAB = Identifier.parse("biosplice:bio_swab");
     private static final int PANEL_W = 368;
     private static final int PANEL_H = 236;
     private static final int SIDEBAR_W = 92;
-    private static final int CARDS_PER_PAGE = 2;
-    private static final int CARD_H = 84;
-    private static final int CARD_GAP = 3;
+    private static final int CONTENT_W = PANEL_W - SIDEBAR_W - 16;
+    /** Room for cards between the category title and the page buttons. */
+    public static final int CARDS_AREA_H = 174;
+    public static final int CARD_GAP = 3;
     private static final int ROW_PITCH = 12;
+    /** Extra height for each further line of a wrapped row. */
+    private static final int LINE_PITCH = 9;
     private static final int ROWS_TOP = 23;
+    /** Height shared by the sidebar buttons: 25px each up to 8 categories, tighter beyond that. */
+    private static final int SIDEBAR_ROWS_H = 200;
 
     // BioSplice dark-slate lab color palette
     private static final int COL_BG = 0xF2141B26;
@@ -76,11 +87,31 @@ public final class ChimeraManualScreen extends Screen {
         }
     }
 
+    /** One effect row: its text split into lines that fit the card. */
+    public record RowLayout(String label, List<BodySlot> slots, List<String> lines) {
+        int height() {
+            return ROW_PITCH + LINE_PITCH * (this.lines.size() - 1);
+        }
+    }
+
+    /**
+     * A genome's card, as tall as its text needs.
+     *
+     * @param missing labels of the body parts the mob doesn't have, which get no row
+     */
+    public record CardLayout(Genome genome, List<RowLayout> rows, List<String> missing, int height) {
+    }
+
     private static Genome.Category activeCategory = Genome.Category.FLIER;
     private static int activePage = 0;
 
     private final Map<Genome.Category, List<Genome>> byCategory = new EnumMap<>(Genome.Category.class);
+    /** Cards of each category, spread over pages; laid out in {@link #init} because it takes the font. */
+    private final Map<Genome.Category, List<List<CardLayout>>> pages = new EnumMap<>(Genome.Category.class);
     private final Map<Genome, ItemStack> ingredientIcons = new EnumMap<>(Genome.class);
+    /** Categories that have genomes, in enum order. */
+    private final List<Genome.Category> categories;
+    private final int sidebarPitch;
     private final ItemStack dnaVialIcon = new ItemStack(BioSpliceRegistries.DNA_VIAL);
 
     /** Set while rendering; shown via setTooltipForNextFrame after everything is drawn. */
@@ -99,6 +130,106 @@ public final class ChimeraManualScreen extends Screen {
             Item ingItem = BuiltInRegistries.ITEM.getValue(genome.ingredientId());
             this.ingredientIcons.put(genome, new ItemStack(ingItem));
         }
+        this.byCategory.values().removeIf(List::isEmpty);
+        this.categories = List.copyOf(this.byCategory.keySet());
+        this.sidebarPitch = Math.min(25, SIDEBAR_ROWS_H / this.categories.size());
+    }
+
+    @Override
+    protected void init() {
+        this.pages.clear();
+        this.byCategory.forEach((category, genomes) -> this.pages.put(category, paginate(genomes)));
+    }
+
+    private List<List<CardLayout>> paginate(List<Genome> genomes) {
+        List<List<CardLayout>> result = new ArrayList<>();
+        int free = -1;
+        for (Genome genome : genomes) {
+            CardLayout card = layOut(genome);
+            if (free < card.height()) {
+                result.add(new ArrayList<>());
+                free = CARDS_AREA_H;
+            }
+            result.getLast().add(card);
+            free -= card.height() + CARD_GAP;
+        }
+        return result;
+    }
+
+    private CardLayout layOut(Genome genome) {
+        List<RowLayout> rows = new ArrayList<>();
+        List<String> missing = new ArrayList<>();
+        int height = ROWS_TOP + 1;
+        for (Row row : Row.values()) {
+            BodySlot slot = row.slots[0];
+            if (!ChimeraEffects.supports(slot, genome)) {
+                missing.add(row.label.replace(" (each)", ""));
+                continue;
+            }
+            List<String> lines = this.font.getSplitter()
+                    .splitLines(rowText(slot, genome), rowTextWidth(), Style.EMPTY)
+                    .stream().map(FormattedText::getString).toList();
+            RowLayout layout = new RowLayout(row.label, List.of(row.slots), lines);
+            rows.add(layout);
+            height += layout.height();
+        }
+        return new CardLayout(genome, List.copyOf(rows), List.copyOf(missing), height);
+    }
+
+    /** The effect text without a closing "(per arm)" or "(per leg)": the row label already says "(each)". */
+    public static String rowText(BodySlot slot, Genome genome) {
+        String text = ChimeraEffects.describe(slot, genome);
+        for (String key : List.of("per_arm", "per_leg")) {
+            String suffix = Component.translatable("effect.biosplice_chimera." + key, "").getString();
+            if (!suffix.isBlank() && text.endsWith(suffix)) {
+                return text.substring(0, text.length() - suffix.length());
+            }
+        }
+        return text;
+    }
+
+    private int labelColumnWidth() {
+        int width = 0;
+        for (Row row : Row.values()) {
+            width = Math.max(width, this.font.width(row.label));
+        }
+        return width + 6;
+    }
+
+    /** Widest line an effect row can show. */
+    public int rowTextWidth() {
+        return CONTENT_W - 10 - labelColumnWidth();
+    }
+
+    public Map<Genome.Category, List<List<CardLayout>>> pages() {
+        return Collections.unmodifiableMap(this.pages);
+    }
+
+    /** The genomes on the page being shown. */
+    public List<Genome> visibleGenomes() {
+        return currentPage().stream().map(CardLayout::genome).toList();
+    }
+
+    private List<CardLayout> currentPage() {
+        List<List<CardLayout>> list = this.pages.get(activeCategory);
+        activePage = Math.max(0, Math.min(activePage, list.size() - 1));
+        return list.get(activePage);
+    }
+
+    private boolean inSidebarButton(double mx, double my, int index) {
+        return inRect(mx, my, sidebarButtonX(), sidebarButtonY(index), SIDEBAR_W - 10, sidebarButtonH());
+    }
+
+    private int sidebarButtonX() {
+        return (this.width - PANEL_W) / 2 + 5;
+    }
+
+    private int sidebarButtonY(int index) {
+        return (this.height - PANEL_H) / 2 + 27 + index * this.sidebarPitch;
+    }
+
+    private int sidebarButtonH() {
+        return Math.min(21, this.sidebarPitch - 2);
     }
 
     @Override
@@ -111,9 +242,12 @@ public final class ChimeraManualScreen extends Screen {
         return ChimeraRegistries.getState(player);
     }
 
-    /** Sidebar name; "Default / Misc" is shortened so it never clips. */
+    /** Sidebar name; the two long ones have a short form so they never clip. */
     private static String categoryLabel(Genome.Category cat) {
-        return cat == Genome.Category.DEFAULT_MISC ? "Misc" : cat.displayName();
+        return switch (cat) {
+            case DEFAULT_MISC, AGILE_LAND -> Component.translatable(cat.translationKey() + ".short").getString();
+            default -> cat.displayName();
+        };
     }
 
     private int splicedCount(List<Genome> genomes, ChimeraState state) {
@@ -152,15 +286,15 @@ public final class ChimeraManualScreen extends Screen {
         graphics.fill(left + 1, sideTop, left + SIDEBAR_W, top + PANEL_H - 1, COL_SIDEBAR);
         graphics.fill(left + SIDEBAR_W, sideTop, left + SIDEBAR_W + 1, top + PANEL_H - 1, COL_BORDER);
 
-        Genome.Category[] categories = Genome.Category.values();
-        for (int i = 0; i < categories.length; i++) {
-            Genome.Category cat = categories[i];
-            int bx = left + 5;
-            int by = sideTop + 6 + i * 25;
+        for (int i = 0; i < this.categories.size(); i++) {
+            Genome.Category cat = this.categories.get(i);
+            int bx = sidebarButtonX();
+            int by = sidebarButtonY(i);
             int bw = SIDEBAR_W - 10;
-            int bh = 21;
+            int bh = sidebarButtonH();
+            int textY = by + (bh - 9) / 2;
             boolean sel = (cat == activeCategory);
-            boolean hover = inRect(mouseX, mouseY, bx, by, bw, bh);
+            boolean hover = inSidebarButton(mouseX, mouseY, i);
             int fill = sel ? 0xFF213A4A : (hover ? 0xFF1D293B : COL_CARD);
             int border = sel ? COL_ACCENT : COL_BORDER;
             graphics.fill(bx, by, bx + bw, by + bh, fill);
@@ -169,10 +303,10 @@ public final class ChimeraManualScreen extends Screen {
             List<Genome> list = this.byCategory.get(cat);
             String count = splicedCount(list, state) + "/" + list.size();
             int countW = this.font.width(count);
-            graphics.text(this.font, count, bx + bw - countW - 4, by + 6, sel ? COL_ACCENT : COL_MUTED);
+            graphics.text(this.font, count, bx + bw - countW - 4, textY, sel ? COL_ACCENT : COL_MUTED);
             String name = categoryLabel(cat);
             String shown = fit(name, bw - countW - 12);
-            graphics.text(this.font, shown, bx + 4, by + 6, sel ? COL_TEXT : COL_MUTED);
+            graphics.text(this.font, shown, bx + 4, textY, sel ? COL_TEXT : COL_MUTED);
             if (hover && !shown.equals(name)) {
                 this.pendingTooltip = Component.literal(cat.displayName());
             }
@@ -181,26 +315,19 @@ public final class ChimeraManualScreen extends Screen {
         // Main content area
         int contentX = left + SIDEBAR_W + 8;
         int contentY = sideTop + 6;
-        int contentW = PANEL_W - SIDEBAR_W - 16;
-
-        List<Genome> list = this.byCategory.get(activeCategory);
-        int pageCount = pageCount(list.size());
-        activePage = Math.max(0, Math.min(activePage, pageCount - 1));
+        int contentW = CONTENT_W;
+        List<CardLayout> cards = currentPage();
+        int pageCount = pageCount();
 
         // Category title + BioSplice extraction hint
         graphics.text(this.font, activeCategory.displayName().toUpperCase(), contentX, contentY, COL_ACCENT);
         String hint = "Input: BioSplice DNA Vial";
         graphics.text(this.font, hint, contentX + contentW - this.font.width(hint), contentY, COL_MUTED);
 
-        int startIdx = activePage * CARDS_PER_PAGE;
-        int cardY = contentY + 13;
-        for (int i = 0; i < CARDS_PER_PAGE; i++) {
-            int idx = startIdx + i;
-            if (idx >= list.size()) {
-                break;
-            }
-            int cy = cardY + i * (CARD_H + CARD_GAP);
-            drawGenomeCard(graphics, contentX, cy, contentW, CARD_H, list.get(idx), state, mouseX, mouseY);
+        int cardY = contentY + 12;
+        for (CardLayout card : cards) {
+            drawGenomeCard(graphics, contentX, cardY, contentW, card, state, mouseX, mouseY);
+            cardY += card.height() + CARD_GAP;
         }
 
         // Pagination footer
@@ -216,9 +343,11 @@ public final class ChimeraManualScreen extends Screen {
     }
 
     private void drawGenomeCard(
-            GuiGraphicsExtractor graphics, int x, int y, int w, int h, Genome genome,
+            GuiGraphicsExtractor graphics, int x, int y, int w, CardLayout card,
             ChimeraState state, int mouseX, int mouseY
     ) {
+        Genome genome = card.genome();
+        int h = card.height();
         List<BodySlot> activeSlots = new ArrayList<>();
         for (BodySlot slot : BodySlot.values()) {
             GraftEntry entry = state.get(slot);
@@ -243,6 +372,9 @@ public final class ChimeraManualScreen extends Screen {
         graphics.text(this.font, genome.displayName(), textX, y + 3, genome.color());
         int ingTextMax = w - 27 - this.font.width(genome.displayName()) - 28;
         String ingFull = genome.ingredientLabel();
+        if (this.font.width(ingFull) > ingTextMax && genome.ingredientId().equals(BIO_SWAB)) {
+            ingFull = new ItemStack(BuiltInRegistries.ITEM.getValue(BIO_SWAB)).getHoverName().getString(); // the card already names the mob
+        }
         String ingStr = fit(ingFull, Math.max(40, ingTextMax));
         int ingLabelX = x + w - this.font.width(ingStr) - 6;
         graphics.item(this.ingredientIcons.get(genome), ingLabelX - 18, y);
@@ -252,36 +384,30 @@ public final class ChimeraManualScreen extends Screen {
         }
 
         // Slot rows: fixed label column so every effect starts at the same x; stripes; active slots highlighted
-        int labelColW = 0;
-        for (Row row : Row.values()) {
-            labelColW = Math.max(labelColW, this.font.width(row.label));
-        }
-        labelColW += 6;
         int rowX = x + 3;
         int rowW = w - 6;
-        int valueX = x + 6 + labelColW;
-        int valueMaxW = w - 10 - labelColW;
-        Row[] rows = Row.values();
-        for (int r = 0; r < rows.length; r++) {
-            Row row = rows[r];
-            int ry = y + ROWS_TOP + r * ROW_PITCH;
+        int valueX = x + 6 + labelColumnWidth();
+        int ry = y + ROWS_TOP;
+        for (int r = 0; r < card.rows().size(); r++) {
+            RowLayout layout = card.rows().get(r);
+            int rowH = layout.height();
             boolean rowActive = false;
-            for (BodySlot slot : row.slots) {
+            for (BodySlot slot : layout.slots()) {
                 rowActive |= activeSlots.contains(slot);
             }
             if (rowActive) {
-                graphics.fill(rowX, ry, rowX + rowW, ry + ROW_PITCH, COL_ROW_ACTIVE);
-                graphics.fill(rowX, ry, rowX + 2, ry + ROW_PITCH, COL_ACCENT);
+                graphics.fill(rowX, ry, rowX + rowW, ry + rowH, COL_ROW_ACTIVE);
+                graphics.fill(rowX, ry, rowX + 2, ry + rowH, COL_ACCENT);
             } else if (r % 2 == 1) {
-                graphics.fill(rowX, ry, rowX + rowW, ry + ROW_PITCH, COL_ROW_STRIPE);
+                graphics.fill(rowX, ry, rowX + rowW, ry + rowH, COL_ROW_STRIPE);
             }
-            graphics.text(this.font, row.label, x + 6, ry + 2, rowActive ? COL_ACCENT : COL_SLOT_LABEL);
-            String full = ChimeraEffects.describe(row.slots[0], genome);
-            String shown = fit(full, valueMaxW);
-            graphics.text(this.font, shown, valueX, ry + 2, COL_TEXT);
-            if (!shown.equals(full) && inRect(mouseX, mouseY, rowX, ry, rowW, ROW_PITCH)) {
-                this.pendingTooltip = Component.literal(row.label + ": " + full);
+            graphics.text(this.font, layout.label(), x + 6, ry + 2, rowActive ? COL_ACCENT : COL_SLOT_LABEL);
+            int lineY = ry + 2;
+            for (String line : layout.lines()) {
+                graphics.text(this.font, line, valueX, lineY, COL_TEXT);
+                lineY += LINE_PITCH;
             }
+            ry += rowH;
         }
 
         // Discovery status (drawn after the veil so it stays crisp)
@@ -306,6 +432,13 @@ public final class ChimeraManualScreen extends Screen {
         }
         String statusShown = fit(status, w - 27 - 6);
         graphics.text(this.font, statusShown, textX, y + 13, statusColor);
+        if (!card.missing().isEmpty()) {
+            String none = Component.translatable("manual.biosplice_chimera.missing_parts", String.join(", ", card.missing())).getString();
+            int noneX = x + w - 6 - this.font.width(none);
+            if (noneX > textX + this.font.width(statusShown) + 6) { // a long list of active slots says enough
+                graphics.text(this.font, none, noneX, y + 13, COL_MUTED);
+            }
+        }
         if (!statusShown.equals(status) && inRect(mouseX, mouseY, textX, y + 12, this.font.width(statusShown), 10)) {
             this.pendingTooltip = Component.literal(status);
         }
@@ -327,13 +460,13 @@ public final class ChimeraManualScreen extends Screen {
         graphics.centeredText(this.font, label, bx + bw / 2, by + 4, txtCol);
     }
 
-    private static int pageCount(int size) {
-        return Math.max(1, (size + CARDS_PER_PAGE - 1) / CARDS_PER_PAGE);
+    private int pageCount() {
+        return this.pages.get(activeCategory).size();
     }
 
     /** Moves the page by {@code delta}, clamped; returns whether it changed. */
-    private static boolean turnPage(int delta, int listSize) {
-        int next = Math.max(0, Math.min(activePage + delta, pageCount(listSize) - 1));
+    private boolean turnPage(int delta) {
+        int next = Math.max(0, Math.min(activePage + delta, pageCount() - 1));
         if (next == activePage) {
             return false;
         }
@@ -343,7 +476,7 @@ public final class ChimeraManualScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (scrollY != 0 && turnPage(scrollY < 0 ? 1 : -1, this.byCategory.get(activeCategory).size())) {
+        if (scrollY != 0 && turnPage(scrollY < 0 ? 1 : -1)) {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -351,14 +484,13 @@ public final class ChimeraManualScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        int size = this.byCategory.get(activeCategory).size();
         int key = event.key();
         if (key == InputConstants.KEY_RIGHT || key == InputConstants.KEY_PAGEDOWN) {
-            turnPage(1, size);
+            turnPage(1);
             return true;
         }
         if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_PAGEUP) {
-            turnPage(-1, size);
+            turnPage(-1);
             return true;
         }
         return super.keyPressed(event);
@@ -370,31 +502,24 @@ public final class ChimeraManualScreen extends Screen {
         double my = event.y();
         int left = (this.width - PANEL_W) / 2;
         int top = (this.height - PANEL_H) / 2;
-        int sideTop = top + 21;
 
-        Genome.Category[] categories = Genome.Category.values();
-        for (int i = 0; i < categories.length; i++) {
-            int bx = left + 5;
-            int by = sideTop + 6 + i * 25;
-            int bw = SIDEBAR_W - 10;
-            int bh = 21;
-            if (inRect(mx, my, bx, by, bw, bh)) {
-                activeCategory = categories[i];
+        for (int i = 0; i < this.categories.size(); i++) {
+            if (inSidebarButton(mx, my, i)) {
+                activeCategory = this.categories.get(i);
                 activePage = 0;
                 return true;
             }
         }
 
         int contentX = left + SIDEBAR_W + 8;
-        int contentW = PANEL_W - SIDEBAR_W - 16;
+        int contentW = CONTENT_W;
         int footY = top + PANEL_H - 22;
-        int listSize = this.byCategory.get(activeCategory).size();
 
         if (activePage > 0 && inRect(mx, my, contentX, footY, 44, 15)) {
-            return turnPage(-1, listSize);
+            return turnPage(-1);
         }
-        if (activePage < pageCount(listSize) - 1 && inRect(mx, my, contentX + contentW - 44, footY, 44, 15)) {
-            return turnPage(1, listSize);
+        if (activePage < pageCount() - 1 && inRect(mx, my, contentX + contentW - 44, footY, 44, 15)) {
+            return turnPage(1);
         }
 
         return super.mouseClicked(event, doubleClick);

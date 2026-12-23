@@ -2,21 +2,15 @@ package dev.biosplice.chimera.client;
 
 import dev.biosplice.chimera.graft.DragonAbilities;
 import dev.biosplice.chimera.graft.DragonWings;
-import dev.biosplice.chimera.network.DragonBreathPayload;
 import dev.biosplice.chimera.network.DragonTakeoffPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 
-import java.util.Locale;
-
 /**
- * Client half of the Ender Dragon abilities: Dragon Breath key handling + HUD cooldown state, and sprint-jump wing
- * takeoff detection followed by deploying the glide through vanilla's START_FALL_FLYING path.
+ * Client half of the Ender Dragon wing takeoff: detects the sprint-jump, then deploys the glide through vanilla's
+ * START_FALL_FLYING path. Dragon Breath is on the ability key, see {@link ClientAbilities}.
  */
 public final class ClientDragonAbilities {
     /** Ticks between the takeoff request and deploying the wings (lets the launch velocity arrive first). */
@@ -26,42 +20,18 @@ public final class ClientDragonAbilities {
     private static int glideDeployIn = -1;
     private static int takeoffCooldown = 0;
 
-    private static long breathReadyAt = 0L;
-    private static int breathTotalTicks = 1;
-
     private ClientDragonAbilities() {
-    }
-
-    public static void onCooldownSync(long readyAtGameTime, int totalTicks) {
-        breathReadyAt = readyAtGameTime;
-        breathTotalTicks = Math.max(1, totalTicks);
     }
 
     public static void reset() {
         wasOnGround = true;
         glideDeployIn = -1;
         takeoffCooldown = 0;
-        breathReadyAt = 0L;
-        breathTotalTicks = 1;
     }
 
-    /** Remaining breath cooldown in ticks (0 = ready). */
-    public static long breathTicksRemaining(Minecraft mc) {
-        return mc.level == null ? 0L : Math.max(0L, breathReadyAt - mc.level.getGameTime());
-    }
-
-    public static float breathRechargeFraction(Minecraft mc) {
-        return 1.0f - Math.min(1.0f, breathTicksRemaining(mc) / (float) breathTotalTicks);
-    }
-
-    public static void tick(Minecraft mc, KeyMapping breathKey) {
-        LocalPlayer player = mc.player;
-        if (player == null) {
-            return;
-        }
-        tickTakeoff(mc, player);
-        while (breathKey.consumeClick()) {
-            tryBreath(mc, player);
+    public static void tick(Minecraft mc) {
+        if (mc.player != null) {
+            tickTakeoff(mc, mc.player);
         }
     }
 
@@ -91,26 +61,5 @@ public final class ClientDragonAbilities {
                         player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
             }
         }
-    }
-
-    private static void tryBreath(Minecraft mc, LocalPlayer player) {
-        if (DragonAbilities.dragonHead(player) == null) {
-            player.sendOverlayMessage(Component.literal("Dragon Breath needs an Ender Dragon Head graft.")
-                    .withStyle(ChatFormatting.GRAY));
-            return;
-        }
-        if (!player.getMainHandItem().isEmpty()) {
-            player.sendOverlayMessage(Component.literal("Empty your main hand to use Dragon Breath.")
-                    .withStyle(ChatFormatting.GRAY));
-            return;
-        }
-        long remaining = breathTicksRemaining(mc);
-        if (remaining > 0) {
-            player.sendOverlayMessage(Component.literal(
-                    String.format(Locale.ROOT, "Dragon Breath recharging (%.1fs)", remaining / 20.0))
-                    .withStyle(ChatFormatting.DARK_PURPLE));
-            return;
-        }
-        ClientPlayNetworking.send(new DragonBreathPayload());
     }
 }

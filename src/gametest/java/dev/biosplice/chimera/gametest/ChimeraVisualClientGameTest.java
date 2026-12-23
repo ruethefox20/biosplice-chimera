@@ -1,6 +1,7 @@
 package dev.biosplice.chimera.gametest;
 
 import dev.biosplice.chimera.ChimeraRegistries;
+import dev.biosplice.chimera.graft.ChimeraEffects;
 import dev.biosplice.chimera.graft.Genome;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
@@ -30,6 +31,8 @@ public final class ChimeraVisualClientGameTest implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             world.getServer().runCommand("time set noon");
             world.getServer().runCommand("weather clear");
+            // Some Head grafts burn in sunlight, and the flames would cover the model
+            world.getServer().runCommand("effect give @a minecraft:fire_resistance infinite 0 true");
 
             context.runOnClient(mc -> {
                 mc.options.fov().set(50);
@@ -57,7 +60,9 @@ public final class ChimeraVisualClientGameTest implements FabricClientGameTest {
             ChimeraState state = ChimeraState.EMPTY;
             long tick = server.overworld().getGameTime();
             for (BodySlot slot : BodySlot.values()) {
-                state = state.withGraft(slot, new GraftEntry(genome, tick, GraftEntry.MAX_POTENCY));
+                if (ChimeraEffects.supports(slot, genome)) {
+                    state = state.withGraft(slot, new GraftEntry(genome, tick, GraftEntry.MAX_POTENCY));
+                }
             }
             player.setAttached(ChimeraRegistries.CHIMERA_STATE, state);
         });

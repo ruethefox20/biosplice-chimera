@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "biosplice_chimera:item/graft_needle",
+    "layer1": "biosplice_chimera:item/filled_graft_needle_fluid"
+  }
+}

@@ -49,7 +49,14 @@ public final class DragonVialItem extends Item {
         if (!item.isDecaying()) {
             return GraftEntry.MAX_POTENCY;
         }
-        Long extracted = stack.get(ChimeraRegistries.EXTRACTED_TICK);
+        return potencyFromExtractedTick(stack.get(ChimeraRegistries.EXTRACTED_TICK), currentGameTick);
+    }
+
+    /**
+     * Dragon Egg potency for a given extraction tick: -5% per full Minecraft day, 25% floor.
+     * Shared by the vial itself and by Graft Needles filled from it, so both decay identically.
+     */
+    public static int potencyFromExtractedTick(Long extracted, long currentGameTick) {
         if (extracted == null || extracted <= 0L || currentGameTick <= extracted) {
             return GraftEntry.MAX_POTENCY;
         }

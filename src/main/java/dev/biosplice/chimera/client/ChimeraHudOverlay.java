@@ -2,7 +2,8 @@ package dev.biosplice.chimera.client;
 
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.compat.ChimeraGuard;
-import dev.biosplice.chimera.graft.DragonAbilities;
+import dev.biosplice.chimera.graft.ActiveAbilities;
+import dev.biosplice.chimera.graft.Trait;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.GraftEntry;
@@ -12,9 +13,10 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.Locale;
+import java.util.List;
 
 /**
  * Compact corner HUD readout showing active Chimera injections, display-only Instability,
@@ -24,10 +26,10 @@ public final class ChimeraHudOverlay implements HudElement {
     private static final int BG_COLOR = 0xCC141B26;
     private static final int COL_ACTIVE = 0xFF38D9C0;
     private static final int COL_PAUSED = 0xFF8FA3BA;
-    /** Dragon Breath bar: Ender Dragon genome magenta (ready) / dimmed while recharging. */
-    private static final int BREATH_ACCENT = 0xFFD946EF;
-    private static final int BREATH_RECHARGING = 0xFF9A6AA8;
-    private static final int BREATH_BAR_BG = 0xFF2A1430;
+    /** Head ability bar (Dragon Breath, Goat Charge): magenta when ready, dimmed while recharging. */
+    private static final int ABILITY_ACCENT = 0xFFD946EF;
+    private static final int ABILITY_RECHARGING = 0xFF9A6AA8;
+    private static final int ABILITY_BAR_BG = 0xFF2A1430;
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
@@ -63,15 +65,8 @@ public final class ChimeraHudOverlay implements HudElement {
         String line2 = suppressed ? "MORPHED (PAUSED)" : "Instability: " + state.instability();
         String darkLine = darkCorr > 0 ? (OozeVariant.DARK.hudLabel() + " " + darkCorr + "%") : null;
         String whiteLine = whiteCorr > 0 ? (OozeVariant.WHITE.hudLabel() + " " + whiteCorr + "%") : null;
-        String breathLine = null;
-        float breathFill = 1.0f;
-        if (DragonAbilities.dragonHead(player) != null && !suppressed) {
-            long remaining = ClientDragonAbilities.breathTicksRemaining(mc);
-            breathFill = ClientDragonAbilities.breathRechargeFraction(mc);
-            breathLine = remaining <= 0
-                    ? "Dragon Breath: READY"
-                    : String.format(Locale.ROOT, "Dragon Breath: %.1fs", remaining / 20.0);
-        }
+        List<Trait> abilities = suppressed ? List.of() : ActiveAbilities.of(player);
+        List<String> abilityLines = abilities.stream().map(ability -> abilityLine(mc, player, ability, abilities.size() > 1)).toList();
 
         OozeVariant dominant = state.dominantOozeVariant();
         int accent = suppressed ? COL_PAUSED : (state.hasAnyCorruption() ? dominant.uiAccent() : COL_ACTIVE);
@@ -87,8 +82,8 @@ public final class ChimeraHudOverlay implements HudElement {
             w = Math.max(w, Math.max(font.width(whiteLine), 104));
             barCount++;
         }
-        if (breathLine != null) {
-            w = Math.max(w, Math.max(font.width(breathLine), 104));
+        for (String line : abilityLines) {
+            w = Math.max(w, Math.max(font.width(line), 104));
             barCount++;
         }
         w += 10;
@@ -110,10 +105,22 @@ public final class ChimeraHudOverlay implements HudElement {
             drawCorruptionBar(graphics, font, x + 5, barTop, w - 10, whiteLine, whiteCorr, OozeVariant.WHITE);
             barTop += 18;
         }
-        if (breathLine != null) {
-            drawBar(graphics, font, x + 5, barTop, w - 10, breathLine, breathFill,
-                    breathFill >= 1.0f ? BREATH_ACCENT : BREATH_RECHARGING, BREATH_BAR_BG, BREATH_ACCENT);
+        for (int i = 0; i < abilities.size(); i++) {
+            float fill = ClientAbilities.rechargeFraction(mc, abilities.get(i));
+            drawBar(graphics, font, x + 5, barTop, w - 10, abilityLines.get(i), fill,
+                    fill >= 1.0f ? ABILITY_ACCENT : ABILITY_RECHARGING, ABILITY_BAR_BG, ABILITY_ACCENT);
+            barTop += 18;
         }
+    }
+
+    /** With several abilities, an arrow marks the one the key uses. */
+    private static String abilityLine(Minecraft mc, Player player, Trait ability, boolean several) {
+        long remaining = ClientAbilities.ticksRemaining(mc, ability);
+        String line = (remaining <= 0
+                ? Component.translatable("hud.biosplice_chimera.ability_ready", ability.text())
+                : Component.translatable("hud.biosplice_chimera.ability_recharging", ability.text(),
+                        ClientAbilities.seconds(remaining))).getString();
+        return several && ability == ClientAbilities.current(player) ? "> " + line : line;
     }
 
     /** Same layout as the Corruption bars: label, then a 4px bar 10px below it. */

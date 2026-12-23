@@ -4,14 +4,15 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import dev.biosplice.chimera.block.ChimeraStationBlock;
+import dev.biosplice.chimera.graft.ActiveAbilities;
 import dev.biosplice.chimera.graft.ChimeraEffectHandler;
 import dev.biosplice.chimera.item.ChimeraManualItem;
 import dev.biosplice.chimera.item.DarkOozeCleanserItem;
 import dev.biosplice.chimera.item.DarkOozeVialItem;
 import dev.biosplice.chimera.graft.DragonAbilities;
 import dev.biosplice.chimera.item.DragonVialItem;
-import dev.biosplice.chimera.network.DragonBreathCooldownPayload;
-import dev.biosplice.chimera.network.DragonBreathPayload;
+import dev.biosplice.chimera.network.AbilityCooldownPayload;
+import dev.biosplice.chimera.network.UseAbilityPayload;
 import dev.biosplice.chimera.network.DragonTakeoffPayload;
 import dev.biosplice.chimera.menu.ChimeraStationMenu;
 import dev.biosplice.chimera.network.ChimeraGraftPayload;
@@ -19,9 +20,20 @@ import dev.biosplice.chimera.network.ChimeraOozeMorphPayload;
 import dev.biosplice.chimera.network.ChimeraOozeTransitionPayload;
 import dev.biosplice.chimera.network.ChimeraPurgePayload;
 import dev.biosplice.chimera.network.ChimeraUnequipPayload;
+import dev.biosplice.chimera.network.ChimeraNeedleInjectPayload;
+import dev.biosplice.chimera.network.ChimeraInjectionFxPayload;
+import dev.biosplice.chimera.graft.Genome;
+import dev.biosplice.chimera.graft.NeedleInjection;
+import dev.biosplice.chimera.item.BioBagItem;
+import dev.biosplice.chimera.item.FilledGraftNeedleItem;
+import dev.biosplice.chimera.item.GraftNeedleItem;
+import dev.biosplice.chimera.menu.BioBagMenu;
+import dev.biosplice.chimera.recipe.NeedleFillRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.OozeVariant;
 import dev.biosplice.dna.DnaVialComponent;
+import dev.biosplice.dna.MobDnaProfile;
 import dev.biosplice.registry.BioSpliceRegistries;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -155,10 +167,69 @@ public final class ChimeraRegistries {
                     .craftRemainder(BioSpliceRegistries.DIRTY_VIAL), false)
     );
 
+    /** Genome loaded into a {@code filled_graft_needle}. */
+    public static final DataComponentType<Genome> NEEDLE_GENOME = Registry.register(
+            BuiltInRegistries.DATA_COMPONENT_TYPE,
+            id("needle_genome"),
+            DataComponentType.<Genome>builder()
+                    .persistent(Genome.CODEC)
+                    .networkSynchronized(Genome.STREAM_CODEC)
+                    .build()
+    );
+
+    /** Remaining coolant ticks in a Portable Bio Bag. */
+    public static final DataComponentType<Integer> BIO_BAG_COOLANT = Registry.register(
+            BuiltInRegistries.DATA_COMPONENT_TYPE,
+            id("bio_bag_coolant"),
+            DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build()
+    );
+
+    public static final ResourceKey<Item> GRAFT_NEEDLE_KEY =
+            ResourceKey.create(Registries.ITEM, id("graft_needle"));
+
+    public static final Item GRAFT_NEEDLE = Registry.register(
+            BuiltInRegistries.ITEM,
+            GRAFT_NEEDLE_KEY,
+            new GraftNeedleItem(new Item.Properties().setId(GRAFT_NEEDLE_KEY).stacksTo(16))
+    );
+
+    public static final ResourceKey<Item> FILLED_GRAFT_NEEDLE_KEY =
+            ResourceKey.create(Registries.ITEM, id("filled_graft_needle"));
+
+    public static final Item FILLED_GRAFT_NEEDLE = Registry.register(
+            BuiltInRegistries.ITEM,
+            FILLED_GRAFT_NEEDLE_KEY,
+            new FilledGraftNeedleItem(new Item.Properties().setId(FILLED_GRAFT_NEEDLE_KEY).stacksTo(1))
+    );
+
+    public static final ResourceKey<Item> BIO_BAG_KEY =
+            ResourceKey.create(Registries.ITEM, id("bio_bag"));
+
+    public static final Item BIO_BAG = Registry.register(
+            BuiltInRegistries.ITEM,
+            BIO_BAG_KEY,
+            new BioBagItem(new Item.Properties().setId(BIO_BAG_KEY).stacksTo(1))
+    );
+
+    public static final RecipeSerializer<NeedleFillRecipe> NEEDLE_FILL_SERIALIZER = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            id("needle_fill"),
+            NeedleFillRecipe.SERIALIZER
+    );
+
     public static final MenuType<ChimeraStationMenu> CHIMERA_STATION_MENU = Registry.register(
             BuiltInRegistries.MENU,
             id("chimera_station"),
             new MenuType<>(ChimeraStationMenu::new, FeatureFlags.VANILLA_SET)
+    );
+
+    public static final MenuType<BioBagMenu> BIO_BAG_MENU = Registry.register(
+            BuiltInRegistries.MENU,
+            id("bio_bag"),
+            new MenuType<>(BioBagMenu::new, FeatureFlags.VANILLA_SET)
     );
 
     /**
@@ -197,7 +268,7 @@ public final class ChimeraRegistries {
 
     /**
      * Shift+Right-Click while holding a {@code minecraft:saddle} equips it to the Chimera Equipment slot
-     * when a saddle-eligible Torso graft (Horse, Donkey, Camel, or Pig) is active.
+     * when a saddle-eligible Torso graft (Horse, Donkey, Mule, Camel, or Pig) is active.
      */
     private static void registerEquipmentHooks() {
         UseItemCallback.EVENT.register((player, level, hand) -> {
@@ -282,9 +353,16 @@ public final class ChimeraRegistries {
         PayloadTypeRegistry.serverboundPlay().register(ChimeraOozeMorphPayload.TYPE, ChimeraOozeMorphPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ChimeraUnequipPayload.TYPE, ChimeraUnequipPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(DragonTakeoffPayload.TYPE, DragonTakeoffPayload.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(DragonBreathPayload.TYPE, DragonBreathPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(UseAbilityPayload.TYPE, UseAbilityPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ChimeraOozeTransitionPayload.TYPE, ChimeraOozeTransitionPayload.STREAM_CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(DragonBreathCooldownPayload.TYPE, DragonBreathCooldownPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AbilityCooldownPayload.TYPE, AbilityCooldownPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ChimeraNeedleInjectPayload.TYPE, ChimeraNeedleInjectPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ChimeraInjectionFxPayload.TYPE, ChimeraInjectionFxPayload.STREAM_CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(ChimeraNeedleInjectPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
+            context.server().execute(() -> NeedleInjection.handle(player, payload.hand(), payload.slot()));
+        });
 
         ServerPlayNetworking.registerGlobalReceiver(ChimeraGraftPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
@@ -321,9 +399,9 @@ public final class ChimeraRegistries {
             context.server().execute(() -> DragonAbilities.handleTakeoff(player));
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(DragonBreathPayload.TYPE, (payload, context) -> {
+        ServerPlayNetworking.registerGlobalReceiver(UseAbilityPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
-            context.server().execute(() -> DragonAbilities.handleBreath(player));
+            context.server().execute(() -> ActiveAbilities.handle(player, payload.ability()));
         });
     }
 
@@ -333,13 +411,21 @@ public final class ChimeraRegistries {
         CreativeModeTabEvents.modifyOutputEvent(biospliceTabKey).register(output -> {
             output.accept(CHIMERA_STATION_ITEM);
             output.accept(CHIMERA_MANUAL);
-            output.accept(createMobDnaVial("fox"));
-            output.accept(createMobDnaVial("pig"));
+            // BioSplice lists vials for the mobs it has profiles for; add the rest (the dragon has its own vials below)
+            for (Genome genome : Genome.values()) {
+                String id = genome.getSerializedName();
+                if (genome.isCraftableGenome() && genome != Genome.ENDER_DRAGON
+                        && MobDnaProfile.byId(Identifier.withDefaultNamespace(id)).isEmpty()) {
+                    output.accept(createMobDnaVial(id));
+                }
+            }
             output.accept(DRAGON_EGG_VIAL);
             output.accept(DRAGON_BREATH_VIAL);
             output.accept(DARK_OOZE_VIAL);
             output.accept(WHITE_OOZE_VIAL);
             output.accept(DARK_OOZE_CLEANSER);
+            output.accept(GRAFT_NEEDLE);
+            output.accept(BIO_BAG);
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
                 .register(output -> output.accept(CHIMERA_STATION_ITEM));
@@ -347,13 +433,13 @@ public final class ChimeraRegistries {
 
     /**
      * Builds a pre-filled 100%-purity Adult {@code biosplice:dna_vial} for Bio-Swab-only mobs
-     * (Fox, Pig) that are not in BioSplice's {@code MobDnaProfile} creative tab list.
+     * (such as Fox and Pig) that are not in BioSplice's {@code MobDnaProfile} creative tab list.
      *
      * <p>Parses through {@link DnaVialComponent#CODEC} (omitting the optional {@code stage} field so it
      * defaults to Adult) to stay binary-compatible across BioSplice builds whose {@code stage} field is
      * either {@code String} or {@code DnaLifeStage}.
      */
-    private static ItemStack createMobDnaVial(String mobPath) {
+    public static ItemStack createMobDnaVial(String mobPath) {
         ItemStack stack = new ItemStack(BioSpliceRegistries.DNA_VIAL);
         try {
             JsonObject json = new JsonObject();

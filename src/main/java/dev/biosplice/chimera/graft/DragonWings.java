@@ -45,16 +45,38 @@ public final class DragonWings {
     /** Last game tick a rocket boosted each entity (separate entity objects on client and server, so no clash). */
     private static final Map<LivingEntity, Long> LAST_ROCKET_BOOST = Collections.synchronizedMap(new WeakHashMap<>());
 
+    /** How well a pair of wings carries. {@code rocketSpeed} is the horizontal cap while rocket-boosted. */
+    private record Glide(double speed, double sink, int climbTicks, double rocketSpeed) {
+    }
+
+    private static final Glide DRAGON =
+            new Glide(MAX_HORIZONTAL_SPEED, MIN_SINK_SPEED, CLIMB_GRACE_TICKS, ROCKET_MAX_HORIZONTAL_SPEED);
+    /** Phantom Torso: slower, sinks faster, never climbs without a rocket and has no takeoff of its own. */
+    private static final Glide PHANTOM = new Glide(0.6, 0.09, 0, 1.0);
+
     private DragonWings() {
+    }
+
+    private static Glide glideOf(LivingEntity entity) {
+        return hasTorsoTrait(entity, Trait.DRAGON_WINGS) ? DRAGON : hasTorsoTrait(entity, Trait.WEAK_GLIDE) ? PHANTOM : null;
+    }
+
+    /** {@code true} if a graft lets the player glide without an elytra. */
+    public static boolean canGlide(LivingEntity entity) {
+        return glideOf(entity) != null;
     }
 
     /** {@code true} for a non-morphed player with an Ender Dragon Torso graft (which carries the wings). */
     public static boolean hasDragonWings(LivingEntity entity) {
+        return hasTorsoTrait(entity, Trait.DRAGON_WINGS);
+    }
+
+    private static boolean hasTorsoTrait(LivingEntity entity, Trait trait) {
         if (!(entity instanceof Player player)) {
             return false;
         }
         GraftEntry torso = ChimeraRegistries.getState(player).get(BodySlot.TORSO);
-        return torso != null && torso.genome() == Genome.ENDER_DRAGON && !ChimeraGuard.isSuppressed(player);
+        return torso != null && ChimeraEffects.has(BodySlot.TORSO, torso.genome(), trait) && !ChimeraGuard.isSuppressed(player);
     }
 
     /** {@code true} if any equipped item is a working vanilla glider (e.g. an elytra). */
@@ -67,9 +89,9 @@ public final class DragonWings {
         return false;
     }
 
-    /** Gliding on dragon wings alone (no elytra), i.e. the capped glide applies. */
+    /** Gliding on grafted wings alone (no elytra), i.e. the capped glide applies. */
     public static boolean isWingGliding(LivingEntity entity) {
-        return entity.isFallFlying() && !hasRealGlider(entity) && hasDragonWings(entity);
+        return entity.isFallFlying() && !hasRealGlider(entity) && canGlide(entity);
     }
 
     public static void markRocketBoost(LivingEntity entity) {
@@ -86,6 +108,7 @@ public final class DragonWings {
         if (!isWingGliding(entity)) {
             return;
         }
+        Glide glide = glideOf(entity);
         boolean boosted = isRocketBoosted(entity);
         Vec3 v = entity.getDeltaMovement();
         // Extra drag only on the unpowered glide; a rocket behaves exactly as with an elytra
@@ -94,10 +117,10 @@ public final class DragonWings {
         double hz = v.z * drag;
         double horizontal = Math.sqrt(hx * hx + hz * hz);
         double target = horizontal;
-        if (boosted && horizontal > ROCKET_MAX_HORIZONTAL_SPEED) {
-            target = ROCKET_MAX_HORIZONTAL_SPEED;
-        } else if (!boosted && horizontal > MAX_HORIZONTAL_SPEED) {
-            target = Math.max(MAX_HORIZONTAL_SPEED, horizontal * OVERSPEED_BLEED);
+        if (boosted && horizontal > glide.rocketSpeed) {
+            target = glide.rocketSpeed;
+        } else if (!boosted && horizontal > glide.speed) {
+            target = Math.max(glide.speed, horizontal * OVERSPEED_BLEED);
         }
         if (target < horizontal) {
             double k = target / horizontal;
@@ -105,8 +128,8 @@ public final class DragonWings {
             hz *= k;
         }
         double vy = v.y;
-        if (!boosted && entity.getFallFlyingTicks() > CLIMB_GRACE_TICKS && vy > -MIN_SINK_SPEED) {
-            vy = -MIN_SINK_SPEED;
+        if (!boosted && entity.getFallFlyingTicks() > glide.climbTicks && vy > -glide.sink) {
+            vy = -glide.sink;
         }
         entity.setDeltaMovement(hx, vy, hz);
     }

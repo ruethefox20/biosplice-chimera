@@ -2,7 +2,7 @@ package dev.biosplice.chimera.graft;
 
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.compat.ChimeraGuard;
-import dev.biosplice.chimera.network.DragonBreathCooldownPayload;
+import dev.biosplice.chimera.network.AbilityCooldownPayload;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.GraftEntry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -40,7 +40,7 @@ import java.util.UUID;
  */
 public final class DragonAbilities {
     // --- Takeoff ---
-    public static final double TAKEOFF_UP_SPEED = 0.6;       // ~2.5 blocks of extra height
+    public static final double TAKEOFF_UP_SPEED = 0.6;       // peaks ~3.4 blocks above a plain jump, wings included
     public static final double TAKEOFF_FORWARD_SPEED = 0.35;
     public static final int TAKEOFF_COOLDOWN_TICKS = 30;     // 1.5 s
     public static final float TAKEOFF_EXHAUSTION = 1.0f;
@@ -105,12 +105,13 @@ public final class DragonAbilities {
         float yawRad = player.getYRot() * Mth.DEG_TO_RAD;
         double fx = -Mth.sin(yawRad);
         double fz = Mth.cos(yawRad);
-        Vec3 v = player.getDeltaMovement();
+        // The server's own velocity for a player leaves out their running speed; the movement they reported has it
+        Vec3 v = player.getKnownMovement();
         player.setDeltaMovement(
                 v.x + fx * TAKEOFF_FORWARD_SPEED,
                 Math.max(v.y, TAKEOFF_UP_SPEED),
                 v.z + fz * TAKEOFF_FORWARD_SPEED);
-        player.needsSync = true; // push the launch velocity to the client
+        player.syncVelocity = true; // players move on their own client, so send it the launch velocity
         player.causeFoodExhaustion(TAKEOFF_EXHAUSTION);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.6f, 1.25f);
@@ -123,7 +124,7 @@ public final class DragonAbilities {
     /** Head-slot Dragon graft, or {@code null}. */
     public static GraftEntry dragonHead(Player player) {
         GraftEntry head = ChimeraRegistries.getState(player).get(BodySlot.HEAD);
-        return head != null && head.genome() == Genome.ENDER_DRAGON ? head : null;
+        return head != null && ChimeraEffects.has(BodySlot.HEAD, head.genome(), Trait.DRAGON_BREATH) ? head : null;
     }
 
     private static boolean canBreathe(ServerPlayer player) {
@@ -145,7 +146,7 @@ public final class DragonAbilities {
         BREATH_ELAPSED.put(id, 0);
         int total = duration + BREATH_COOLDOWN_TICKS;
         BREATH_READY_AT.put(id, now + total);
-        ServerPlayNetworking.send(player, new DragonBreathCooldownPayload(now + total, total));
+        ServerPlayNetworking.send(player, new AbilityCooldownPayload(Trait.DRAGON_BREATH, now + total, total));
 
         player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(),
                 SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.PLAYERS, 1.0f, 1.15f);

@@ -3,8 +3,15 @@
   "package": "dev.biosplice.chimera.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "EntityDeflectionMixin",
+    "EntityLavaWalkMixin",
     "FireworkRocketEntityDragonBoostMixin",
-    "LivingEntityDragonGlideMixin"
+    "FoodDataHealingMixin",
+    "LivingEntityDragonGlideMixin",
+    "LivingEntityMobTraitsMixin",
+    "PiglinBarterMixin",
+    "ServerLevelLightningMixin",
+    "VillagerPricesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

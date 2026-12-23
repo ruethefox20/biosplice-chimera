@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
@@ -80,7 +81,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
                 ClientOozeTransition.sample(player.getId(), chimeraState.dominantCorruption(), dominantVariant);
         int visualCorruption = transition.visualCorruption();
         OozeVariant visualVariant = transition.variant();
-        if (chimeraState.isEmpty() && visualCorruption <= 0) {
+        if (chimeraState.isEmpty() && visualCorruption <= 0 && ClientNeedleInjection.sample(player.getId()) == null) {
             return;
         }
 
@@ -93,6 +94,8 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         // A worn mob head / Dragon Head covers the head, so the additive Dragon horns would poke through it
         boolean headCovered = isWearingMobHead(player);
         boolean hurt = state.hasRedOverlay;
+        // A Figura avatar that hides the vanilla head brings its own, so nothing of ours is drawn on the head
+        boolean figuraHidesHead = FiguraCompat.isHeadHiddenByFigura(player);
 
         // 1. True vanilla mob limb replacements (when cached) + fallback static/animated attachments
         if (!chimeraState.isEmpty()) {
@@ -103,6 +106,9 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             for (BodySlot slot : BodySlot.values()) {
                 GraftEntry entry = chimeraState.get(slot);
                 if (entry == null) {
+                    continue;
+                }
+                if (slot == BodySlot.HEAD && figuraHidesHead) {
                     continue;
                 }
                 List<VanillaMobPartCache.ResolvedLimb> mobLimbs = VanillaMobPartCache.getAll(slot, entry.genome());
@@ -151,14 +157,38 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
 
         // 2. Progressive translucent Ooze corruption shell (3 stages: 1-30%, 31-65%, 66-100%)
         if (visualCorruption > 0) {
-            submitCorruptionShell(poseStack, collector, model, visualCorruption, transition.bonusAlpha(), visualVariant, packedLight);
+            submitCorruptionShell(poseStack, collector, model, visualCorruption, transition.bonusAlpha(), visualVariant, figuraHidesHead, packedLight);
         }
 
         // 3. Stage 2-3 ooze-forming target anatomy preview (grows Head + Tail silhouettes out of ooze)
         if (transition.anatomyScale() > 0.02f && transition.targetGenome() != null) {
             submitOozeTargetAnatomy(poseStack, collector, model, transition.targetGenome(),
-                    transition.anatomyScale(), visualVariant, packedLight);
+                    transition.anatomyScale(), visualVariant, figuraHidesHead, packedLight);
         }
+
+        // 4. Graft Needle injection pulse: genome-coloured glow on the injected limb, rippling into the torso
+        ClientNeedleInjection.Sample injection = ClientNeedleInjection.sample(player.getId());
+        if (injection != null) {
+            RenderType glow = RenderTypes.entityTranslucent(WHITE_TEXTURE);
+            ModelPart limb = partForSlot(model, injection.slot());
+            if (limb != model.head || !figuraHidesHead) {
+                submitOozeWavePart(poseStack, collector, glow, limb, injection.slotGlow(), 0, injection.rgb(), packedLight);
+            }
+            if (limb != model.body) {
+                submitOozeWavePart(poseStack, collector, glow, model.body, injection.torsoGlow(), 0, injection.rgb(), packedLight);
+            }
+        }
+    }
+
+    private static ModelPart partForSlot(PlayerModel model, BodySlot slot) {
+        return switch (slot) {
+            case HEAD -> model.head;
+            case LEFT_ARM -> model.leftArm;
+            case RIGHT_ARM -> model.rightArm;
+            case LEFT_LEG -> model.leftLeg;
+            case RIGHT_LEG -> model.rightLeg;
+            case TORSO, TAIL -> model.body;
+        };
     }
 
     private static void submitOozeTargetAnatomy(
@@ -168,6 +198,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             Genome target,
             float scale,
             OozeVariant variant,
+            boolean figuraHidesHead,
             int packedLight
     ) {
         RenderType translucent = RenderTypes.entityTranslucent(WHITE_TEXTURE);
@@ -177,6 +208,9 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         Map<ChimeraAttachmentGeometry.Anchor, List<ChimeraAttachmentGeometry.Box>> byAnchor =
                 new EnumMap<>(ChimeraAttachmentGeometry.Anchor.class);
         for (BodySlot previewSlot : new BodySlot[]{ BodySlot.HEAD, BodySlot.TAIL }) {
+            if (previewSlot == BodySlot.HEAD && figuraHidesHead) {
+                continue;
+            }
             for (ChimeraAttachmentGeometry.Box box : ChimeraAttachmentGeometry.boxesFor(previewSlot, target)) {
                 byAnchor.computeIfAbsent(box.anchor(), k -> new ArrayList<>()).add(box);
             }
@@ -209,6 +243,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             int corruption,
             int bonusAlpha,
             OozeVariant variant,
+            boolean figuraHidesHead,
             int packedLight
     ) {
         RenderType translucent = RenderTypes.entityTranslucent(WHITE_TEXTURE);
@@ -221,20 +256,24 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         submitOozeWavePart(poseStack, collector, translucent, model.body, waveProgress(p, 0.25f, 0.65f), bonusAlpha, shellRgb, packedLight);
         submitOozeWavePart(poseStack, collector, translucent, model.leftArm, waveProgress(p, 0.35f, 0.78f), bonusAlpha, shellRgb, packedLight);
         submitOozeWavePart(poseStack, collector, translucent, model.rightArm, waveProgress(p, 0.35f, 0.78f), bonusAlpha, shellRgb, packedLight);
-        submitOozeWavePart(poseStack, collector, translucent, model.head, waveProgress(p, 0.62f, 1.00f), bonusAlpha, shellRgb, packedLight);
+        if (!figuraHidesHead) {
+            submitOozeWavePart(poseStack, collector, translucent, model.head, waveProgress(p, 0.62f, 1.00f), bonusAlpha, shellRgb, packedLight);
+        }
 
         // Static dripping ooze tendrils once corruption reaches Stage 3 (>= 66%)
         if (corruption >= 66) {
             int dripAlpha = Math.max(120, Math.min(245, 115 + (int) Math.round(corruption * 1.15) + bonusAlpha));
             int oozeDrip = (dripAlpha << 24) | variant.dripRgb();
 
-            poseStack.pushPose();
-            model.head.translateAndRotate(poseStack);
-            collector.submitCustomGeometry(poseStack, translucent, (pose, consumer) -> {
-                drawBoxPx(pose, consumer, 3.6f, -3.0f, -1.8f, 4.6f, 1.8f, -0.8f, oozeDrip, packedLight);
-                drawBoxPx(pose, consumer, -4.6f, -2.4f, 0.8f, -3.6f, 2.2f, 1.8f, oozeDrip, packedLight);
-            });
-            poseStack.popPose();
+            if (!figuraHidesHead) {
+                poseStack.pushPose();
+                model.head.translateAndRotate(poseStack);
+                collector.submitCustomGeometry(poseStack, translucent, (pose, consumer) -> {
+                    drawBoxPx(pose, consumer, 3.6f, -3.0f, -1.8f, 4.6f, 1.8f, -0.8f, oozeDrip, packedLight);
+                    drawBoxPx(pose, consumer, -4.6f, -2.4f, 0.8f, -3.6f, 2.2f, 1.8f, oozeDrip, packedLight);
+                });
+                poseStack.popPose();
+            }
 
             poseStack.pushPose();
             model.body.translateAndRotate(poseStack);
@@ -371,11 +410,13 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             case RIGHT_LEG -> model.rightLeg;
         };
         boolean isSlime = (genome == Genome.SLIME);
-        RenderType renderType = isSlime
+        RenderType renderType = isSlime || limb.isTranslucent()
                 ? RenderTypes.entityTranslucent(limb.texture())
                 : RenderTypes.entityCutout(limb.texture());
         // Slime inner core (Head/Torso) stays slightly denser (~83% alpha) so eyes/mouth read clearly inside the ~59% outer jelly
-        int tint = isSlime ? (limb.hidePlayerPart() ? 0xD4FFFFFF : 0x96FFFFFF) : -1;
+        int tint = isSlime ? (limb.hidePlayerPart() ? 0xD4FFFFFF : 0x96FFFFFF) : limb.tint();
+
+        int light = genome == Genome.GLOW_SQUID ? LightCoordsUtil.FULL_BRIGHT : packedLight;
 
         poseStack.pushPose();
         anchor.translateAndRotate(poseStack);
@@ -418,7 +459,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             }
             try {
                 collector.submitModelPart(
-                        limb.part(), poseStack, renderType, packedLight, OverlayTexture.NO_OVERLAY, null, tint);
+                        limb.part(), poseStack, renderType, light, OverlayTexture.NO_OVERLAY, null, tint);
             } finally {
                 if (le != null) {
                     le.zRot = lZ;
@@ -431,7 +472,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             }
         } else {
             collector.submitModelPart(
-                    limb.part(), poseStack, renderType, packedLight, OverlayTexture.NO_OVERLAY, null, tint);
+                    limb.part(), poseStack, renderType, light, OverlayTexture.NO_OVERLAY, null, tint);
         }
         poseStack.popPose();
     }
