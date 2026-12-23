@@ -52,6 +52,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -95,7 +96,7 @@ public final class ChimeraEffectHandler {
     private static final String MODIFIER_PREFIX = "inject_";
     /** Every attribute a graft can touch. */
     private static final Set<Holder<Attribute>> GRAFT_ATTRIBUTES =
-            Arrays.stream(Stat.values()).map(Stat::attribute).collect(Collectors.toUnmodifiableSet());
+            Arrays.stream(Stat.values()).map(Stat::attribute).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
 
     private static final Map<UUID, Boolean> LAST_SUPPRESSED = new HashMap<>();
     private static final Map<UUID, PendingOozeMorph> PENDING_OOZE_MORPHS = new HashMap<>();
@@ -210,7 +211,7 @@ public final class ChimeraEffectHandler {
         if (!suppressed) {
             state.grafts().forEach((slot, entry) -> {
                 for (ChimeraEffects.Mod mod : ChimeraEffects.modifiers(slot, entry.genome())) {
-                    if (!mod.stat().activeFor(player)) {
+                    if (mod.attribute() == null || !mod.stat().activeFor(player)) {
                         continue;
                     }
                     Identifier id = modifierId(slot, entry.genome(), mod);

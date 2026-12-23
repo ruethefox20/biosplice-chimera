@@ -32,6 +32,10 @@ import static dev.biosplice.chimera.graft.Stat.SUBMERGED_MINING;
 import static dev.biosplice.chimera.graft.Stat.SWIM;
 import static dev.biosplice.chimera.graft.Stat.TERRAIN_SPEED;
 import static dev.biosplice.chimera.graft.Stat.TOUGHNESS;
+import static dev.biosplice.chimera.graft.Stat.SNOW_SPEED;
+import static dev.biosplice.chimera.graft.Stat.SAND_SPEED;
+import static dev.biosplice.chimera.graft.Stat.PROJECTILE_DAMAGE;
+import static dev.biosplice.chimera.graft.Stat.ARROW_DAMAGE;
 import static dev.biosplice.chimera.graft.Trait.COLD_IMMUNITY;
 import static dev.biosplice.chimera.graft.Trait.CONSPICUOUS;
 import static dev.biosplice.chimera.graft.Trait.DRAGON_BREATH;
@@ -54,6 +58,14 @@ import static dev.biosplice.chimera.graft.Trait.WALL_CLIMB;
 import static dev.biosplice.chimera.graft.Trait.WATER_BREATHING;
 import static dev.biosplice.chimera.graft.Trait.WORSE_TRADES;
 import static dev.biosplice.chimera.graft.Trait.ZOMBIFIED_PIGLIN_TRUCE;
+import static dev.biosplice.chimera.graft.Trait.SLOWNESS_HIT;
+import static dev.biosplice.chimera.graft.Trait.WEAKNESS_HIT;
+import static dev.biosplice.chimera.graft.Trait.WITHER_HIT;
+import static dev.biosplice.chimera.graft.Trait.POISON_IMMUNITY;
+import static dev.biosplice.chimera.graft.Trait.WITHER_IMMUNITY;
+import static dev.biosplice.chimera.graft.Trait.SPORE_BURST;
+import static dev.biosplice.chimera.graft.Trait.PIGLIN_HOSTILITY;
+import static dev.biosplice.chimera.graft.Trait.WATER_HURTS;
 
 /**
  * The effect table: what every genome does, one entry each. Arm and leg values are per limb.
@@ -365,6 +377,51 @@ public final class GenomeDefinitions {
                 .row(TORSO, MAX_HEALTH.of(10.0), MOVE_SPEED.of(-0.1))
                 .row(ARM, ATTACK_DAMAGE.of(1.5), REACH.of(0.5), ATTACK_SPEED.of(-0.08))
                 .row(LEG, STEP_HEIGHT.of(0.4), MOVE_SPEED.of(-0.05)));
+
+        // --- Batch 3: skeletons and undead mounts ---
+        define(Genome.SKELETON, GenomeDefinition.builder(0xFF8E8E8E)
+                .row(HEAD, UNDEAD_TRUCE, SUN_BURN)
+                .row(TORSO, PROJECTILE_DAMAGE.of(-0.2), MAX_HEALTH.of(-4.0))
+                .row(ARM, ARROW_DAMAGE.of(0.15), ATTACK_DAMAGE.of(-0.4))
+                .row(LEG, MOVE_SPEED.of(0.04), MAX_HEALTH.of(-1.0)));
+        define(Genome.STRAY, GenomeDefinition.builder(0xFF4E6670)
+                .row(HEAD, COLD_IMMUNITY, SUN_BURN)
+                .row(TORSO, PROJECTILE_DAMAGE.of(-0.2), BURN_TIME.of(0.4))
+                .row(ARM, SLOWNESS_HIT, ATTACK_DAMAGE.of(-0.25))
+                .row(LEG, MOVE_SPEED.of(0.04), SNOW_SPEED.of(0.04), MAX_HEALTH.of(-1.0)));
+        define(Genome.BOGGED, GenomeDefinition.builder(0xFF7A4A3A)
+                .row(HEAD, POISON_IMMUNITY, SUN_BURN)
+                .row(TORSO, SPORE_BURST, MAX_HEALTH.of(-4.0))
+                .row(ARM, POISON_HIT, ATTACK_DAMAGE.of(-0.25))
+                .row(LEG, TERRAIN_SPEED.of(0.1), MAX_HEALTH.of(-1.0)));
+        define(Genome.PARCHED, GenomeDefinition.builder(0xFF8C6E42)
+                .row(HEAD, BURN_TIME.of(-0.3), MAX_HEALTH.of(-2.0))
+                .row(TORSO, PROJECTILE_DAMAGE.of(-0.2), WATER_HURTS)
+                .row(ARM, WEAKNESS_HIT, ATTACK_DAMAGE.of(-0.25))
+                .row(LEG, SAND_SPEED.of(0.04), MAX_HEALTH.of(-1.0)));
+        define(Genome.WITHER_SKELETON, GenomeDefinition.builder(0xFF2B2B30)
+                .row(HEAD, WITHER_IMMUNITY, PIGLIN_HOSTILITY)
+                .row(TORSO, FIRE_RESISTANCE, MAX_HEALTH.of(-4.0))
+                .row(ARM, WITHER_HIT, ATTACK_SPEED.of(-0.05))
+                .row(LEG, MOVE_SPEED.of(0.04), STEP_HEIGHT.of(0.2), MAX_HEALTH.of(-1.0)));
+        define(Genome.SKELETON_HORSE, GenomeDefinition.builder(0xFF8B8B7E)
+                .row(HEAD, UNDEAD_TRUCE, MAX_HEALTH.of(-2.0))
+                .row(TORSO, WATER_BREATHING, SADDLEABLE, MAX_HEALTH.of(-3.0))
+                .row(ARM, ATTACK_KB.of(0.3), ATTACK_DAMAGE.of(-0.25))
+                .row(LEG, MOVE_SPEED.of(0.08), MAX_HEALTH.of(-1.0))
+                .row(TAIL, SAFE_FALL.of(3.0), KB_RESIST.of(-0.05)));
+        define(Genome.ZOMBIE_HORSE, GenomeDefinition.builder(0xFF3B5E3E)
+                .row(HEAD, UNDEAD_TRUCE, SUN_BURN)
+                .row(TORSO, MAX_HEALTH.of(5.0), SADDLEABLE, UNDEAD_HEALING)
+                .row(ARM, ATTACK_KB.of(0.3), ATTACK_SPEED.of(-0.04))
+                .row(LEG, JUMP.of(0.05), MOVE_SPEED.of(-0.02))
+                .row(TAIL, KB_RESIST.of(0.15), MOVE_SPEED.of(-0.03)));
+        define(Genome.CAMEL_HUSK, GenomeDefinition.builder(0xFF75603A)
+                .row(HEAD, STEP_HEIGHT.of(0.6), MOVE_SPEED.of(-0.05))
+                .row(TORSO, MAX_HEALTH.of(4.0), SADDLEABLE, UNDEAD_HEALING)
+                .row(ARM, ATTACK_KB.of(0.3), ATTACK_SPEED.of(-0.04))
+                .row(LEG, STEP_HEIGHT.of(0.3), MOVE_SPEED.of(-0.02))
+                .row(TAIL, SAFE_FALL.of(3.0), MOVE_SPEED.of(-0.03)));
 
         for (Genome genome : Genome.values()) {
             if (!BY_GENOME.containsKey(genome)) {

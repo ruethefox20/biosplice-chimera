@@ -1,0 +1,47 @@
+package dev.biosplice.chimera.graft;
+
+import dev.biosplice.chimera.ChimeraRegistries;
+import dev.biosplice.chimera.compat.ChimeraGuard;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+
+import java.util.List;
+
+/** What a grafted player's melee hits do besides damage. Runs on the server, after a hit that dealt damage. */
+public final class HitEffects {
+    /** @param ticks per grafted limb: both arms make it last twice as long */
+    public record Hit(Trait trait, Holder<MobEffect> effect, int ticks) {
+    }
+
+    public static final Hit POISON = new Hit(Trait.POISON_HIT, MobEffects.POISON, 60);
+    /** Only players have a food bar, so on mobs this does nothing. */
+    public static final Hit HUNGER = new Hit(Trait.HUNGER_HIT, MobEffects.HUNGER, 100);
+    public static final Hit SLOWNESS = new Hit(Trait.SLOWNESS_HIT, MobEffects.SLOWNESS, 60);
+    public static final Hit WEAKNESS = new Hit(Trait.WEAKNESS_HIT, MobEffects.WEAKNESS, 60);
+    public static final Hit WITHER = new Hit(Trait.WITHER_HIT, MobEffects.WITHER, 60);
+
+    private static final List<Hit> HITS = List.of(POISON, HUNGER, SLOWNESS, WEAKNESS, WITHER);
+
+    private HitEffects() {
+    }
+
+    static void apply(LivingEntity victim, DamageSource source) {
+        // Only the player's own melee hits: not thorns, projectiles or the Goat charge
+        if (!(source.getEntity() instanceof ServerPlayer attacker) || attacker == victim || !source.isDirect()
+                || !source.is(DamageTypeTags.IS_PLAYER_ATTACK) || ChimeraGuard.isSuppressed(attacker)) {
+            return;
+        }
+        for (Hit hit : HITS) {
+            int limbs = ChimeraEffects.count(ChimeraRegistries.getState(attacker), hit.trait());
+            if (limbs > 0) {
+                victim.addEffect(new MobEffectInstance(hit.effect(), hit.ticks() * limbs), attacker);
+            }
+        }
+    }
+}

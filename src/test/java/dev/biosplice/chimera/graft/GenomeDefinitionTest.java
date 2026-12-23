@@ -80,12 +80,10 @@ class GenomeDefinitionTest {
         }
     }
 
-    private static final java.util.Set<Trait> DRAWBACKS =
-            java.util.EnumSet.of(Trait.CONSPICUOUS, Trait.SUN_BURN, Trait.UNDEAD_HEALING, Trait.WORSE_TRADES);
-
     @Test
-    void zombiesHaveNoTail() {
-        for (Genome g : List.of(Genome.ZOMBIE, Genome.HUSK, Genome.DROWNED, Genome.ZOMBIE_VILLAGER, Genome.ZOMBIFIED_PIGLIN, Genome.GIANT)) {
+    void humanoidsHaveNoTail() {
+        for (Genome g : List.of(Genome.ZOMBIE, Genome.HUSK, Genome.DROWNED, Genome.ZOMBIE_VILLAGER, Genome.ZOMBIFIED_PIGLIN, Genome.GIANT,
+                Genome.SKELETON, Genome.STRAY, Genome.BOGGED, Genome.PARCHED, Genome.WITHER_SKELETON)) {
             for (BodySlot slot : BodySlot.values()) {
                 assertEquals(slot != BodySlot.TAIL, ChimeraEffects.supports(slot, g), g + " " + slot);
             }
@@ -103,8 +101,8 @@ class GenomeDefinitionTest {
                 }
                 List<ChimeraEffects.Mod> mods = ChimeraEffects.modifiers(slot, g);
                 List<Trait> traits = GenomeDefinitions.get(g).traits(slot);
-                boolean drawback = traits.stream().anyMatch(DRAWBACKS::contains) || mods.stream().anyMatch(m -> isHarmful(m));
-                boolean benefit = traits.stream().anyMatch(t -> !DRAWBACKS.contains(t)) || mods.stream().anyMatch(m -> !isHarmful(m));
+                boolean drawback = traits.stream().anyMatch(Trait::isDrawback) || mods.stream().anyMatch(m -> isHarmful(m));
+                boolean benefit = traits.stream().anyMatch(t -> !t.isDrawback()) || mods.stream().anyMatch(m -> !isHarmful(m));
                 assertTrue(benefit, "no benefit: " + g + " " + slot);
                 assertTrue(drawback, "no drawback: " + g + " " + slot);
                 // Penalties on these do nothing: the player already has the minimum
@@ -114,9 +112,9 @@ class GenomeDefinitionTest {
         }
     }
 
-    /** For fall damage, burn time and gravity a higher value is worse for the player. */
+    /** For fall damage, burn time, gravity and damage taken a higher value is worse for the player. */
     private static boolean isHarmful(ChimeraEffects.Mod mod) {
-        boolean lowerIsBetter = List.of(Stat.FALL_DAMAGE, Stat.BURN_TIME, Stat.GRAVITY).contains(mod.stat());
+        boolean lowerIsBetter = List.of(Stat.FALL_DAMAGE, Stat.BURN_TIME, Stat.GRAVITY, Stat.PROJECTILE_DAMAGE).contains(mod.stat());
         return lowerIsBetter == mod.amount() > 0;
     }
 

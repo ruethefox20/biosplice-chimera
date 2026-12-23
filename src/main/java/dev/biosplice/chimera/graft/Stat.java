@@ -3,10 +3,14 @@ package dev.biosplice.chimera.graft;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -38,7 +42,12 @@ public enum Stat {
     SWIM(Attributes.WATER_MOVEMENT_EFFICIENCY, "swim", Operation.ADD_VALUE, Unit.PERCENT, "%s swim speed"),
     OXYGEN(Attributes.OXYGEN_BONUS, "oxygen", Operation.ADD_VALUE, Unit.NUMBER, "%s oxygen"),
     SUBMERGED_MINING(Attributes.SUBMERGED_MINING_SPEED, "submerged_mining", Operation.ADD_VALUE, Unit.PERCENT, "%s underwater mining"),
-    MINE_SPEED(Attributes.BLOCK_BREAK_SPEED, "mine_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s break speed");
+    MINE_SPEED(Attributes.BLOCK_BREAK_SPEED, "mine_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s break speed"),
+    SNOW_SPEED(Attributes.MOVEMENT_SPEED, "snow_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed on snow"),
+    SAND_SPEED(Attributes.MOVEMENT_SPEED, "sand_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed on sand"),
+    /** This and the following have no attribute; {@link DamageStats} applies them. */
+    PROJECTILE_DAMAGE("projectile_damage", "%s projectile dmg taken"),
+    ARROW_DAMAGE("arrow_damage", "%s arrow dmg");
 
     private enum Unit {
         NUMBER(1.0),
@@ -70,10 +79,15 @@ public enum Stat {
         this.english = english;
     }
 
+    Stat(String key, String english) {
+        this(null, key, null, Unit.PERCENT, english);
+    }
+
     public ChimeraEffects.Mod of(double amount) {
         return new ChimeraEffects.Mod(this, amount);
     }
 
+    /** Null for the stats that are read with {@link ChimeraEffects#total} when they matter. */
     public Holder<Attribute> attribute() {
         return this.attribute;
     }
@@ -88,7 +102,23 @@ public enum Stat {
 
     /** False while the player's surroundings switch this stat off. */
     public boolean activeFor(LivingEntity entity) {
-        return this != LAND_SPEED || !entity.isInWater();
+        return switch (this) {
+            case LAND_SPEED -> !entity.isInWater();
+            case SNOW_SPEED -> isOver(entity, BlockTags.SNOW);
+            case SAND_SPEED -> isOver(entity, BlockTags.SAND);
+            default -> true;
+        };
+    }
+
+    /** Looks at the first block below the feet, up to two down, so that jumping doesn't switch the stat off. */
+    private static boolean isOver(LivingEntity entity, TagKey<Block> tag) {
+        for (int down = 0; down <= 2; down++) {
+            BlockState state = entity.level().getBlockState(entity.blockPosition().below(down));
+            if (!state.isAir()) {
+                return state.is(tag);
+            }
+        }
+        return false;
     }
 
     public String translationKey() {

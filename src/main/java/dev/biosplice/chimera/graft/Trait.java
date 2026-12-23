@@ -26,23 +26,39 @@ public enum Trait implements GraftEffect {
     POISON_HIT("poison on hit"),
     WALL_CLIMB("wall climb with both legs"),
     INK_BURST("ink burst when hurt"),
-    /** Drawback. */
-    CONSPICUOUS("hostile mobs notice you from farther"),
+    CONSPICUOUS("hostile mobs notice you from farther", true),
     UNDEAD_TRUCE("undead ignore you"),
     ZOMBIFIED_PIGLIN_TRUCE("Zombified Piglins never gang up on you"),
     HUNGER_HIT("hunger on hit"),
     FIRE_RESISTANCE("Fire Resistance"),
-    /** Drawback. Head only, because a helmet protects against it. */
-    SUN_BURN("burns in sunlight without a helmet"),
-    /** Drawback, although it cuts both ways like for any undead. */
-    UNDEAD_HEALING("Instant Health harms you, Harming heals"),
-    /** Drawback. */
-    WORSE_TRADES("Villagers charge a quarter more");
+    /** Head only, because a helmet protects against it. */
+    SUN_BURN("burns in sunlight without a helmet", true),
+    /** Cuts both ways, like for any undead. */
+    UNDEAD_HEALING("Instant Health harms you, Harming heals", true),
+    WORSE_TRADES("Villagers charge a quarter more", true),
+    SLOWNESS_HIT("slowness on hit"),
+    WEAKNESS_HIT("weakness on hit"),
+    WITHER_HIT("wither on hit"),
+    POISON_IMMUNITY("poison immunity"),
+    WITHER_IMMUNITY("wither immunity"),
+    SPORE_BURST("poison spores when hurt"),
+    PIGLIN_HOSTILITY("Piglins attack you", true),
+    WATER_HURTS("water and rain hurt you", true);
 
     private final String english;
+    private final boolean drawback;
 
     Trait(String english) {
+        this(english, false);
+    }
+
+    Trait(String english, boolean drawback) {
         this.english = english;
+        this.drawback = drawback;
+    }
+
+    public boolean isDrawback() {
+        return this.drawback;
     }
 
     public String translationKey() {

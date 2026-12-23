@@ -1,6 +1,6 @@
 # Genome expansion plan
 
-Status: **approved, including all four recommendations in section 8**. Batches 0, 1 and 2 are done. Each later batch waits for approval.
+Status: **approved, including all four recommendations in section 8**. Batches 0 to 3 are done.
 
 Sources: the entity registry, default attributes and baked model layers were dumped from the Minecraft 26.3 jar this
 project builds against. BioSplice behaviour was read from `deps/compile/biosplice-0.1.0+26.3.jar`.
@@ -142,14 +142,21 @@ Changed while building:
 
 | Mob | Head | Torso | Arm | Leg | Tail | Logic | Diff. |
 |---|---|---|---|---|---|---|---|
-| Skeleton | Undead ignore you / burns in sun | -20% projectile dmg / -2 hearts | +15% arrow dmg / -0.5 melee dmg | +4% speed / -0.5 heart | - | A, N3, N4, N6 | M |
-| Stray | Cold immunity / burns in sun | -20% projectile dmg / +40% burn time | Slowness on hit / -0.5 dmg | +4% speed, normal speed on snow / -0.5 heart | - | A, N1, N3, N4, N9 | M |
-| Bogged | Poison immunity / burns in sun | Spore burst when hurt / -2 hearts | Poison on hit / -0.5 dmg | +10% terrain speed / -0.5 heart | - | A, N1, N2, N4, N9 | M |
-| Parched | No sunburn, -30% burn time / -1 heart | -20% projectile dmg / water hurts | Weakness on hit / -0.5 dmg | +4% speed on sand / -0.5 heart | - | A, N1, N3, N5 | M |
+| Skeleton | Undead ignore you / burns in sun | -20% projectile dmg / -2 hearts | +15% arrow dmg / -0.4 melee dmg | +4% speed / -0.5 heart | - | A, N3, N4, N6 | M |
+| Stray | Cold immunity / burns in sun | -20% projectile dmg / +40% burn time | Slowness on hit / -0.25 dmg | +4% speed, +4% speed on snow / -0.5 heart | - | A, N1, N3, N4, N9 | M |
+| Bogged | Poison immunity / burns in sun | Spore burst when hurt / -2 hearts | Poison on hit / -0.25 dmg | +10% terrain speed / -0.5 heart | - | A, N1, N2, N4, N9 | M |
+| Parched | -30% burn time / -1 heart | -20% projectile dmg / water hurts | Weakness on hit / -0.25 dmg | +4% speed on sand / -0.5 heart | - | A, N1, N3, N5 | M |
 | Wither Skeleton | Wither immunity / Piglins attack you | Fire resistance / -2 hearts | Wither on hit / -5% attack speed | +4% speed, +0.2 step / -0.5 heart | - | A, E, N1, N6 | M |
-| Skeleton Horse | Undead ignore you / -1 heart | Water Breathing / -1.5 hearts | +0.3 knockback / -0.25 dmg | +8% speed / -0.5 heart | +3 safe fall / -5% knockback resist | A, E, N6 | S |
-| Zombie Horse | Undead ignore you / burns in sun | +2.5 hearts / Instant Health harms you | +0.3 knockback / -4% attack speed | +0.05 jump / -2% speed | +15% knockback resist / -3% speed | A, N4, N6 | S |
-| Camel Husk | +0.6 step, no sunburn / -5% speed | +2 hearts / Instant Health harms you | +0.3 knockback / -4% attack speed | +0.3 step / -2% speed | +3 safe fall / -3% speed | A, N6 | S |
+| Skeleton Horse | Undead ignore you / -1 heart | Water Breathing, Saddle slot / -1.5 hearts | +0.3 knockback / -0.25 dmg | +8% speed / -0.5 heart | +3 safe fall / -5% knockback resist | A, E, N6 | S |
+| Zombie Horse | Undead ignore you / burns in sun | +2.5 hearts, Saddle slot / Instant Health harms you | +0.3 knockback / -4% attack speed | +0.05 jump / -2% speed | +15% knockback resist / -3% speed | A, N4, N6 | S |
+| Camel Husk | +0.6 step / -5% speed | +2 hearts, Saddle slot / Instant Health harms you | +0.3 knockback / -4% attack speed | +0.3 step / -2% speed | +3 safe fall / -3% speed | A, N6 | S |
+
+Changed while building:
+
+- No pair of arms may take away all bare-handed damage (see Batch 1), so -0.5 damage per arm became -0.4, and -0.25 where the arm has an on-hit effect. This applies to all later batches.
+- Nothing slows a player on snow, so Stray Legs give a little extra speed there instead of "normal speed on snow".
+- The three mounts take a Saddle, like the living horses and the Camel.
+- The Skeleton Horse's own tail is transparent in the vanilla texture, so its Tail graft uses the simple tail shape.
 
 ### Batch 4: villagers and illagers (7)
 

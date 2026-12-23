@@ -75,7 +75,17 @@ public enum Genome implements StringRepresentable {
     DROWNED("drowned", "Drowned", "DRW", 0xFF4FB3A8, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Drowned)"),
     ZOMBIE_VILLAGER("zombie_villager", "Zombie Villager", "ZVL", 0xFF9BB57A, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Zombie Villager)"),
     ZOMBIFIED_PIGLIN("zombified_piglin", "Zombified Piglin", "ZPG", 0xFFE59A93, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Zombified Piglin)"),
-    GIANT("giant", "Giant", "GNT", 0xFF58B368, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Giant)");
+    GIANT("giant", "Giant", "GNT", 0xFF58B368, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Giant)"),
+
+    // Batch 3: skeletons and undead mounts.
+    SKELETON("skeleton", "Skeleton", "SKL", 0xFFD6D6D6, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Skeleton)"),
+    STRAY("stray", "Stray", "STY", 0xFF8FA9B5, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Stray)"),
+    BOGGED("bogged", "Bogged", "BOG", 0xFF8A9A5B, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Bogged)"),
+    PARCHED("parched", "Parched", "PRC", 0xFFD8C08A, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Parched)"),
+    WITHER_SKELETON("wither_skeleton", "Wither Skeleton", "WSK", 0xFF6E6E78, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Wither Skeleton)"),
+    SKELETON_HORSE("skeleton_horse", "Skeleton Horse", "SKH", 0xFFC9C9BE, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Skeleton Horse)"),
+    ZOMBIE_HORSE("zombie_horse", "Zombie Horse", "ZMH", 0xFF5F9E63, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Zombie Horse)"),
+    CAMEL_HUSK("camel_husk", "Camel Husk", "CMH", 0xFFB99A62, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Camel Husk)");
 
     public enum Category {
         FLIER("Flier"),

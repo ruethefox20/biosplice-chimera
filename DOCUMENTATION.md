@@ -14,7 +14,7 @@
 While BioSplice focuses on full-body creature transformations via its Transformation Pod, BioSplice Chimera lets players take any supported BioSplice **DNA Vial** (`biosplice:dna_vial`) to a **Chimera Station** and splice individual creature traits onto **7 independent body slots** — replacing those specific limbs with scaled, textured parts extracted directly from Minecraft's real vanilla mob models. A player can simultaneously wear, for example, **Wolf Head + Cow Torso + Enderman Left Arm + Ender Dragon Right Arm & Legs + Axolotl Tail**, receiving the combined stat modifiers and mismatched visual anatomy of every active graft.
 
 On top of standard grafting, the mod includes:
-- **46 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
+- **54 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
 - **Chimera Field Manual** (`biosplice_chimera:chimera_manual`) — an in-game visual reference book styled after BioSplice's Lab Manual. Each genome card shows your discovery status (ACTIVE in which slots, spliced before, or dimmed "not yet spliced"), with spliced counts per category and overall. Slot effects sit in an aligned, striped column with your active slots highlighted. Long effects wrap onto a second line, cards grow with their text, and each page holds as many cards as fit. The mouse wheel, arrow keys and Page Up/Down turn pages. Discovery comes from `spliced_history` in the player's Chimera state: every genome ever grafted, including the Ender Dragon. It's backfilled from current grafts and absorbed history for saves created before it existed.
 - **Dark Ooze** — a rare, secret-tier curse mechanic with permanent corruption, passive graft overwrites, an absorbed-form Walkers morph menu (`J`), multi-stage engulfing transformation animations, and a Creative-only purge serum.
 
@@ -49,7 +49,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 | ID / Key | Description |
 |---|---|
 | `biosplice_chimera:chimera_station` | Crafting & grafting station block (2-row 7-slot UI). |
-| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 46 genomes by category. |
+| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 54 genomes by category. |
 | `biosplice_chimera:dragon_egg_vial` | Decaying Ender Dragon DNA vial (swabbed from a placed Dragon Egg). |
 | `biosplice_chimera:dragon_breath_vial` | Permanent 100%-potency Ender Dragon DNA vial (`minecraft:dragon_breath + biosplice:empty_vial`). |
 | `biosplice_chimera:dark_ooze_vial` | Secret curse vial (`slime_ball + soul_sand + nether_star`, stacks to 16). |
@@ -59,7 +59,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 
 ---
 
-## 3. Complete Catalog of All 46 Genomes
+## 3. Complete Catalog of All 54 Genomes
 
 The original 32 genomes only have benefits. Genomes added since (Mule, Trader Llama, Ocelot, Sheep, Mooshroom, Goat, Cave Spider, Glow Squid and all of Undead) have a benefit **and** a drawback in every slot, written as "benefit / drawback". A "-" means the mob has no such body part, so Station and Graft Needle don't offer that slot.
 
@@ -132,7 +132,7 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 
 \* *Cow Torso strips the secondary udder cube cleanly — see Section 6.*
 
-### Undead (6 Genomes)
+### Undead (14 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Zombie** | `biosplice:bio_swab` | Undead ignore you / burns in sunlight without a helmet | +3 hearts / undead healing | +1 melee dmg / -5% atk speed | +12% KB resist / -3% speed | - | Head/Torso/Arms/Legs: Replace |
@@ -141,6 +141,14 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Zombie Villager** | `biosplice:bio_swab` | Undead ignore you / Villagers charge a quarter more | +2 hearts / undead healing | +0.75 dmg / -4% atk speed | +8% KB resist / -2% speed | - | Head/Torso/Arms/Legs: Replace, with plains clothes |
 | **Zombified Piglin** | `biosplice:bio_swab` | Zombified Piglins never gang up on you / -5% speed | Fire Resistance / -1 heart | +1 dmg / -4% atk speed | +4% speed, -10% burn time / -5% KB resist | - | Head/Torso/Arms/Legs: Replace |
 | **Giant** | `biosplice:bio_swab` on a summoned Giant, or the BioSplice Creative Tab | +1 reach / -10% atk speed | +5 hearts / -10% speed | +1.5 dmg, +0.5 reach / -8% atk speed | +0.4 step height / -5% speed | - | Head/Torso/Arms/Legs: Replace, bulkier than a Zombie's |
+| **Skeleton** | `biosplice:bio_swab` | Undead ignore you / burns in sunlight without a helmet | -20% projectile dmg taken / -2 hearts | +15% arrow dmg / -0.4 melee dmg | +4% speed / -0.5 heart | - | Head/Torso/Arms/Legs: Replace |
+| **Stray** | `biosplice:bio_swab` | Cold immunity / burns in sunlight without a helmet | -20% projectile dmg taken / +40% burn time | Slowness on hit / -0.25 melee dmg | +4% speed, +4% speed on snow / -0.5 heart | - | Head/Torso/Arms/Legs: Replace, with the ragged outer layer |
+| **Bogged** | `biosplice:bio_swab` | Poison immunity / burns in sunlight without a helmet | Poison spores when hurt / -2 hearts | Poison on hit / -0.25 melee dmg | +10% terrain speed / -0.5 heart | - | Head/Torso/Arms/Legs: Replace, with mushrooms and the mossy outer layer |
+| **Parched** | `biosplice:bio_swab` | -30% burn time / -1 heart | -20% projectile dmg taken / water and rain hurt you | Weakness on hit / -0.25 melee dmg | +4% speed on sand / -0.5 heart | - | Head/Torso/Arms/Legs: Replace |
+| **Wither Skeleton** | `biosplice:bio_swab` | Wither immunity / Piglins attack you | Fire Resistance / -2 hearts | Wither on hit / -5% atk speed | +4% speed, +0.2 step height / -0.5 heart | - | Head/Torso/Arms/Legs: Replace |
+| **Skeleton Horse** | `biosplice:bio_swab` | Undead ignore you / -1 heart | Water Breathing, Saddle slot / -1.5 hearts | +0.3 knockback / -0.25 melee dmg | +8% speed / -0.5 heart | +3 safe fall / -5% KB resist | Head/Torso/Arms/Legs: Replace; Tail: Additive (Geo stub, the vanilla tail is invisible) |
+| **Zombie Horse** | `biosplice:bio_swab` | Undead ignore you / burns in sunlight without a helmet | +2.5 hearts, Saddle slot / Instant Health harms you, Harming heals | +0.3 knockback / -4% atk speed | +12% jump power / -2% speed | +15% KB resist / -3% speed | Head/Torso/Arms/Legs: Replace; Tail: Additive (tail) |
+| **Camel Husk** | `biosplice:bio_swab` | +0.6 step height / -5% speed | +2 hearts, Saddle slot / Instant Health harms you, Harming heals | +0.3 knockback / -4% atk speed | +0.3 step height / -2% speed | +3 safe fall / -3% speed | Head/Torso/Arms/Legs: Replace; Tail: Additive (tail) |
 
 ### Special (2 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
@@ -174,7 +182,7 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 - **Morphed Form (`ChimeraMobOozeLayer`):** While transformed into an absorbed mob via Walkers, a matching translucent dark slime shell wraps the morphed creature's rendered model so the corruption remains visible across forms.
 
 ### Absorbed Forms Menu (`J`) & 3-Stage Morph Animation
-Every Walkers-morphable genome a player has ever grafted (all 39 non-Dragon craftable genomes) is recorded in `absorbedHistory`.
+Every Walkers-morphable genome a player has ever grafted (all but the Ender Dragon and the Giant) is recorded in `absorbedHistory`.
 - Pressing **`J`** opens **`ChimeraOozeMorphScreen`** (styled after the Chimera Manual), pinning **"Human (Unmorph)"** at the top followed by cards for every absorbed genome.
 - **Morph-In (`2.50s` / 50 ticks, costs +5 Corruption):**
   1. **Stage 1 (`0–30%`, `0.00–0.75s`) — Seeping:** Slime squish + honey slide audio, swirling `PORTAL`/`SQUID_INK` particles, dark ooze sweeps upward across limbs, subtle spine hunch & limb shudder (`ChimeraPlayerModelMixin`).
@@ -233,12 +241,19 @@ All of these are decided on the server and work the same in multiplayer. None of
 - **Worse trades (Zombie Villager Head, drawback):** Villagers add a quarter of the base price, at least one item and at most a full stack. Only you see the higher price.
 - **Fire Resistance (Zombified Piglin Torso):** the vanilla effect, for as long as you wear the graft.
 - **Speed on land (Glow Squid, Drowned):** this penalty is lifted while you are in water.
+- **Slowness, weakness and wither on hit (Stray, Parched and Wither Skeleton Arms):** same rules as poison on hit, 3 s per grafted arm.
+- **Poison and wither immunity (Bogged and Wither Skeleton Head):** the effect ends when the graft goes in and can't be applied again.
+- **Poison spores (Bogged Torso):** whoever hurts you from within 6 blocks is poisoned for 4 s. 10 s cooldown, like the ink burst.
+- **Projectile damage taken, arrow damage dealt (Skeleton, Stray, Parched):** a percentage of the damage before armor. Arrow damage covers any arrow you shoot, from a bow or a crossbow, but not tridents.
+- **Water and rain hurt you (Parched Torso, drawback):** half a heart per second.
+- **Piglins attack you (Wither Skeleton Head, drawback):** adult Piglins within 16 blocks that see you get angry, whatever armor you wear.
+- **Speed on snow or sand (Stray and Parched Legs):** goes by the block under you and lasts through a jump.
 
 ---
 
 ## 6. Known Limitations, Architecture & Quirks
 
-1. **Minimal-Mixin Architecture:** The mod uses five small mixins. `ChimeraPlayerModelMixin` (client) hides replaced vanilla player limbs (+ 2nd-layer clothing overlays) and applies morph-transition shudder. `LivingEntityDragonGlideMixin` and `FireworkRocketEntityDragonBoostMixin` (common) let Ender Dragon wings glide without an elytra and use firework rockets. `LivingEntityMobTraitsMixin` (common) adds wall climbing, cold immunity, undead truces and undead healing. `VillagerPricesMixin` (common) raises Villager prices. All rendering layers, data sync, block hooks, and attribute reconciliation use standard Fabric APIs.
+1. **Minimal-Mixin Architecture:** The mod uses five small mixins. `ChimeraPlayerModelMixin` (client) hides replaced vanilla player limbs (+ 2nd-layer clothing overlays) and applies morph-transition shudder. `LivingEntityDragonGlideMixin` and `FireworkRocketEntityDragonBoostMixin` (common) let Ender Dragon wings glide without an elytra and use firework rockets. `LivingEntityMobTraitsMixin` (common) adds wall climbing, immunities, truces, undead healing and the damage percentages. `VillagerPricesMixin` (common) raises Villager prices. All rendering layers, data sync, block hooks, and attribute reconciliation use standard Fabric APIs.
 2. **Cow Torso Udder Fix & Proactive Model Audit:**
    - Vanilla `ModelLayers.COW`'s `/body` `ModelPart` contains two cubes directly (no child part): `/body[0]` (`12×18×10` main hide) and `/body[1]` (`4×6×1` pink udder at `z:-8..-7`).
    - `VanillaMobPartCache.keepOnlyFirstCube(...)` reconstructs a clean `ModelPart` containing only `/body[0]` using MC 26.3's public `ModelPart.visit(...)` + `new ModelPart(cubes, Map.of())` (zero reflection), removing the box that stuck out of humanoid torsos. The udder that is also painted on the hide texture (Cow and Mooshroom) is still visible as a flat patch.

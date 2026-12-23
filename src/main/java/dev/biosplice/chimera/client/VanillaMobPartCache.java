@@ -150,6 +150,16 @@ public final class VanillaMobPartCache {
     private static final Identifier TEX_ZOMBIE_VILLAGER = tex("zombie_villager/zombie_villager.png");
     private static final Identifier TEX_ZOMBIE_VILLAGER_PLAINS = tex("zombie_villager/type/plains.png");
     private static final Identifier TEX_ZOMBIFIED_PIGLIN = tex("piglin/zombified_piglin.png");
+    private static final Identifier TEX_SKELETON = tex("skeleton/skeleton.png");
+    private static final Identifier TEX_STRAY = tex("skeleton/stray.png");
+    private static final Identifier TEX_STRAY_OVERLAY = tex("skeleton/stray_overlay.png");
+    private static final Identifier TEX_BOGGED = tex("skeleton/bogged.png");
+    private static final Identifier TEX_BOGGED_OVERLAY = tex("skeleton/bogged_overlay.png");
+    private static final Identifier TEX_PARCHED = tex("skeleton/parched.png");
+    private static final Identifier TEX_WITHER_SKELETON = tex("skeleton/wither_skeleton.png");
+    private static final Identifier TEX_SKELETON_HORSE = tex("horse/horse_skeleton.png");
+    private static final Identifier TEX_ZOMBIE_HORSE = tex("horse/horse_zombie.png");
+    private static final Identifier TEX_CAMEL_HUSK = tex("camel/camel_husk.png");
     private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
     private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
     private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
@@ -189,7 +199,7 @@ public final class VanillaMobPartCache {
         bake(Genome.CAT, () -> registerCat(context, Genome.CAT, ModelLayers.CAT, TEX_CAT));
         bake(Genome.HORSE, () -> registerEquine(context, Genome.HORSE, ModelLayers.HORSE, TEX_HORSE));
         bake(Genome.DONKEY, () -> registerEquine(context, Genome.DONKEY, ModelLayers.DONKEY, TEX_DONKEY));
-        bake(Genome.CAMEL, () -> registerCamel(context));
+        bake(Genome.CAMEL, () -> registerCamel(context, Genome.CAMEL, TEX_CAMEL));
         bake(Genome.LLAMA, () -> registerLlama(context, Genome.LLAMA, ModelLayers.LLAMA, TEX_LLAMA));
         bake(Genome.COW, () -> registerCow(context, Genome.COW, ModelLayers.COW, TEX_COW));
         bake(Genome.PIG, () -> registerPig(context));
@@ -242,6 +252,26 @@ public final class VanillaMobPartCache {
         bake(Genome.ZOMBIFIED_PIGLIN, () ->
                 registerPlayerSized(context, Genome.ZOMBIFIED_PIGLIN, ModelLayers.ZOMBIFIED_PIGLIN, TEX_ZOMBIFIED_PIGLIN));
         bake(Genome.GIANT, () -> registerGiant(context));
+        bake(Genome.SKELETON, () -> registerPlayerSized(context, Genome.SKELETON, ModelLayers.SKELETON, TEX_SKELETON));
+        bake(Genome.STRAY, () -> {
+            registerPlayerSized(context, Genome.STRAY, ModelLayers.STRAY, TEX_STRAY);
+            putHumanoidOverlay(context, Genome.STRAY, ModelLayers.STRAY_OUTER_LAYER, TEX_STRAY_OVERLAY);
+        });
+        bake(Genome.BOGGED, () -> {
+            registerPlayerSized(context, Genome.BOGGED, ModelLayers.BOGGED, TEX_BOGGED);
+            putHumanoidOverlay(context, Genome.BOGGED, ModelLayers.BOGGED_OUTER_LAYER, TEX_BOGGED_OVERLAY);
+        });
+        bake(Genome.PARCHED, () -> registerPlayerSized(context, Genome.PARCHED, ModelLayers.PARCHED, TEX_PARCHED));
+        bake(Genome.WITHER_SKELETON, () ->
+                registerPlayerSized(context, Genome.WITHER_SKELETON, ModelLayers.WITHER_SKELETON, TEX_WITHER_SKELETON));
+        bake(Genome.SKELETON_HORSE, () -> {
+            registerEquine(context, Genome.SKELETON_HORSE, ModelLayers.SKELETON_HORSE, TEX_SKELETON_HORSE);
+            // Its tail is there in the model but transparent in the texture -> stub tail from ChimeraAttachmentGeometry
+            CACHE.get(Genome.SKELETON_HORSE).remove(BodySlot.TAIL);
+        });
+        bake(Genome.ZOMBIE_HORSE, () -> registerEquine(context, Genome.ZOMBIE_HORSE, ModelLayers.ZOMBIE_HORSE, TEX_ZOMBIE_HORSE));
+        // The Camel Husk is the Camel's model in another skin
+        bake(Genome.CAMEL_HUSK, () -> registerCamel(context, Genome.CAMEL_HUSK, TEX_CAMEL_HUSK));
         try {
             registerSaddles(context);
         } catch (Throwable t) {
@@ -422,16 +452,16 @@ public final class VanillaMobPartCache {
                 buildManual(bakeChild(ctx, layer, "body", "tail"), tex, false, 0.80f, 0.80f, 0.80f, 32f, 0f, 0f, 0f, 11.0f, 4.2f));
     }
 
-    private static void registerCamel(EntityRendererProvider.Context ctx) {
-        put(Genome.CAMEL, BodySlot.HEAD,
-                buildFit(bakeChild(ctx, ModelLayers.CAMEL, "body", "head"), TEX_CAMEL, true,
+    private static void registerCamel(EntityRendererProvider.Context ctx, Genome genome, Identifier tex) {
+        put(genome, BodySlot.HEAD,
+                buildFit(bakeChild(ctx, ModelLayers.CAMEL, "body", "head"), tex, true,
                         9.0f, 9.5f, 10.0f, 0f, 0f, 0f, 0f, -4.5f, -1.5f, true));
-        put(Genome.CAMEL, BodySlot.TORSO,
-                buildFit(hideChildren(bakeChild(ctx, ModelLayers.CAMEL, "body"), "head", "tail"), TEX_CAMEL, true,
+        put(genome, BodySlot.TORSO,
+                buildFit(hideChildren(bakeChild(ctx, ModelLayers.CAMEL, "body"), "head", "tail"), tex, true,
                         8.5f, 12f, 6.0f, 90f, 0f, 0f, 0f, 6.0f, 0f, false));
-        putQuadrupedLimbs(ctx, Genome.CAMEL, ModelLayers.CAMEL, TEX_CAMEL, 0.72f, 0.56f, 0.72f, 0.78f, 0.57f, 0.78f);
-        put(Genome.CAMEL, BodySlot.TAIL,
-                buildManual(bakeChild(ctx, ModelLayers.CAMEL, "body", "tail"), TEX_CAMEL, false, 0.85f, 0.80f, 0.85f, 25f, 0f, 0f, 0f, 11.2f, 3.8f));
+        putQuadrupedLimbs(ctx, genome, ModelLayers.CAMEL, tex, 0.72f, 0.56f, 0.72f, 0.78f, 0.57f, 0.78f);
+        put(genome, BodySlot.TAIL,
+                buildManual(bakeChild(ctx, ModelLayers.CAMEL, "body", "tail"), tex, false, 0.85f, 0.80f, 0.85f, 25f, 0f, 0f, 0f, 11.2f, 3.8f));
     }
 
     private static void registerLlama(

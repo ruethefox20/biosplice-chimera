@@ -107,18 +107,7 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
                     ChimeraState.EMPTY.withGraft(BodySlot.HEAD, new GraftEntry(Genome.GOAT, 0L))
                             .withGraft(BodySlot.LEFT_ARM, new GraftEntry(Genome.CAVE_SPIDER, 0L))
                             .withGraft(BodySlot.TORSO, new GraftEntry(Genome.GLOW_SQUID, 0L))));
-            showGenome(context, Genome.GLOW_SQUID);
-            showGenome(context, Genome.TRADER_LLAMA);
-            showGenome(context, Genome.GOAT);
-            showGenome(context, Genome.CAVE_SPIDER);
-            showGenome(context, Genome.MOOSHROOM);
-            server.runOnServer(srv -> srv.getPlayerList().getPlayers().get(0).setAttached(ChimeraRegistries.CHIMERA_STATE,
-                    ChimeraState.EMPTY.withGraft(BodySlot.HEAD, new GraftEntry(Genome.ZOMBIE, 0L))
-                            .withGraft(BodySlot.LEFT_ARM, new GraftEntry(Genome.HUSK, 0L))));
-            for (Genome zombie : List.of(Genome.ZOMBIE, Genome.HUSK, Genome.DROWNED, Genome.ZOMBIE_VILLAGER,
-                    Genome.ZOMBIFIED_PIGLIN, Genome.GIANT)) {
-                showGenome(context, zombie);
-            }
+            showEveryPage(context);
             context.setScreen(() -> null);
             effectPreviews(context, server);
 
@@ -201,24 +190,29 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
         context.waitTicks(3);
     }
 
-    /** Opens the manual on the page that has the genome. */
-    private static void showGenome(ClientGameTestContext context, Genome genome) {
+    /** Pages through each category like a player would; every genome has to turn up. */
+    private static void showEveryPage(ClientGameTestContext context) {
         List<Genome> all = Arrays.stream(Genome.values()).filter(Genome::isCraftableGenome).toList();
         List<Genome.Category> categories = all.stream().map(Genome::category).distinct().sorted().toList();
+        java.util.Set<Genome> seen = java.util.EnumSet.noneOf(Genome.class);
         context.setScreen(ChimeraManualScreen::new);
         context.waitTicks(2);
-        clickSidebar(context, categories.indexOf(genome.category()), categories.size());
-        for (int page = 0; page < all.size() && !isVisible(context, genome); page++) {
-            context.getInput().pressKey(InputConstants.KEY_PAGEDOWN);
-            context.waitTicks(1);
+        for (Genome.Category category : categories) {
+            clickSidebar(context, categories.indexOf(category), categories.size());
+            List<Genome> page = visible(context);
+            for (int number = 1; seen.addAll(page); number++) {
+                context.waitTicks(2);
+                context.takeScreenshot("ui_field_manual_" + category.name().toLowerCase(java.util.Locale.ROOT) + "_p" + number);
+                context.getInput().pressKey(InputConstants.KEY_PAGEDOWN);
+                context.waitTicks(1);
+                page = visible(context);
+            }
         }
-        check(isVisible(context, genome), genome + " is reachable by paging");
-        context.waitTicks(3);
-        context.takeScreenshot("ui_field_manual_" + genome.getSerializedName());
+        check(seen.containsAll(all), "all " + all.size() + " genomes are reachable by category and paging");
     }
 
-    private static boolean isVisible(ClientGameTestContext context, Genome genome) {
-        return context.computeOnClient(mc -> ((ChimeraManualScreen) mc.gui.screen()).visibleGenomes().contains(genome));
+    private static List<Genome> visible(ClientGameTestContext context) {
+        return context.computeOnClient(mc -> ((ChimeraManualScreen) mc.gui.screen()).visibleGenomes());
     }
 
     /** Every effect of every genome is shown in full, on a page it fits on. */

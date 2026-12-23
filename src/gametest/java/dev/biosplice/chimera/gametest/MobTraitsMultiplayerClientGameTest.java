@@ -1,37 +1,22 @@
 package dev.biosplice.chimera.gametest;
 
-import com.mojang.authlib.GameProfile;
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.client.ClientHeadAbilities;
 import dev.biosplice.chimera.graft.Genome;
 import dev.biosplice.chimera.graft.GoatCharge;
+import dev.biosplice.chimera.graft.HitEffects;
 import dev.biosplice.chimera.graft.MobTraits;
 import dev.biosplice.chimera.graft.Trait;
 import dev.biosplice.chimera.network.HeadAbilityPayload;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.EquipmentType;
-import dev.biosplice.chimera.state.GraftEntry;
 import dev.tocraft.walkers.api.PlayerShape;
-import io.netty.channel.embedded.EmbeddedChannel;
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
-import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.CameraType;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -44,64 +29,26 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Properties;
-import java.util.UUID;
 
-/**
- * The all-mob genome mechanics on a real dedicated server with a client connected over the network, plus a second
- * player on the server. What matters is always read from the server's side; the client only presses keys.
- */
-public final class MobTraitsMultiplayerClientGameTest implements FabricClientGameTest {
-    /** Superflat floor surface in the test world, found at start. */
-    private int floor;
-    private ClientGameTestContext context;
-    private TestDedicatedServerContext server;
-
+/** The mechanics of the first two batches: farm animals, spiders and squid, then the zombies. */
+public final class MobTraitsMultiplayerClientGameTest extends MultiplayerGameTest {
     @Override
-    public void runTest(ClientGameTestContext context) {
-        this.context = context;
-        Properties properties = new Properties();
-        properties.setProperty("allow-flight", "false"); // the server must accept wall climbing without this
-        try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties);
-             TestDedicatedServerConnection connection = server.connect()) {
-            this.server = server;
-            connection.waitForChunksRender();
-            check(server.computeOnServer(MinecraftServer::isDedicatedServer), "running against a dedicated server");
-            server.runCommand("time set noon");
-            server.runCommand("weather clear");
-            server.runCommand("gamerule spawn_mobs false");
-            server.runCommand("gamerule natural_health_regeneration false");
-            server.runCommand("gamemode survival @a");
-            this.floor = server.computeOnServer(srv -> player(srv).getBlockY());
-            context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-
-            ServerPlayer other = server.computeOnServer(this::joinSecondPlayer);
-            try {
-                poison(other);
-                wallClimb();
-                charge(other);
-                inkBurst(other);
-                conspicuous();
-                coldRegenerationAndLandSpeed();
-                muleSaddle();
-                undeadTruce(other);
-                zombifiedPiglinTruce();
-                sunlight();
-                undeadHealingHungerAndFire(other);
-                worseTrades(other);
-            } finally {
-                server.runOnServer(srv -> srv.getPlayerList().remove(other));
-            }
-        }
-        if (!FAILURES.isEmpty()) {
-            throw new AssertionError(FAILURES.size() + " checks failed: " + String.join("; ", FAILURES));
-        }
+    protected void runChecks(ServerPlayer other) {
+        poison(other);
+        wallClimb();
+        charge(other);
+        inkBurst(other);
+        conspicuous();
+        coldRegenerationAndLandSpeed();
+        muleSaddle();
+        undeadTruce(other);
+        zombifiedPiglinTruce();
+        sunlight();
+        undeadHealingHungerAndFire(other);
+        worseTrades(other);
     }
 
     // --- Poison ------------------------------------------------------------------------------------------------
@@ -116,7 +63,7 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
         context.getInput().pressKey(options -> options.keyAttack);
         context.waitTicks(4);
         int both = server.computeOnServer(srv -> poisonTicks(cow));
-        check(both > MobTraits.POISON_TICKS && both <= 2 * MobTraits.POISON_TICKS,
+        check(both > HitEffects.POISON.ticks() && both <= 2 * HitEffects.POISON.ticks(),
                 "attack over the network poisons for both arms' time (" + both + " ticks left)");
 
         server.runOnServer(srv -> {
@@ -124,7 +71,7 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
             Mob target = create(srv, EntityTypes.COW, 3.5, 2.5, true);
             setGrafts(p, Genome.CAVE_SPIDER, BodySlot.RIGHT_ARM);
             p.attack(target);
-            check(poisonTicks(target) == MobTraits.POISON_TICKS, "one arm poisons for half the time");
+            check(poisonTicks(target) == HitEffects.POISON.ticks(), "one arm poisons for half the time");
 
             Mob pricked = create(srv, EntityTypes.COW, 5.5, 2.5, true);
             pricked.hurtServer(p.level(), p.damageSources().thorns(p), 2f);
@@ -161,10 +108,6 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
             check(isHurt(spared) && poisonTicks(spared) == 0, "no poison while morphed");
             PlayerShape.updateShapes(p, null);
         });
-    }
-
-    private static boolean isHurt(LivingEntity e) {
-        return e.getHealth() < e.getMaxHealth();
     }
 
     private static int poisonTicks(LivingEntity e) {
@@ -305,11 +248,6 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
             check(p.getDeltaMovement().equals(before), "no charge without ground under the feet");
             p.setOnGround(true);
         });
-    }
-
-    private void pressAbility() {
-        context.getInput().pressKey(options -> Arrays.stream(options.keyMappings)
-                .filter(k -> k.getName().equals("key.biosplice_chimera.dragon_breath")).findFirst().orElseThrow());
     }
 
     // --- Ink burst ---------------------------------------------------------------------------------------------
@@ -466,20 +404,6 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
         }
     }
 
-    /** Keeps mobs where they are without switching off their AI. */
-    private void rooted(Mob... mobs) {
-        server.runOnServer(srv -> {
-            for (Mob mob : mobs) {
-                mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
-            }
-        });
-    }
-
-    /** @param who null for the client's player */
-    private boolean targets(Mob mob, ServerPlayer who) {
-        return server.computeOnServer(srv -> mob.getTarget() == (who == null ? player(srv) : who));
-    }
-
     // --- Zombies: sunlight, healing, hunger, fire --------------------------------------------------------------
 
     private void sunlight() {
@@ -503,16 +427,6 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
         server.runCommand("time set midnight");
         check(!burnsWithin(150), "no burning at night");
         server.runCommand("time set noon");
-    }
-
-    private boolean burnsWithin(int ticks) {
-        for (int i = 0; i < ticks; i += 5) {
-            context.waitTicks(5);
-            if (server.computeOnServer(srv -> player(srv).isOnFire())) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private void undeadHealingHungerAndFire(ServerPlayer other) {
@@ -541,7 +455,7 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
             check(!other.hasEffect(MobEffects.HUNGER), "PvP off: Husk Arms do nothing to other players");
             srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack(), "gamerule pvp true");
             p.attack(other);
-            check(other.hasEffect(MobEffects.HUNGER) && other.getEffect(MobEffects.HUNGER).getDuration() == 2 * MobTraits.HUNGER_TICKS,
+            check(other.hasEffect(MobEffects.HUNGER) && other.getEffect(MobEffects.HUNGER).getDuration() == 2 * HitEffects.HUNGER.ticks(),
                     "PvP on: Husk Arms make other players hungry, longer with both");
             other.removeAllEffects();
             other.snapTo(30.5, floor, 30.5);
@@ -593,84 +507,5 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
         server.runOnServer(srv -> player(srv).closeContainer());
         context.waitTicks(3);
         return prices;
-    }
-
-    // --- Helpers -----------------------------------------------------------------------------------------------
-
-    /** The connected client's player; the second one is always added later. */
-    private static ServerPlayer player(MinecraftServer srv) {
-        return srv.getPlayerList().getPlayers().getFirst();
-    }
-
-    /** A second survival player without a client behind it: placed by the server like any joining player. */
-    private ServerPlayer joinSecondPlayer(MinecraftServer srv) {
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "second_player"), false);
-        ServerPlayer second = new ServerPlayer(srv, srv.overworld(), cookie.gameProfile(), cookie.clientInformation());
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        srv.getPlayerList().placeNewPlayer(connection, second, cookie);
-        // Players take no damage until their client reports that it has loaded
-        second.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
-        second.setGameMode(GameType.SURVIVAL);
-        second.snapTo(30.5, floor, 30.5);
-        return second;
-    }
-
-    private void clear() {
-        server.runCommand("kill @e[type=!minecraft:player]");
-        server.runOnServer(srv -> {
-            ServerPlayer p = player(srv);
-            p.setAttached(ChimeraRegistries.CHIMERA_STATE, ChimeraState.EMPTY);
-            p.removeAllEffects();
-            p.setHealth(p.getMaxHealth());
-            p.getInventory().clearContent();
-        });
-        context.waitTicks(3);
-    }
-
-    private void graft(Genome genome, BodySlot... slots) {
-        server.runOnServer(srv -> setGrafts(player(srv), genome, slots));
-        context.waitTicks(3);
-    }
-
-    private static void setGrafts(ServerPlayer player, Genome genome, BodySlot... slots) {
-        ChimeraState state = ChimeraState.EMPTY;
-        for (BodySlot slot : slots) {
-            state = state.withGraft(slot, new GraftEntry(genome, 0L, GraftEntry.MAX_POTENCY));
-        }
-        player.setAttached(ChimeraRegistries.CHIMERA_STATE, state);
-    }
-
-    private void facePosition(double x, double z, float yaw) {
-        server.runOnServer(srv -> {
-            ServerPlayer p = player(srv);
-            p.teleportTo(srv.overworld(), x, floor, z, java.util.Set.of(), yaw, 10f, true);
-            p.fallDistance = 0;
-        });
-        context.waitTicks(5);
-    }
-
-    private Mob spawn(EntityType<? extends Mob> type, double x, double z, boolean noAi) {
-        return server.computeOnServer(srv -> create(srv, type, x, z, noAi));
-    }
-
-    private Mob create(MinecraftServer srv, EntityType<? extends Mob> type, double x, double z, boolean noAi) {
-        ServerLevel level = srv.overworld();
-        Mob mob = type.create(level, EntitySpawnReason.COMMAND);
-        mob.snapTo(x, floor, z);
-        mob.setNoAi(noAi);
-        mob.setPersistenceRequired();
-        level.addFreshEntity(mob);
-        return mob;
-    }
-
-    private static final List<String> FAILURES = new ArrayList<>();
-
-    /** Collects failures so that one run shows all of them; {@link #runTest} fails at the end. */
-    private static void check(boolean ok, String what) {
-        if (!ok) {
-            FAILURES.add(what);
-        }
-        System.out.println("[MobTraitsTest] " + (ok ? "PASS: " : "FAILED: ") + what);
     }
 }

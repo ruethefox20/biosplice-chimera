@@ -1,5 +1,7 @@
 package dev.biosplice.chimera.graft;
 
+import dev.biosplice.chimera.ChimeraRegistries;
+import dev.biosplice.chimera.compat.ChimeraGuard;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.GraftEntry;
@@ -8,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -63,6 +66,30 @@ public final class ChimeraEffects {
             out.addAll(GenomeDefinitions.get(e.getValue().genome()).traits(e.getKey()));
         }
         return out;
+    }
+
+    /** How many of the current grafts have the trait. */
+    public static int count(ChimeraState state, Trait trait) {
+        int count = 0;
+        for (Map.Entry<BodySlot, GraftEntry> e : state.grafts().entrySet()) {
+            if (has(e.getKey(), e.getValue().genome(), trait)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** Sum of a stat over all grafts, scaled with their potency; 0 while morphed. */
+    public static double total(Player player, Stat stat) {
+        double total = 0.0;
+        for (Map.Entry<BodySlot, GraftEntry> e : ChimeraRegistries.getState(player).grafts().entrySet()) {
+            for (Mod mod : modifiers(e.getKey(), e.getValue().genome())) {
+                if (mod.stat() == stat) {
+                    total += mod.amount() * e.getValue().potencyMultiplier();
+                }
+            }
+        }
+        return total == 0.0 || ChimeraGuard.isSuppressed(player) ? 0.0 : total;
     }
 
     public static Component effectText(BodySlot slot, Genome genome) {
