@@ -604,6 +604,9 @@ public final class ChimeraEffectHandler {
                 if (traits.contains(Trait.WATER_BREATHING)) {
                     player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 60, 0, true, false, true));
                 }
+                if (traits.contains(Trait.FIRE_RESISTANCE)) {
+                    player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, true));
+                }
                 if (traits.contains(Trait.NIGHT_VISION)) {
                     // >200 ticks so the night-vision fade-out flicker never shows while refreshed
                     player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));

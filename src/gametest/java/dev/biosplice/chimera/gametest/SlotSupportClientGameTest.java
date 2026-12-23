@@ -31,7 +31,7 @@ import java.util.Map;
 
 /**
  * A slot the mob has no part for is refused by the server (Station and Graft Needle) without using anything up.
- * No current genome lacks a slot, so the test temporarily takes the Tail away from Wolf.
+ * Checked with a Zombie, which has no Tail, and with a Wolf whose Tail the test takes away for the full round trip.
  */
 public final class SlotSupportClientGameTest implements FabricClientGameTest {
     @Override
@@ -47,6 +47,10 @@ public final class SlotSupportClientGameTest implements FabricClientGameTest {
 
             server.runOnServer(srv -> {
                 ServerPlayer p = player(srv);
+                p.setItemInHand(InteractionHand.MAIN_HAND, FilledGraftNeedleItem.create(Genome.ZOMBIE, null));
+                NeedleInjection.handle(p, InteractionHand.MAIN_HAND, BodySlot.TAIL);
+                check(state(p).isEmpty() && FilledGraftNeedleItem.genomeOf(p.getMainHandItem()) == Genome.ZOMBIE,
+                        "needle: a Zombie has no Tail to graft");
                 p.setItemInHand(InteractionHand.MAIN_HAND, FilledGraftNeedleItem.create(Genome.WOLF, null));
                 NeedleInjection.handle(p, InteractionHand.MAIN_HAND, BodySlot.TAIL);
                 check(state(p).isEmpty() && FilledGraftNeedleItem.genomeOf(p.getMainHandItem()) == Genome.WOLF,

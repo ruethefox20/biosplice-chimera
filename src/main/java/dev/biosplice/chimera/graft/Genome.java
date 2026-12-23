@@ -67,7 +67,15 @@ public enum Genome implements StringRepresentable {
     MOOSHROOM("mooshroom", "Mooshroom", "MSH", 0xFFE0484E, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Mooshroom)"),
     GOAT("goat", "Goat", "GOT", 0xFFD9D2C3, Category.AGILE_LAND, "biosplice:bio_swab", "Bio-Swab (Goat)"),
     CAVE_SPIDER("cave_spider", "Cave Spider", "CSP", 0xFF35A7B5, Category.AMBUSHER, "biosplice:bio_swab", "Bio-Swab (Cave Spider)"),
-    GLOW_SQUID("glow_squid", "Glow Squid", "GSQ", 0xFF39C6B0, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Glow Squid)");
+    GLOW_SQUID("glow_squid", "Glow Squid", "GSQ", 0xFF39C6B0, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Glow Squid)"),
+
+    // Batch 2: zombies. None of them has a tail.
+    ZOMBIE("zombie", "Zombie", "ZMB", 0xFF6FA84F, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Zombie)"),
+    HUSK("husk", "Husk", "HSK", 0xFFC9A96E, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Husk)"),
+    DROWNED("drowned", "Drowned", "DRW", 0xFF4FB3A8, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Drowned)"),
+    ZOMBIE_VILLAGER("zombie_villager", "Zombie Villager", "ZVL", 0xFF9BB57A, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Zombie Villager)"),
+    ZOMBIFIED_PIGLIN("zombified_piglin", "Zombified Piglin", "ZPG", 0xFFE59A93, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Zombified Piglin)"),
+    GIANT("giant", "Giant", "GNT", 0xFF58B368, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Giant)");
 
     public enum Category {
         FLIER("Flier"),
@@ -181,9 +189,9 @@ public enum Genome implements StringRepresentable {
         return !isOozeGenome();
     }
 
-    /** True if this genome can be absorbed into Walkers morph history (excludes Ooze overwrites & Ender Dragon). */
+    /** True if this genome can be absorbed into Walkers morph history (excludes Ooze overwrites, Ender Dragon & Giant). */
     public boolean isWalkersMorphable() {
-        return !isOozeGenome() && this != ENDER_DRAGON;
+        return !isOozeGenome() && this != ENDER_DRAGON && this != GIANT;
     }
 
     public static Genome byName(String name) {

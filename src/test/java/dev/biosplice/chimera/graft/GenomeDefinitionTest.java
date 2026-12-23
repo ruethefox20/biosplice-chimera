@@ -80,6 +80,20 @@ class GenomeDefinitionTest {
         }
     }
 
+    private static final java.util.Set<Trait> DRAWBACKS =
+            java.util.EnumSet.of(Trait.CONSPICUOUS, Trait.SUN_BURN, Trait.UNDEAD_HEALING, Trait.WORSE_TRADES);
+
+    @Test
+    void zombiesHaveNoTail() {
+        for (Genome g : List.of(Genome.ZOMBIE, Genome.HUSK, Genome.DROWNED, Genome.ZOMBIE_VILLAGER, Genome.ZOMBIFIED_PIGLIN, Genome.GIANT)) {
+            for (BodySlot slot : BodySlot.values()) {
+                assertEquals(slot != BodySlot.TAIL, ChimeraEffects.supports(slot, g), g + " " + slot);
+            }
+        }
+        assertFalse(Genome.GIANT.isWalkersMorphable());
+        assertTrue(Genome.ZOMBIE.isWalkersMorphable());
+    }
+
     @Test
     void newGenomesHaveABenefitAndADrawbackInEverySlot() {
         for (Genome g : List.of(Genome.values()).subList(34, Genome.values().length)) {
@@ -89,8 +103,8 @@ class GenomeDefinitionTest {
                 }
                 List<ChimeraEffects.Mod> mods = ChimeraEffects.modifiers(slot, g);
                 List<Trait> traits = GenomeDefinitions.get(g).traits(slot);
-                boolean drawback = traits.contains(Trait.CONSPICUOUS) || mods.stream().anyMatch(m -> isHarmful(m));
-                boolean benefit = traits.stream().anyMatch(t -> t != Trait.CONSPICUOUS) || mods.stream().anyMatch(m -> !isHarmful(m));
+                boolean drawback = traits.stream().anyMatch(DRAWBACKS::contains) || mods.stream().anyMatch(m -> isHarmful(m));
+                boolean benefit = traits.stream().anyMatch(t -> !DRAWBACKS.contains(t)) || mods.stream().anyMatch(m -> !isHarmful(m));
                 assertTrue(benefit, "no benefit: " + g + " " + slot);
                 assertTrue(drawback, "no drawback: " + g + " " + slot);
                 // Penalties on these do nothing: the player already has the minimum
@@ -115,6 +129,7 @@ class GenomeDefinitionTest {
         }
         assertEquals("poison on hit, -0.25 melee dmg (per arm)", ChimeraEffects.describe(BodySlot.LEFT_ARM, Genome.CAVE_SPIDER));
         assertEquals("wall climb with both legs, -0.5 heart (per leg)", ChimeraEffects.describe(BodySlot.LEFT_LEG, Genome.CAVE_SPIDER));
+        assertEquals("undead ignore you, burns in sunlight without a helmet", ChimeraEffects.describe(BodySlot.HEAD, Genome.ZOMBIE));
         assertEquals("ink burst when hurt, -4% speed on land", ChimeraEffects.describe(BodySlot.TORSO, Genome.GLOW_SQUID));
     }
 

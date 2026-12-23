@@ -38,6 +38,8 @@ import static dev.biosplice.chimera.graft.Trait.DRAGON_BREATH;
 import static dev.biosplice.chimera.graft.Trait.DRAGON_WINGS;
 import static dev.biosplice.chimera.graft.Trait.ECHOLOCATION;
 import static dev.biosplice.chimera.graft.Trait.FED_REGENERATION;
+import static dev.biosplice.chimera.graft.Trait.FIRE_RESISTANCE;
+import static dev.biosplice.chimera.graft.Trait.HUNGER_HIT;
 import static dev.biosplice.chimera.graft.Trait.INK_BURST;
 import static dev.biosplice.chimera.graft.Trait.NIGHT_VISION;
 import static dev.biosplice.chimera.graft.Trait.OOZE_BLINDNESS;
@@ -45,8 +47,13 @@ import static dev.biosplice.chimera.graft.Trait.POISON_HIT;
 import static dev.biosplice.chimera.graft.Trait.RAM_CHARGE;
 import static dev.biosplice.chimera.graft.Trait.SADDLEABLE;
 import static dev.biosplice.chimera.graft.Trait.SNEAK_SLOW_FALL;
+import static dev.biosplice.chimera.graft.Trait.SUN_BURN;
+import static dev.biosplice.chimera.graft.Trait.UNDEAD_HEALING;
+import static dev.biosplice.chimera.graft.Trait.UNDEAD_TRUCE;
 import static dev.biosplice.chimera.graft.Trait.WALL_CLIMB;
 import static dev.biosplice.chimera.graft.Trait.WATER_BREATHING;
+import static dev.biosplice.chimera.graft.Trait.WORSE_TRADES;
+import static dev.biosplice.chimera.graft.Trait.ZOMBIFIED_PIGLIN_TRUCE;
 
 /**
  * The effect table: what every genome does, one entry each. Arm and leg values are per limb.
@@ -326,6 +333,38 @@ public final class GenomeDefinitions {
                 .row(ARM, SUBMERGED_MINING.of(0.35), ATTACK_DAMAGE.of(-0.25))
                 .row(LEG, SWIM.of(0.17), LAND_SPEED.of(-0.02))
                 .row(TAIL, SWIM.of(0.35), LAND_SPEED.of(-0.03)));
+
+        // --- Batch 2: zombies. No Tail row: Station and Graft Needle don't offer that slot for them. ---
+        define(Genome.ZOMBIE, GenomeDefinition.builder(0xFF2F8F8F)
+                .row(HEAD, UNDEAD_TRUCE, SUN_BURN)
+                .row(TORSO, MAX_HEALTH.of(6.0), UNDEAD_HEALING)
+                .row(ARM, ATTACK_DAMAGE.of(1.0), ATTACK_SPEED.of(-0.05))
+                .row(LEG, KB_RESIST.of(0.12), MOVE_SPEED.of(-0.03)));
+        define(Genome.HUSK, GenomeDefinition.builder(0xFF7A6242)
+                .row(HEAD, UNDEAD_TRUCE, MOVE_SPEED.of(-0.05))
+                .row(TORSO, MAX_HEALTH.of(4.0), BURN_TIME.of(-0.3), UNDEAD_HEALING)
+                .row(ARM, HUNGER_HIT, ATTACK_SPEED.of(-0.05))
+                .row(LEG, TERRAIN_SPEED.of(0.1), MOVE_SPEED.of(-0.03)));
+        define(Genome.DROWNED, GenomeDefinition.builder(0xFF8FF1D7)
+                .row(HEAD, WATER_BREATHING, SUN_BURN)
+                .row(TORSO, SWIM.of(0.15), LAND_SPEED.of(-0.04))
+                .row(ARM, SUBMERGED_MINING.of(0.35), ATTACK_SPEED.of(-0.04))
+                .row(LEG, SWIM.of(0.17), LAND_SPEED.of(-0.03)));
+        define(Genome.ZOMBIE_VILLAGER, GenomeDefinition.builder(0xFF6B4A3A)
+                .row(HEAD, UNDEAD_TRUCE, WORSE_TRADES)
+                .row(TORSO, MAX_HEALTH.of(4.0), UNDEAD_HEALING)
+                .row(ARM, ATTACK_DAMAGE.of(0.75), ATTACK_SPEED.of(-0.04))
+                .row(LEG, KB_RESIST.of(0.08), MOVE_SPEED.of(-0.02)));
+        define(Genome.ZOMBIFIED_PIGLIN, GenomeDefinition.builder(0xFF6E8F4E)
+                .row(HEAD, ZOMBIFIED_PIGLIN_TRUCE, MOVE_SPEED.of(-0.05))
+                .row(TORSO, FIRE_RESISTANCE, MAX_HEALTH.of(-2.0))
+                .row(ARM, ATTACK_DAMAGE.of(1.0), ATTACK_SPEED.of(-0.04))
+                .row(LEG, MOVE_SPEED.of(0.04), BURN_TIME.of(-0.1), KB_RESIST.of(-0.05)));
+        define(Genome.GIANT, GenomeDefinition.builder(0xFF2F6F8F)
+                .row(HEAD, REACH.of(1.0), ATTACK_SPEED.of(-0.1))
+                .row(TORSO, MAX_HEALTH.of(10.0), MOVE_SPEED.of(-0.1))
+                .row(ARM, ATTACK_DAMAGE.of(1.5), REACH.of(0.5), ATTACK_SPEED.of(-0.08))
+                .row(LEG, STEP_HEIGHT.of(0.4), MOVE_SPEED.of(-0.05)));
 
         for (Genome genome : Genome.values()) {
             if (!BY_GENOME.containsKey(genome)) {

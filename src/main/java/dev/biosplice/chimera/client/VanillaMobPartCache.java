@@ -143,6 +143,13 @@ public final class VanillaMobPartCache {
     private static final Identifier TEX_GOAT = tex("goat/goat.png");
     private static final Identifier TEX_CAVE_SPIDER = tex("spider/cave_spider.png");
     private static final Identifier TEX_GLOW_SQUID = tex("squid/glow_squid.png");
+    private static final Identifier TEX_ZOMBIE = tex("zombie/zombie.png");
+    private static final Identifier TEX_HUSK = tex("zombie/husk.png");
+    private static final Identifier TEX_DROWNED = tex("zombie/drowned.png");
+    private static final Identifier TEX_DROWNED_OUTER = tex("zombie/drowned_outer_layer.png");
+    private static final Identifier TEX_ZOMBIE_VILLAGER = tex("zombie_villager/zombie_villager.png");
+    private static final Identifier TEX_ZOMBIE_VILLAGER_PLAINS = tex("zombie_villager/type/plains.png");
+    private static final Identifier TEX_ZOMBIFIED_PIGLIN = tex("piglin/zombified_piglin.png");
     private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
     private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
     private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
@@ -222,6 +229,19 @@ public final class VanillaMobPartCache {
         bake(Genome.GOAT, () -> registerGoat(context));
         bake(Genome.CAVE_SPIDER, () -> registerSpider(context, Genome.CAVE_SPIDER, ModelLayers.CAVE_SPIDER, TEX_CAVE_SPIDER));
         bake(Genome.GLOW_SQUID, () -> registerSquid(context, Genome.GLOW_SQUID, ModelLayers.GLOW_SQUID, TEX_GLOW_SQUID));
+        bake(Genome.ZOMBIE, () -> registerPlayerSized(context, Genome.ZOMBIE, ModelLayers.ZOMBIE, TEX_ZOMBIE));
+        bake(Genome.HUSK, () -> registerPlayerSized(context, Genome.HUSK, ModelLayers.HUSK, TEX_HUSK));
+        bake(Genome.DROWNED, () -> {
+            registerPlayerSized(context, Genome.DROWNED, ModelLayers.DROWNED, TEX_DROWNED);
+            putHumanoidOverlay(context, Genome.DROWNED, ModelLayers.DROWNED_OUTER_LAYER, TEX_DROWNED_OUTER);
+        });
+        bake(Genome.ZOMBIE_VILLAGER, () -> {
+            registerPlayerSized(context, Genome.ZOMBIE_VILLAGER, ModelLayers.ZOMBIE_VILLAGER, TEX_ZOMBIE_VILLAGER);
+            putZombieVillagerClothes(context);
+        });
+        bake(Genome.ZOMBIFIED_PIGLIN, () ->
+                registerPlayerSized(context, Genome.ZOMBIFIED_PIGLIN, ModelLayers.ZOMBIFIED_PIGLIN, TEX_ZOMBIFIED_PIGLIN));
+        bake(Genome.GIANT, () -> registerGiant(context));
         try {
             registerSaddles(context);
         } catch (Throwable t) {
@@ -483,13 +503,28 @@ public final class VanillaMobPartCache {
         // GoatModel has no tail part -> falls through to stub tail
     }
 
-    /** Adds the head, body and legs of a second model (wool, trader decor) exactly over the parts already put. */
+    private static final Map<BodySlot, String> QUADRUPED_PARTS = Map.of(
+            BodySlot.HEAD, "head", BodySlot.TORSO, "body",
+            BodySlot.LEFT_ARM, "left_front_leg", BodySlot.RIGHT_ARM, "right_front_leg",
+            BodySlot.LEFT_LEG, "left_hind_leg", BodySlot.RIGHT_LEG, "right_hind_leg");
+    private static final Map<BodySlot, String> HUMANOID_PARTS = Map.of(
+            BodySlot.HEAD, "head", BodySlot.TORSO, "body",
+            BodySlot.LEFT_ARM, "left_arm", BodySlot.RIGHT_ARM, "right_arm",
+            BodySlot.LEFT_LEG, "left_leg", BodySlot.RIGHT_LEG, "right_leg");
+
     private static void putQuadrupedOverlay(
             EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
-        Map<BodySlot, String> parts = Map.of(
-                BodySlot.HEAD, "head", BodySlot.TORSO, "body",
-                BodySlot.LEFT_ARM, "left_front_leg", BodySlot.RIGHT_ARM, "right_front_leg",
-                BodySlot.LEFT_LEG, "left_hind_leg", BodySlot.RIGHT_LEG, "right_hind_leg");
+        putOverlay(ctx, genome, layer, tex, QUADRUPED_PARTS);
+    }
+
+    private static void putHumanoidOverlay(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        putOverlay(ctx, genome, layer, tex, HUMANOID_PARTS);
+    }
+
+    /** Adds the parts of a second model or texture (wool, trader decor, clothes) exactly over the parts already put. */
+    private static void putOverlay(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex, Map<BodySlot, String> parts) {
         parts.forEach((slot, name) -> {
             ModelPart part = bakeChild(ctx, layer, name);
             if (part != null) {
@@ -609,6 +644,45 @@ public final class VanillaMobPartCache {
                 buildManual(bakeChild(ctx, layer, "body"), tex, true, 1.0f, 1.0f, 1.0f, 0f, 0f, 0f, 0f, 6.0f, 0f));
         putLimbs(ctx, genome, layer, tex, "left_arm", "right_arm", "left_leg", "right_leg",
                 armWidth, armHeight, armWidth, legWidth, legHeight, legWidth);
+    }
+
+    /** Mobs built exactly like the player: every part keeps its own size and hangs on the joint it replaces. */
+    private static void registerPlayerSized(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        HUMANOID_PARTS.forEach((slot, name) -> put(genome, slot, buildAnchored(bakeChild(ctx, layer, name), tex, true,
+                1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)));
+    }
+
+    /**
+     * The clothes use the same model as the skin, so they have to be a little larger: at the same size it is up to
+     * chance which of the two shows.
+     */
+    private static void putZombieVillagerClothes(EntityRendererProvider.Context ctx) {
+        float s = 1.03f;
+        HUMANOID_PARTS.forEach((slot, name) -> {
+            float x = slot == BodySlot.LEFT_ARM ? 1f : slot == BodySlot.RIGHT_ARM ? -1f : 0f;
+            float y = slot == BodySlot.HEAD ? -5f : slot.isArm() ? 4f : 6f;
+            put(Genome.ZOMBIE_VILLAGER, slot, buildAnchored(bakeChild(ctx, ModelLayers.ZOMBIE_VILLAGER, name),
+                    TEX_ZOMBIE_VILLAGER_PLAINS, true, s, s, s, 0f, 0f, 0f, x, y, 0f, x, y, 0f));
+        });
+    }
+
+    private static void registerGiant(EntityRendererProvider.Context ctx) {
+        // The Giant is a Zombie six times the size: same parts, as bulky as they can be on a player's joints
+        Genome g = Genome.GIANT;
+        ModelLayerLocation layer = ModelLayers.GIANT;
+        put(g, BodySlot.HEAD, buildAnchored(bakeChild(ctx, layer, "head"), TEX_ZOMBIE, true,
+                1.2f, 1.2f, 1.2f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f));
+        put(g, BodySlot.TORSO, buildAnchored(bakeChild(ctx, layer, "body"), TEX_ZOMBIE, true,
+                1.2f, 1.0f, 1.5f, 0f, 0f, 0f, 0f, 6f, 0f, 0f, 6f, 0f));
+        put(g, BodySlot.LEFT_ARM, buildAnchored(bakeChild(ctx, layer, "left_arm"), TEX_ZOMBIE, true,
+                1.4f, 1.1f, 1.4f, 0f, 0f, 0f, -1f, -2f, 0f, -0.2f, -2.2f, 0f));
+        put(g, BodySlot.RIGHT_ARM, buildAnchored(bakeChild(ctx, layer, "right_arm"), TEX_ZOMBIE, true,
+                1.4f, 1.1f, 1.4f, 0f, 0f, 0f, 1f, -2f, 0f, 0.2f, -2.2f, 0f));
+        put(g, BodySlot.LEFT_LEG, buildAnchored(bakeChild(ctx, layer, "left_leg"), TEX_ZOMBIE, true,
+                1.25f, 1.0f, 1.3f, 0f, 0f, 0f, 0f, 6f, 0f, 0.5f, 6f, 0f));
+        put(g, BodySlot.RIGHT_LEG, buildAnchored(bakeChild(ctx, layer, "right_leg"), TEX_ZOMBIE, true,
+                1.25f, 1.0f, 1.3f, 0f, 0f, 0f, 0f, 6f, 0f, -0.5f, 6f, 0f));
     }
 
     // -------------------------------------------------------------------------

@@ -6,6 +6,7 @@ import com.mojang.serialization.JsonOps;
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.client.ChimeraManualScreen;
 import dev.biosplice.chimera.client.ChimeraOozeMorphScreen;
+import dev.biosplice.chimera.graft.ChimeraEffects;
 import dev.biosplice.chimera.graft.Genome;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
@@ -91,17 +92,7 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
             context.waitTicks(3);
             context.takeScreenshot("ui_field_manual_agile_land");
 
-            // Hover Wolf's clipped "Arm (each)" row (2nd card, 3rd row): full text appears as a tooltip
-            double[] hover = context.computeOnClient(mc -> {
-                double scale = mc.getWindow().getGuiScale();
-                int left = (mc.getWindow().getGuiScaledWidth() - 368) / 2;
-                int top = (mc.getWindow().getGuiScaledHeight() - 236) / 2;
-                double cardY = top + 21 + 6 + 13 + (84 + 3);
-                return new double[]{(left + 92 + 8 + 150) * scale, (cardY + 23 + 2 * 12 + 6) * scale};
-            });
-            context.getInput().setCursorPos(hover[0], hover[1]);
-            context.waitTicks(3);
-            context.takeScreenshot("ui_field_manual_tooltip_clipped_row");
+            context.runOnClient(mc -> checkNothingIsCutOff((ChimeraManualScreen) mc.gui.screen()));
 
             // New genomes come last in their category
             server.runOnServer(srv -> srv.getPlayerList().getPlayers().get(0).setAttached(ChimeraRegistries.CHIMERA_STATE,
@@ -113,11 +104,17 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
             showGenome(context, Genome.GOAT);
             showGenome(context, Genome.CAVE_SPIDER);
             showGenome(context, Genome.MOOSHROOM);
+            server.runOnServer(srv -> srv.getPlayerList().getPlayers().get(0).setAttached(ChimeraRegistries.CHIMERA_STATE,
+                    ChimeraState.EMPTY.withGraft(BodySlot.HEAD, new GraftEntry(Genome.ZOMBIE, 0L))
+                            .withGraft(BodySlot.LEFT_ARM, new GraftEntry(Genome.HUSK, 0L))));
+            for (Genome zombie : List.of(Genome.ZOMBIE, Genome.HUSK, Genome.DROWNED, Genome.ZOMBIE_VILLAGER,
+                    Genome.ZOMBIFIED_PIGLIN, Genome.GIANT)) {
+                showGenome(context, zombie);
+            }
             context.setScreen(() -> null);
 
-            // Layout with all 10 categories, three of which have no genomes yet
-            Map<Genome, Genome.Category> borrowed = Map.of(Genome.SHEEP, Genome.Category.UNDEAD,
-                    Genome.GOAT, Genome.Category.HUMANOID, Genome.MULE, Genome.Category.CONSTRUCT);
+            // Layout with all 10 categories, two of which have no genomes yet
+            Map<Genome, Genome.Category> borrowed = Map.of(Genome.GOAT, Genome.Category.HUMANOID, Genome.MULE, Genome.Category.CONSTRUCT);
             Map<Genome, Genome.Category> own = new EnumMap<>(Genome.class);
             borrowed.keySet().forEach(g -> own.put(g, g.category()));
             try {
@@ -138,16 +135,57 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
     private static void showGenome(ClientGameTestContext context, Genome genome) {
         List<Genome> all = Arrays.stream(Genome.values()).filter(Genome::isCraftableGenome).toList();
         List<Genome.Category> categories = all.stream().map(Genome::category).distinct().sorted().toList();
-        int position = all.stream().filter(g -> g.category() == genome.category()).toList().indexOf(genome);
         context.setScreen(ChimeraManualScreen::new);
         context.waitTicks(2);
         clickSidebar(context, categories.indexOf(genome.category()), categories.size());
-        for (int page = 0; page < position / 2; page++) {
+        for (int page = 0; page < all.size() && !isVisible(context, genome); page++) {
             context.getInput().pressKey(InputConstants.KEY_PAGEDOWN);
             context.waitTicks(1);
         }
+        check(isVisible(context, genome), genome + " is reachable by paging");
         context.waitTicks(3);
         context.takeScreenshot("ui_field_manual_" + genome.getSerializedName());
+    }
+
+    private static boolean isVisible(ClientGameTestContext context, Genome genome) {
+        return context.computeOnClient(mc -> ((ChimeraManualScreen) mc.gui.screen()).visibleGenomes().contains(genome));
+    }
+
+    /** Every effect of every genome is shown in full, on a page it fits on. */
+    private static void checkNothingIsCutOff(ChimeraManualScreen manual) {
+        var font = net.minecraft.client.Minecraft.getInstance().font;
+        List<Genome> shown = new java.util.ArrayList<>();
+        int wrapped = 0;
+        for (var pages : manual.pages().values()) {
+            for (var page : pages) {
+                int height = -ChimeraManualScreen.CARD_GAP;
+                for (var card : page) {
+                    shown.add(card.genome());
+                    height += card.height() + ChimeraManualScreen.CARD_GAP;
+                    if (card.rows().stream().mapToInt(row -> row.slots().size()).sum()
+                            != Arrays.stream(BodySlot.values()).filter(slot -> ChimeraEffects.supports(slot, card.genome())).count()) {
+                        check(false, card.genome() + " has a row for each of its body parts: " + card.rows());
+                    }
+                    for (var row : card.rows()) {
+                        String where = card.genome() + " " + row.label();
+                        String full = ChimeraManualScreen.rowText(row.slots().getFirst(), card.genome());
+                        if (!String.join(" ", row.lines()).equals(full)) {
+                            check(false, where + " shows its whole text: " + row.lines());
+                        }
+                        if (row.lines().stream().anyMatch(line -> font.width(line) > manual.rowTextWidth())) {
+                            check(false, where + " fits the card: " + row.lines());
+                        }
+                        wrapped += row.lines().size() > 1 ? 1 : 0;
+                    }
+                }
+                if (height > ChimeraManualScreen.CARDS_AREA_H) {
+                    check(false, "page fits the panel: " + page);
+                }
+            }
+        }
+        List<Genome> all = Arrays.stream(Genome.values()).filter(Genome::isCraftableGenome).toList();
+        check(shown.size() == all.size() && shown.containsAll(all), "manual lists all " + all.size() + " genomes once");
+        check(true, "manual shows every effect in full (" + wrapped + " rows wrap)");
     }
 
     private static void clickSidebar(ClientGameTestContext context, int index, int categories) {

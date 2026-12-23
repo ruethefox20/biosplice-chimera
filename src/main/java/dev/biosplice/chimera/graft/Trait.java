@@ -27,7 +27,17 @@ public enum Trait implements GraftEffect {
     WALL_CLIMB("wall climb with both legs"),
     INK_BURST("ink burst when hurt"),
     /** Drawback. */
-    CONSPICUOUS("hostile mobs notice you from farther");
+    CONSPICUOUS("hostile mobs notice you from farther"),
+    UNDEAD_TRUCE("undead ignore you"),
+    ZOMBIFIED_PIGLIN_TRUCE("Zombified Piglins never gang up on you"),
+    HUNGER_HIT("hunger on hit"),
+    FIRE_RESISTANCE("Fire Resistance"),
+    /** Drawback. Head only, because a helmet protects against it. */
+    SUN_BURN("burns in sunlight without a helmet"),
+    /** Drawback, although it cuts both ways like for any undead. */
+    UNDEAD_HEALING("Instant Health harms you, Harming heals"),
+    /** Drawback. */
+    WORSE_TRADES("Villagers charge a quarter more");
 
     private final String english;
 

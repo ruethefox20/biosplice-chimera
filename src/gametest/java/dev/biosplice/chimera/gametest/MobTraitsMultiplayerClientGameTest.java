@@ -36,9 +36,14 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
@@ -85,6 +90,11 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
                 conspicuous();
                 coldRegenerationAndLandSpeed();
                 muleSaddle();
+                undeadTruce(other);
+                zombifiedPiglinTruce();
+                sunlight();
+                undeadHealingHungerAndFire(other);
+                worseTrades(other);
             } finally {
                 server.runOnServer(srv -> srv.getPlayerList().remove(other));
             }
@@ -396,6 +406,193 @@ public final class MobTraitsMultiplayerClientGameTest implements FabricClientGam
             check(ChimeraRegistries.getState(p).equipped().orElse(null) == EquipmentType.SADDLE && p.getMainHandItem().isEmpty(),
                     "Mule Torso accepts a Saddle");
         });
+    }
+
+    // --- Zombies: truces ---------------------------------------------------------------------------------------
+
+    private void undeadTruce(ServerPlayer other) {
+        clear();
+        server.runCommand("time set midnight"); // spiders are peaceful by day
+        server.runOnServer(srv -> other.snapTo(200.5, floor, 200.5));
+        facePosition(0.5, 0.5, 0f);
+        Mob first = spawn(EntityTypes.HUSK, 0.5, 8.5, false);
+        Mob second = spawn(EntityTypes.HUSK, 3.5, 8.5, false);
+        rooted(first, second);
+        context.waitTicks(40);
+        check(targets(first, null) && targets(second, null), "undead attack an ordinary player");
+
+        graft(Genome.ZOMBIE, BodySlot.HEAD);
+        context.waitTicks(40);
+        check(server.computeOnServer(srv -> first.getTarget() == null && second.getTarget() == null),
+                "Zombie Head: undead already chasing the player give up and don't start again");
+        Mob spider = spawn(EntityTypes.SPIDER, -3.5, 6.5, false);
+        rooted(spider);
+        context.waitTicks(60);
+        check(targets(spider, null), "mobs that aren't undead still attack");
+        server.runOnServer(srv -> {
+            spider.discard();
+            LivingEntity wither = (LivingEntity) EntityTypes.WITHER.create(srv.overworld(), EntitySpawnReason.COMMAND);
+            check(wither.canAttack(player(srv)), "the Wither ignores the truce");
+        });
+
+        server.runOnServer(srv -> player(srv).attack(first));
+        context.waitTicks(40);
+        check(targets(first, null), "an undead mob the player hit fights back");
+        check(server.computeOnServer(srv -> second.getTarget() == null), "but its friends stay out of it");
+
+        server.runOnServer(srv -> other.snapTo(3.5, floor, 4.5));
+        context.waitTicks(40);
+        check(targets(second, other), "the truce does not cover other players");
+        server.runOnServer(srv -> other.snapTo(30.5, floor, 30.5));
+        server.runCommand("time set noon");
+    }
+
+    private void zombifiedPiglinTruce() {
+        for (boolean grafted : new boolean[]{false, true}) {
+            clear();
+            facePosition(0.5, 0.5, 0f);
+            if (grafted) {
+                graft(Genome.ZOMBIFIED_PIGLIN, BodySlot.HEAD);
+            }
+            Mob hit = spawn(EntityTypes.ZOMBIFIED_PIGLIN, 0.5, 6.5, false);
+            Mob friend = spawn(EntityTypes.ZOMBIFIED_PIGLIN, 3.5, 6.5, false);
+            rooted(hit, friend);
+            context.waitTicks(5);
+            server.runOnServer(srv -> player(srv).attack(hit));
+            context.waitTicks(150); // the group is called at once and again every 4 to 6 seconds
+            check(targets(hit, null), "a Zombified Piglin fights back when hit" + (grafted ? " (grafted)" : ""));
+            boolean joined = targets(friend, null);
+            check(joined != grafted, grafted ? "Zombified Piglin Head: the others stay neutral" : "without the graft the others join in");
+        }
+    }
+
+    /** Keeps mobs where they are without switching off their AI. */
+    private void rooted(Mob... mobs) {
+        server.runOnServer(srv -> {
+            for (Mob mob : mobs) {
+                mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+            }
+        });
+    }
+
+    /** @param who null for the client's player */
+    private boolean targets(Mob mob, ServerPlayer who) {
+        return server.computeOnServer(srv -> mob.getTarget() == (who == null ? player(srv) : who));
+    }
+
+    // --- Zombies: sunlight, healing, hunger, fire --------------------------------------------------------------
+
+    private void sunlight() {
+        clear();
+        server.runCommand("time set noon");
+        facePosition(0.5, 0.5, 0f);
+        graft(Genome.HUSK, BodySlot.HEAD);
+        check(!burnsWithin(150), "Husk Head does not burn in sunlight");
+        graft(Genome.ZOMBIE, BodySlot.HEAD);
+        server.runCommand("item replace entity @a[limit=1,sort=nearest,x=0,y=" + floor + ",z=0] armor.head with minecraft:leather_helmet");
+        check(!burnsWithin(150), "Zombie Head with a helmet does not burn");
+        server.runOnServer(srv -> player(srv).getInventory().clearContent());
+        check(burnsWithin(300), "Zombie Head without a helmet burns in sunlight");
+        context.waitTicks(5); // for the packet
+        check(context.computeOnClient(mc -> mc.player.isOnFire()), "the client sees the fire too");
+        context.takeScreenshot("multiplayer_sunburn");
+        server.runCommand("setblock 0 " + (floor + 4) + " 0 minecraft:stone");
+        server.runOnServer(srv -> player(srv).clearFire());
+        check(!burnsWithin(150), "no burning under a roof");
+        server.runCommand("setblock 0 " + (floor + 4) + " 0 minecraft:air");
+        server.runCommand("time set midnight");
+        check(!burnsWithin(150), "no burning at night");
+        server.runCommand("time set noon");
+    }
+
+    private boolean burnsWithin(int ticks) {
+        for (int i = 0; i < ticks; i += 5) {
+            context.waitTicks(5);
+            if (server.computeOnServer(srv -> player(srv).isOnFire())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void undeadHealingHungerAndFire(ServerPlayer other) {
+        clear();
+        facePosition(0.5, 0.5, 0f);
+        server.runOnServer(srv -> {
+            ServerPlayer p = player(srv);
+            p.setHealth(10f);
+            MobEffects.INSTANT_HEALTH.value().applyInstantaneousEffect(p.level(), null, null, p, 0, 1.0);
+            check(p.getHealth() > 10f, "Instant Health heals an ordinary player (" + p.getHealth() + ")");
+            setGrafts(p, Genome.ZOMBIE, BodySlot.TORSO);
+            p.setHealth(10f);
+            p.setInvulnerableTime(0);
+            MobEffects.INSTANT_HEALTH.value().applyInstantaneousEffect(p.level(), null, null, p, 0, 1.0);
+            check(p.getHealth() < 10f, "Zombie Torso: Instant Health harms (" + p.getHealth() + ")");
+            p.setHealth(10f);
+            MobEffects.INSTANT_DAMAGE.value().applyInstantaneousEffect(p.level(), null, null, p, 0, 1.0);
+            check(p.getHealth() > 10f, "Zombie Torso: Harming heals (" + p.getHealth() + ")");
+            p.setHealth(p.getMaxHealth());
+
+            setGrafts(p, Genome.HUSK, BodySlot.LEFT_ARM, BodySlot.RIGHT_ARM);
+            other.snapTo(2.5, floor, 0.5);
+            other.setInvulnerableTime(0);
+            srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack(), "gamerule pvp false");
+            p.attack(other);
+            check(!other.hasEffect(MobEffects.HUNGER), "PvP off: Husk Arms do nothing to other players");
+            srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack(), "gamerule pvp true");
+            p.attack(other);
+            check(other.hasEffect(MobEffects.HUNGER) && other.getEffect(MobEffects.HUNGER).getDuration() == 2 * MobTraits.HUNGER_TICKS,
+                    "PvP on: Husk Arms make other players hungry, longer with both");
+            other.removeAllEffects();
+            other.snapTo(30.5, floor, 30.5);
+        });
+        graft(Genome.ZOMBIFIED_PIGLIN, BodySlot.TORSO);
+        context.waitTicks(20);
+        server.runOnServer(srv -> {
+            ServerPlayer p = player(srv);
+            p.setInvulnerableTime(0);
+            check(!p.hurtServer(p.level(), p.damageSources().lava(), 4f), "Zombified Piglin Torso: fire and lava don't hurt");
+        });
+        server.runOnServer(srv -> player(srv).setAttached(ChimeraRegistries.CHIMERA_STATE, ChimeraState.EMPTY));
+        context.waitTicks(80);
+        check(server.computeOnServer(srv -> !player(srv).hasEffect(MobEffects.FIRE_RESISTANCE)), "and it ends with the graft");
+    }
+
+    // --- Zombies: trades ---------------------------------------------------------------------------------------
+
+    private void worseTrades(ServerPlayer other) {
+        clear();
+        facePosition(0.5, 0.5, 0f);
+        Villager villager = (Villager) spawn(EntityTypes.VILLAGER, 0.5, 2.5, true);
+        server.runOnServer(srv -> {
+            MerchantOffers offers = new MerchantOffers();
+            offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 8), new ItemStack(Items.BREAD), 16, 1, 0.05f));
+            offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 1), new ItemStack(Items.APPLE), 16, 1, 0.05f));
+            villager.setOffers(offers);
+        });
+        check(pricesSeenByClient(villager).equals(List.of(8, 1)), "an ordinary player pays the normal price");
+        graft(Genome.ZOMBIE_VILLAGER, BodySlot.HEAD);
+        List<Integer> raised = pricesSeenByClient(villager);
+        check(raised.equals(List.of(10, 2)), "Zombie Villager Head: a quarter more, at least one item " + raised);
+        check(pricesSeenByClient(villager).equals(raised), "and the increase does not add up over visits");
+        server.runOnServer(srv -> {
+            other.snapTo(1.5, floor, 2.5);
+            villager.mobInteract(other, InteractionHand.MAIN_HAND);
+            check(villager.getOffers().getFirst().getCostA().getCount() == 8, "other players still pay the normal price");
+            other.closeContainer();
+            other.snapTo(30.5, floor, 30.5);
+        });
+    }
+
+    /** Opens the trading screen, reads the prices the client was sent and closes it again. */
+    private List<Integer> pricesSeenByClient(Villager villager) {
+        server.runOnServer(srv -> villager.mobInteract(player(srv), InteractionHand.MAIN_HAND));
+        context.waitTicks(5);
+        List<Integer> prices = context.computeOnClient(mc -> mc.player.containerMenu instanceof MerchantMenu menu
+                ? menu.getOffers().stream().map(o -> o.getCostA().getCount()).toList() : List.<Integer>of());
+        server.runOnServer(srv -> player(srv).closeContainer());
+        context.waitTicks(3);
+        return prices;
     }
 
     // --- Helpers -----------------------------------------------------------------------------------------------

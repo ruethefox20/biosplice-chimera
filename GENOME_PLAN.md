@@ -1,6 +1,6 @@
 # Genome expansion plan
 
-Status: **approved, including all four recommendations in section 8**. Batches 0 and 1 are done. Each later batch waits for approval.
+Status: **approved, including all four recommendations in section 8**. Batches 0, 1 and 2 are done. Each later batch waits for approval.
 
 Sources: the entity registry, default attributes and baked model layers were dumped from the Minecraft 26.3 jar this
 project builds against. BioSplice behaviour was read from `deps/compile/biosplice-0.1.0+26.3.jar`.
@@ -129,6 +129,14 @@ any on-hit effect below 0.5. A unit test checks every pair of arms.
 | Zombie Villager | Undead ignore you / worse trades | +2 hearts / Instant Health harms you | +0.75 dmg / -4% attack speed | +8% knockback resist / -2% speed | - | A, N4, N6 | M |
 | Zombified Piglin | Zombified Piglins stay neutral / -5% speed | Fire resistance / -1 heart | +1 dmg / -4% attack speed | +4% speed, -10% burn time / -5% knockback resist | - | A, E, N6 | M |
 | Giant | +1 reach / -10% attack speed | +5 hearts / -10% speed | +1.5 dmg, +0.5 reach / -8% attack speed | +0.4 step / -5% speed | - | A | S |
+
+Changed while building:
+
+- "No sunburn" on the Husk Head is not listed as a benefit. Only heads burn in sunlight, and a player has one head.
+- Undead healing works both ways, as in vanilla: Harming heals. The text says so.
+- The Wither ignores the undead truce. A mob the player hits fights back, or undead could be killed without any risk.
+- Hunger on hit does nothing to mobs, only to players. Husk Arms may want a second benefit in the balance pass.
+- The Giant is excluded from the Ooze morph menu (section 6).
 
 ### Batch 3: skeletons and undead mounts (8)
 
