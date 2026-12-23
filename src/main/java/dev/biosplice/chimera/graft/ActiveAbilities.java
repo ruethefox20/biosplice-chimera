@@ -46,6 +46,7 @@ public final class ActiveAbilities {
         ABILITIES.put(Trait.POTION_THROW, new Ability(100, AbilityActions::throwPotion));
         ABILITIES.put(Trait.FANG_ATTACK, new Ability(120, AbilityActions::fangAttack));
         ABILITIES.put(Trait.VANISH, new Ability(600, AbilityActions::vanish));
+        ABILITIES.put(Trait.UNDERWATER_DASH, new Ability(60, AbilityActions::dash));
     }
 
     private ActiveAbilities() {

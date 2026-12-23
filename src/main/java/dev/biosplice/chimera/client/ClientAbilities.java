@@ -90,6 +90,8 @@ public final class ClientAbilities {
                     ability.text(), seconds(ticksRemaining(mc, ability))));
         } else if (ability == Trait.RAM_CHARGE && !GoatCharge.hasFooting(player)) {
             say(player, Component.translatable("message.biosplice_chimera.ability_needs_ground", ability.text()));
+        } else if (ability == Trait.UNDERWATER_DASH && !player.isInWater()) {
+            say(player, Component.translatable("message.biosplice_chimera.ability_needs_water", ability.text()));
         } else {
             ClientPlayNetworking.send(new UseAbilityPayload(ability));
         }

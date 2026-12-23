@@ -62,13 +62,31 @@ public final class VanillaMobPartCache {
             AnimKind animKind,
             int chainIndex,
             ModelPart leftEar,
-            ModelPart rightEar
+            ModelPart rightEar,
+            int tint
     ) {
+        public ResolvedLimb(
+                ModelPart part, Identifier texture, boolean hidePlayerPart,
+                float scaleX, float scaleY, float scaleZ, float rotXDeg, float rotYDeg, float rotZDeg,
+                float centerX, float centerY, float centerZ, float targetX, float targetY, float targetZ,
+                AnimKind animKind, int chainIndex, ModelPart leftEar, ModelPart rightEar) {
+            this(part, texture, hidePlayerPart, scaleX, scaleY, scaleZ, rotXDeg, rotYDeg, rotZDeg,
+                    centerX, centerY, centerZ, targetX, targetY, targetZ, animKind, chainIndex, leftEar, rightEar, -1);
+        }
+
+        /** Colors a gray texture (ARGB). */
+        ResolvedLimb withTint(int argb) {
+            return new ResolvedLimb(part, texture, hidePlayerPart,
+                    scaleX, scaleY, scaleZ, rotXDeg, rotYDeg, rotZDeg,
+                    centerX, centerY, centerZ, targetX, targetY, targetZ,
+                    animKind, chainIndex, leftEar, rightEar, argb);
+        }
+
         public ResolvedLimb withAnim(AnimKind kind, int chainIdx) {
             return new ResolvedLimb(part, texture, hidePlayerPart,
                     scaleX, scaleY, scaleZ, rotXDeg, rotYDeg, rotZDeg,
                     centerX, centerY, centerZ, targetX, targetY, targetZ,
-                    kind, chainIdx, leftEar, rightEar);
+                    kind, chainIdx, leftEar, rightEar, tint);
         }
 
         /** Another model part drawn in exactly the same place; only the first layer of a slot matters for hiding. */
@@ -76,14 +94,14 @@ public final class VanillaMobPartCache {
             return new ResolvedLimb(otherPart, otherTexture, hidePlayerPart,
                     scaleX, scaleY, scaleZ, rotXDeg, rotYDeg, rotZDeg,
                     centerX, centerY, centerZ, targetX, targetY, targetZ,
-                    animKind, chainIndex, null, null);
+                    animKind, chainIndex, null, null, tint);
         }
 
         public ResolvedLimb withEars(ModelPart left, ModelPart right) {
             return new ResolvedLimb(part, texture, hidePlayerPart,
                     scaleX, scaleY, scaleZ, rotXDeg, rotYDeg, rotZDeg,
                     centerX, centerY, centerZ, targetX, targetY, targetZ,
-                    AnimKind.EAR_HEAD, chainIndex, left, right);
+                    AnimKind.EAR_HEAD, chainIndex, left, right, tint);
         }
 
         /** Applies normalization (center -> scale -> orient -> place at target player limb center) in pixel space. */
@@ -169,6 +187,13 @@ public final class VanillaMobPartCache {
     private static final Identifier TEX_VINDICATOR = tex("illager/vindicator.png");
     private static final Identifier TEX_EVOKER = tex("illager/evoker.png");
     private static final Identifier TEX_ILLUSIONER = tex("illager/illusioner.png");
+    private static final Identifier TEX_COD = tex("fish/cod.png");
+    private static final Identifier TEX_TROPICAL_FISH = tex("fish/tropical_b.png");
+    private static final Identifier TEX_TROPICAL_FISH_PATTERN = tex("fish/tropical_b_pattern_2.png");
+    private static final Identifier TEX_TADPOLE = tex("tadpole/tadpole.png");
+    private static final Identifier TEX_TURTLE = tex("turtle/turtle.png");
+    private static final Identifier TEX_NAUTILUS = tex("nautilus/nautilus.png");
+    private static final Identifier TEX_ZOMBIE_NAUTILUS = tex("nautilus/zombie_nautilus.png");
     private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
     private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
     private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
@@ -294,6 +319,17 @@ public final class VanillaMobPartCache {
         bake(Genome.EVOKER, () -> registerIllager(context, Genome.EVOKER, ModelLayers.EVOKER, TEX_EVOKER));
         // The only illager that wears its hood
         bake(Genome.ILLUSIONER, () -> registerPlayerSized(context, Genome.ILLUSIONER, ModelLayers.ILLUSIONER, TEX_ILLUSIONER));
+        bake(Genome.COD, () -> registerCod(context));
+        bake(Genome.TROPICAL_FISH, () -> {
+            // Vanilla colors these two gray textures; a common one is orange with white stripes
+            putTropicalFish(context, ModelLayers.TROPICAL_FISH_LARGE, TEX_TROPICAL_FISH, 1.0f, 0xFFF9801D);
+            putTropicalFish(context, ModelLayers.TROPICAL_FISH_LARGE_PATTERN, TEX_TROPICAL_FISH_PATTERN, 1.01f, 0xFFF9FFFE);
+        });
+        bake(Genome.TADPOLE, () -> registerTadpole(context));
+        bake(Genome.TURTLE, () -> registerTurtle(context));
+        bake(Genome.NAUTILUS, () -> registerNautilus(context, Genome.NAUTILUS, ModelLayers.NAUTILUS, TEX_NAUTILUS));
+        bake(Genome.ZOMBIE_NAUTILUS, () ->
+                registerNautilus(context, Genome.ZOMBIE_NAUTILUS, ModelLayers.ZOMBIE_NAUTILUS, TEX_ZOMBIE_NAUTILUS));
         try {
             registerSaddles(context);
         } catch (Throwable t) {
@@ -1146,6 +1182,93 @@ public final class VanillaMobPartCache {
 
     private static ModelPart robedPart(EntityRendererProvider.Context ctx, ModelLayerLocation layer, BodySlot slot, String name) {
         return slot.isArm() ? keepCubeAt(bakeChild(ctx, layer, "arms"), slot == BodySlot.LEFT_ARM ? 1 : 0) : bakeChild(ctx, layer, name);
+    }
+
+    /** Several parts of a model as one, each where it is in the model. */
+    private static ModelPart group(EntityRendererProvider.Context ctx, ModelLayerLocation layer, String... names) {
+        ModelPart root = ctx.bakeLayer(layer);
+        Map<String, ModelPart> parts = new HashMap<>();
+        for (String name : names) {
+            parts.put(name, root.getChild(name));
+        }
+        return new ModelPart(List.of(), parts);
+    }
+
+    private static void registerCod(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.COD;
+        ModelLayerLocation layer = ModelLayers.COD;
+        put(g, BodySlot.HEAD, buildPosed(group(ctx, layer, "head", "nose"), TEX_COD, true,
+                2.6f, 2f, 2f, 0f, 0f, 0f, 0f, -4f, 0f));
+        // Standing on its tail, one flank to the front: seen from the belly a fish is only two pixels wide
+        put(g, BodySlot.TORSO, buildPosed(group(ctx, layer, "body"), TEX_COD, true,
+                2f, 2f, 1.75f, -90f, 0f, 90f, 0f, 6f, 0f));
+        putFishFins(ctx, g, layer, TEX_COD, -1);
+        put(g, BodySlot.TAIL, buildManual(bakeChild(ctx, layer, "tail_fin"), TEX_COD, false,
+                1.4f, 1.6f, 1.6f, -10f, 0f, 0f, 0f, 10.5f, 5f));
+    }
+
+    private static void putTropicalFish(
+            EntityRendererProvider.Context ctx, ModelLayerLocation layer, Identifier tex, float s, int tint) {
+        Genome g = Genome.TROPICAL_FISH;
+        put(g, BodySlot.HEAD, withTint(buildAnchored(group(ctx, layer, "body", "top_fin"), tex, true,
+                3f * s, 1.33f * s, 1.33f * s, 0f, 0f, 0f, 0f, 19f, 0f, 0f, -4f, 0f), tint));
+        put(g, BodySlot.TORSO, withTint(buildPosed(group(ctx, layer, "body"), tex, true,
+                2f * s, 1.33f * s, 2f * s, -90f, 0f, 90f, 0f, 6f, 0f), tint));
+        putFishFins(ctx, g, layer, tex, tint);
+        put(g, BodySlot.TAIL, withTint(buildManual(bakeChild(ctx, layer, "tail"), tex, false,
+                1.4f, 1.3f, 1.4f, -10f, 0f, 0f, 0f, 10.5f, 5f), tint));
+    }
+
+    /** Paper-thin fins on arms and legs that stay visible, like the Salmon's. */
+    private static void putFishFins(EntityRendererProvider.Context ctx, Genome g, ModelLayerLocation layer, Identifier tex, int tint) {
+        for (BodySlot slot : List.of(BodySlot.LEFT_ARM, BodySlot.RIGHT_ARM, BodySlot.LEFT_LEG, BodySlot.RIGHT_LEG)) {
+            boolean left = slot == BodySlot.LEFT_ARM || slot == BodySlot.LEFT_LEG;
+            float side = left ? 1f : -1f;
+            put(g, slot, withTint(buildManual(bakeChild(ctx, layer, left ? "left_fin" : "right_fin"), tex, false,
+                    1.8f, 1.8f, 1.8f, 0f, 0f, 35f * side, (slot.isArm() ? 3.4f : 2.8f) * side, slot.isArm() ? 5f : 7.5f, 0f), tint));
+        }
+    }
+
+    private static void registerTadpole(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.TADPOLE;
+        put(g, BodySlot.HEAD, buildManual(bakeChild(ctx, ModelLayers.TADPOLE, "body"), TEX_TADPOLE, true,
+                2.8f, 3.6f, 2.8f, 0f, 0f, 0f, 0f, -3.6f, 0f));
+        put(g, BodySlot.TORSO, buildManual(bakeChild(ctx, ModelLayers.TADPOLE, "body"), TEX_TADPOLE, true,
+                2.7f, 2.4f, 4f, -90f, 0f, 0f, 0f, 6f, 0f));
+        put(g, BodySlot.TAIL, buildManual(bakeChild(ctx, ModelLayers.TADPOLE, "tail"), TEX_TADPOLE, false,
+                1.5f, 1.8f, 1.5f, -10f, 0f, 0f, 0f, 10.5f, 7f));
+    }
+
+    private static void registerTurtle(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.TURTLE;
+        ModelLayerLocation layer = ModelLayers.TURTLE;
+        put(g, BodySlot.HEAD, buildFit(bakeChild(ctx, layer, "head"), TEX_TURTLE, true,
+                8.5f, 8f, 8.5f, 0f, 0f, 0f, 0f, -4f, 0f, true));
+        // Belly to the front, shell on the back
+        put(g, BodySlot.TORSO, buildAnchored(bakeChild(ctx, layer, "body"), TEX_TURTLE, true,
+                0.55f, 0.62f, 0.8f, 0f, 0f, 0f, 0f, 13f, -13f, 0f, 6f, -2.6f));
+        // The flippers reach out sideways and backwards; turned down they are as long as a player's limbs
+        for (BodySlot slot : List.of(BodySlot.LEFT_ARM, BodySlot.RIGHT_ARM)) {
+            float side = slot == BodySlot.LEFT_ARM ? 1f : -1f;
+            put(g, slot, buildAnchored(bakeChild(ctx, layer, side > 0 ? "left_front_leg" : "right_front_leg"), TEX_TURTLE, true,
+                    0.92f, 3f, 0.95f, 0f, 0f, 90f * side, 0f, 0.5f, 0.5f, side, -2f, 0f));
+        }
+        for (BodySlot slot : List.of(BodySlot.LEFT_LEG, BodySlot.RIGHT_LEG)) {
+            put(g, slot, buildAnchored(bakeChild(ctx, layer, slot == BodySlot.LEFT_LEG ? "left_hind_leg" : "right_hind_leg"), TEX_TURTLE, true,
+                    1f, 3f, 1.2f, -90f, 0f, 0f, 0f, 0.5f, 0f, 0f, 0f, 0f));
+        }
+    }
+
+    private static void registerNautilus(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        put(genome, BodySlot.HEAD, buildPosed(bakeChild(ctx, layer, "root", "body"), tex, true,
+                0.85f, 0.95f, 0.5f, 0f, 0f, 0f, 0f, -4f, 0f));
+        put(genome, BodySlot.TORSO, buildPosed(bakeChild(ctx, layer, "root", "shell"), tex, true,
+                0.66f, 0.68f, 0.45f, 0f, 0f, 0f, 0f, 6f, 1f));
+    }
+
+    private static ResolvedLimb withTint(ResolvedLimb limb, int tint) {
+        return limb == null ? null : limb.withTint(tint);
     }
 
     private static void poseDragonLeg(ModelPart root, String tipName, String footName, float tipXRot, float footXRot) {

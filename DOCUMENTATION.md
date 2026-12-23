@@ -14,7 +14,7 @@
 While BioSplice focuses on full-body creature transformations via its Transformation Pod, BioSplice Chimera lets players take any supported BioSplice **DNA Vial** (`biosplice:dna_vial`) to a **Chimera Station** and splice individual creature traits onto **7 independent body slots** — replacing those specific limbs with scaled, textured parts extracted directly from Minecraft's real vanilla mob models. A player can simultaneously wear, for example, **Wolf Head + Cow Torso + Enderman Left Arm + Ender Dragon Right Arm & Legs + Axolotl Tail**, receiving the combined stat modifiers and mismatched visual anatomy of every active graft.
 
 On top of standard grafting, the mod includes:
-- **61 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
+- **67 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
 - **Chimera Field Manual** (`biosplice_chimera:chimera_manual`) — an in-game visual reference book styled after BioSplice's Lab Manual. Each genome card shows your discovery status (ACTIVE in which slots, spliced before, or dimmed "not yet spliced"), with spliced counts per category and overall. Slot effects sit in an aligned, striped column with your active slots highlighted. Long effects wrap onto a second line, cards grow with their text, and each page holds as many cards as fit. The mouse wheel, arrow keys and Page Up/Down turn pages. Discovery comes from `spliced_history` in the player's Chimera state: every genome ever grafted, including the Ender Dragon. It's backfilled from current grafts and absorbed history for saves created before it existed.
 - **Dark Ooze** — a rare, secret-tier curse mechanic with permanent corruption, passive graft overwrites, an absorbed-form Walkers morph menu (`J`), multi-stage engulfing transformation animations, and a Creative-only purge serum.
 
@@ -49,7 +49,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 | ID / Key | Description |
 |---|---|
 | `biosplice_chimera:chimera_station` | Crafting & grafting station block (2-row 7-slot UI). |
-| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 61 genomes by category. |
+| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 67 genomes by category. |
 | `biosplice_chimera:dragon_egg_vial` | Decaying Ender Dragon DNA vial (swabbed from a placed Dragon Egg). |
 | `biosplice_chimera:dragon_breath_vial` | Permanent 100%-potency Ender Dragon DNA vial (`minecraft:dragon_breath + biosplice:empty_vial`). |
 | `biosplice_chimera:dark_ooze_vial` | Secret curse vial (`slime_ball + soul_sand + nether_star`, stacks to 16). |
@@ -59,7 +59,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 
 ---
 
-## 3. Complete Catalog of All 61 Genomes
+## 3. Complete Catalog of All 67 Genomes
 
 The original 32 genomes only have benefits. Genomes added since (Mule, Trader Llama, Ocelot, Sheep, Mooshroom, Goat, Cave Spider, Glow Squid and all of Undead) have a benefit **and** a drawback in every slot, written as "benefit / drawback". A "-" means the mob has no such body part, so Station and Graft Needle don't offer that slot.
 
@@ -77,7 +77,7 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Chicken** | `minecraft:feather` | -75% fall dmg, +0.5 reach | -25% fall dmg, -10% gravity | +0.35 reach, +5% atk speed | +5% speed, +2 safe fall | -25% gravity, +3 safe fall | Head/Torso/Arms/Legs: Replace; Tail: Additive (Geo feather fan) |
 | **Blaze** | `minecraft:blaze_rod` | -75% fall dmg, -60% burn time | -25% fall dmg, -40% burn time | +1 melee dmg, +5% atk speed | +5% speed, +2 safe fall | -25% gravity, +3 safe fall, +1.5 dmg | Head: Replace; Torso/Arms/Legs/Tail: Additive (floating flame rods) |
 
-### Swimmer (7 Genomes)
+### Swimmer (13 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Axolotl** | `biosplice:axolotl_gill` | Water Breathing + Night Vision +1 O₂ | +1.5 O₂, +15% swim | +35% submerged mining, +6% break speed | +16.5% swim | +33% swim | Head/Torso: Replace; Arms/Legs/Tail: Additive (2D fins & tail) |
@@ -87,6 +87,12 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Salmon** | `minecraft:salmon` | +2 O₂, +40% submerged mining | +1.5 O₂, +15% swim | +35% submerged mining, +6% break speed | +17.5% swim | +35% swim | Head/Torso: Replace; Arms/Legs/Tail: Additive (fins & back segment) |
 | **Pufferfish** | `minecraft:pufferfish` | +2 O₂, +40% submerged mining | +1.5 O₂, +15% swim | +35% submerged mining, +6% break speed | +17.5% swim, +0.75 armor | +35% swim | Head/Torso: Replace (puffed body); Arms/Legs/Tail: Additive (fins) |
 | **Glow Squid** | `biosplice:bio_swab` | Water Breathing / hostile mobs notice you from farther | Ink burst when hurt / -4% speed on land | +35% submerged mining / -0.25 dmg | +17% swim / -2% speed on land | +35% swim / -3% speed on land | Head/Torso/Arms/Legs: Replace (glows in the dark); Tail: Additive (tentacle) |
+| **Cod** | `biosplice:bio_swab` | Water Breathing / dries out on land (Slowness) | +15% swim speed / -1 heart | +35% underwater mining / -0.25 melee dmg | +15% swim speed / -2% speed on land | +30% swim speed / -3% speed on land | Head/Torso: Replace; Arms/Legs: Additive (fins); Tail: Additive (tail fin) |
+| **Tropical Fish** | `biosplice:bio_swab` | Water Breathing / dries out on land (Slowness) | Dolphin's Grace near coral / -1.5 hearts | +6% break speed / -0.25 melee dmg | +17% swim speed / -2% speed on land | +35% swim speed / -3% speed on land | Head/Torso: Replace, orange with white stripes; Arms/Legs: Additive (fins); Tail: Additive (tail fin) |
+| **Tadpole** | `biosplice:bio_swab` | Water Breathing / dries out on land (Slowness) | -20% size / -2 hearts | - | - | +30% swim speed / -3% speed on land | Head/Torso: Replace; Tail: Additive (tail) |
+| **Turtle** | `biosplice:bio_swab` | +2 oxygen / -5% atk speed | +4 armor, +1 toughness / -8% speed | +25% underwater mining / -5% atk speed | +20% swim speed / -4% speed on land | - | Head/Torso/Arms/Legs: Replace (shell on the back, flippers) |
+| **Nautilus** | `biosplice:bio_swab` | +2 oxygen / -0.25 attack reach | +3 armor, Underwater Dash / -6% speed on land | - | - | - | Head/Torso: Replace (shell as Torso) |
+| **Zombie Nautilus** | `biosplice:bio_swab` | Undead ignore you / burns in sunlight without a helmet | +2 armor, +1 heart / Instant Health harms you, Harming heals | - | - | - | Head/Torso: Replace (shell as Torso) |
 
 ### Agile Land (12 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
@@ -270,6 +276,10 @@ All of these are decided on the server and work the same in multiplayer. None of
 - **Invisible while sneaking at night (Wandering Trader Head):** ends half a second to a second after you stand up.
 - **Magic damage taken (Witch Head, Evoker Torso):** covers what Witches resist, for example potions of harming, Evoker fangs and Guardian beams.
 - **Regeneration or blindness when hurt (Witch Torso, Illusioner Torso):** 5 s of Regeneration for you, or 4 s of Blindness for an attacker within 6 blocks. A blinded mob loses track of you for as long. 10 s cooldown.
+- **Dries out on land (Cod, Tropical Fish and Tadpole Head, drawback):** after a minute without water or rain you get Slowness until you are wet again.
+- **Dolphin's Grace near coral (Tropical Fish Torso):** in water with living coral, or a living coral block, within 5 blocks.
+- **Underwater Dash (Nautilus Torso):** a dash of about 6 blocks where you look, only in water. 3 s cooldown.
+- **Smaller body (Tadpole Torso):** a fifth smaller in every direction, hitbox and eye height included.
 
 ---
 

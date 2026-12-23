@@ -37,6 +37,7 @@ import static dev.biosplice.chimera.graft.Stat.SAND_SPEED;
 import static dev.biosplice.chimera.graft.Stat.PROJECTILE_DAMAGE;
 import static dev.biosplice.chimera.graft.Stat.ARROW_DAMAGE;
 import static dev.biosplice.chimera.graft.Stat.MAGIC_DAMAGE;
+import static dev.biosplice.chimera.graft.Stat.BODY_SIZE;
 import static dev.biosplice.chimera.graft.Trait.COLD_IMMUNITY;
 import static dev.biosplice.chimera.graft.Trait.CONSPICUOUS;
 import static dev.biosplice.chimera.graft.Trait.DRAGON_BREATH;
@@ -79,6 +80,9 @@ import static dev.biosplice.chimera.graft.Trait.RAIDER_TRUCE;
 import static dev.biosplice.chimera.graft.Trait.GOLEM_HOSTILITY;
 import static dev.biosplice.chimera.graft.Trait.NO_TRADES;
 import static dev.biosplice.chimera.graft.Trait.BLINDING_BURST;
+import static dev.biosplice.chimera.graft.Trait.UNDERWATER_DASH;
+import static dev.biosplice.chimera.graft.Trait.DRIES_OUT;
+import static dev.biosplice.chimera.graft.Trait.CORAL_GRACE;
 
 /**
  * The effect table: what every genome does, one entry each. Arm and leg values are per limb.
@@ -472,6 +476,35 @@ public final class GenomeDefinitions {
                 .row(TORSO, BLINDING_BURST, MAX_HEALTH.of(-2.0))
                 .row(ARM, ARROW_DAMAGE.of(0.15), ATTACK_DAMAGE.of(-0.4))
                 .row(LEG, MOVE_SPEED.of(0.05), MAX_HEALTH.of(-1.0)));
+
+        // --- Batch 5: aquatic ---
+        define(Genome.COD, GenomeDefinition.builder(0xFF7A6246)
+                .row(HEAD, WATER_BREATHING, DRIES_OUT)
+                .row(TORSO, SWIM.of(0.15), MAX_HEALTH.of(-2.0))
+                .row(ARM, SUBMERGED_MINING.of(0.35), ATTACK_DAMAGE.of(-0.25))
+                .row(LEG, SWIM.of(0.15), LAND_SPEED.of(-0.02))
+                .row(TAIL, SWIM.of(0.3), LAND_SPEED.of(-0.03)));
+        define(Genome.TROPICAL_FISH, GenomeDefinition.builder(0xFFF9FFFE)
+                .row(HEAD, WATER_BREATHING, DRIES_OUT)
+                .row(TORSO, CORAL_GRACE, MAX_HEALTH.of(-3.0))
+                .row(ARM, MINE_SPEED.of(0.06), ATTACK_DAMAGE.of(-0.25))
+                .row(LEG, SWIM.of(0.17), LAND_SPEED.of(-0.02))
+                .row(TAIL, SWIM.of(0.35), LAND_SPEED.of(-0.03)));
+        define(Genome.TADPOLE, GenomeDefinition.builder(0xFF4D392C)
+                .row(HEAD, WATER_BREATHING, DRIES_OUT)
+                .row(TORSO, BODY_SIZE.of(-0.2), MAX_HEALTH.of(-4.0))
+                .row(TAIL, SWIM.of(0.3), LAND_SPEED.of(-0.03)));
+        define(Genome.TURTLE, GenomeDefinition.builder(0xFFD9CE8B)
+                .row(HEAD, OXYGEN.of(2.0), ATTACK_SPEED.of(-0.05))
+                .row(TORSO, ARMOR.of(4.0), TOUGHNESS.of(1.0), MOVE_SPEED.of(-0.08))
+                .row(ARM, SUBMERGED_MINING.of(0.25), ATTACK_SPEED.of(-0.05))
+                .row(LEG, SWIM.of(0.2), LAND_SPEED.of(-0.04)));
+        define(Genome.NAUTILUS, GenomeDefinition.builder(0xFFE8D9C0)
+                .row(HEAD, OXYGEN.of(2.0), REACH.of(-0.25))
+                .row(TORSO, ARMOR.of(3.0), UNDERWATER_DASH, LAND_SPEED.of(-0.06)));
+        define(Genome.ZOMBIE_NAUTILUS, GenomeDefinition.builder(0xFF8C8166)
+                .row(HEAD, UNDEAD_TRUCE, SUN_BURN)
+                .row(TORSO, ARMOR.of(2.0), MAX_HEALTH.of(2.0), UNDEAD_HEALING));
 
         for (Genome genome : Genome.values()) {
             if (!BY_GENOME.containsKey(genome)) {

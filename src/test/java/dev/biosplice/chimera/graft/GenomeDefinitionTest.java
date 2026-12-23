@@ -115,7 +115,7 @@ class GenomeDefinitionTest {
 
     /** For fall damage, burn time, gravity and damage taken a higher value is worse for the player. */
     private static boolean isHarmful(ChimeraEffects.Mod mod) {
-        boolean lowerIsBetter = List.of(Stat.FALL_DAMAGE, Stat.BURN_TIME, Stat.GRAVITY, Stat.PROJECTILE_DAMAGE, Stat.MAGIC_DAMAGE).contains(mod.stat());
+        boolean lowerIsBetter = List.of(Stat.FALL_DAMAGE, Stat.BURN_TIME, Stat.GRAVITY, Stat.PROJECTILE_DAMAGE, Stat.MAGIC_DAMAGE, Stat.BODY_SIZE).contains(mod.stat());
         return lowerIsBetter == mod.amount() > 0;
     }
 

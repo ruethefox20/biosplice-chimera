@@ -33,6 +33,7 @@ final class AbilityActions {
     private static final double FANG_SPACING = 1.25;
     static final int VANISH_TICKS = 120;
     private static final double VANISH_RADIUS = 24.0;
+    private static final double DASH_SPEED = 1.3;
 
     /** What a Witch throws at its enemies. */
     private static final List<Holder<Potion>> THROWN_POTIONS =
@@ -97,6 +98,17 @@ final class AbilityActions {
         }
         player.level().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(0.5), player.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
         play(player, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.0f);
+        return true;
+    }
+
+    static boolean dash(ServerPlayer player, float power) {
+        if (!player.isInWater() || player.isPassenger()) {
+            return false;
+        }
+        player.setDeltaMovement(player.getLookAngle().scale(DASH_SPEED));
+        player.syncVelocity = true; // players move on their own client
+        player.level().sendParticles(ParticleTypes.BUBBLE, player.getX(), player.getY(0.5), player.getZ(), 20, 0.3, 0.3, 0.3, 0.1);
+        play(player, SoundEvents.DOLPHIN_SWIM, 1.0f);
         return true;
     }
 }

@@ -45,6 +45,7 @@ public enum Stat {
     MINE_SPEED(Attributes.BLOCK_BREAK_SPEED, "mine_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s break speed"),
     SNOW_SPEED(Attributes.MOVEMENT_SPEED, "snow_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed on snow"),
     SAND_SPEED(Attributes.MOVEMENT_SPEED, "sand_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed on sand"),
+    BODY_SIZE(Attributes.SCALE, "body_size", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s size"),
     /** This and the following have no attribute; {@link DamageStats} applies them. */
     PROJECTILE_DAMAGE("projectile_damage", "%s projectile dmg taken"),
     ARROW_DAMAGE("arrow_damage", "%s arrow dmg"),

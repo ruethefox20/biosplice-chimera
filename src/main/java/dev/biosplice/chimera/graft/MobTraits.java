@@ -62,6 +62,7 @@ public final class MobTraits {
             }
         });
         HurtBursts.init();
+        Surroundings.init();
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> refuseTrade(player, entity));
     }
 
@@ -185,5 +186,6 @@ public final class MobTraits {
         endEffect(player, MobEffects.POISON);
         endEffect(player, MobEffects.WITHER);
         MobAttitudes.tick(player, traits, tick);
+        Surroundings.tick(player, traits, tick);
     }
 }

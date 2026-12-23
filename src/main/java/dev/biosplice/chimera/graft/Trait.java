@@ -56,7 +56,10 @@ public enum Trait implements GraftEffect {
     RAIDER_TRUCE("raiders ignore you"),
     GOLEM_HOSTILITY("Iron Golems attack you", true),
     NO_TRADES("Villagers refuse to trade with you", true),
-    BLINDING_BURST("blinds attackers when hurt");
+    BLINDING_BURST("blinds attackers when hurt"),
+    UNDERWATER_DASH("Underwater Dash"),
+    DRIES_OUT("dries out on land (Slowness)", true),
+    CORAL_GRACE("Dolphin's Grace near coral");
 
     private final String english;
     private final boolean drawback;

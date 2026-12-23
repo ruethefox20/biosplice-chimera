@@ -94,7 +94,15 @@ public enum Genome implements StringRepresentable {
     PILLAGER("pillager", "Pillager", "PIL", 0xFF8C8F94, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Pillager)"),
     VINDICATOR("vindicator", "Vindicator", "VIN", 0xFF7C9A9E, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Vindicator)"),
     EVOKER("evoker", "Evoker", "EVO", 0xFFC9A94A, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Evoker)"),
-    ILLUSIONER("illusioner", "Illusioner", "ILL", 0xFF4F74C9, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Illusioner)");
+    ILLUSIONER("illusioner", "Illusioner", "ILL", 0xFF4F74C9, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Illusioner)"),
+
+    // Batch 5: aquatic.
+    COD("cod", "Cod", "COD", 0xFFB59A72, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Cod)"),
+    TROPICAL_FISH("tropical_fish", "Tropical Fish", "TRF", 0xFFF9801D, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Tropical Fish)"),
+    TADPOLE("tadpole", "Tadpole", "TAD", 0xFF7A5B45, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Tadpole)"),
+    TURTLE("turtle", "Turtle", "TUR", 0xFF5DA24A, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Turtle)"),
+    NAUTILUS("nautilus", "Nautilus", "NAU", 0xFFC9705A, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Nautilus)"),
+    ZOMBIE_NAUTILUS("zombie_nautilus", "Zombie Nautilus", "ZNA", 0xFF5F8F7A, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Zombie Nautilus)");
 
     public enum Category {
         FLIER("Flier"),

@@ -1,6 +1,6 @@
 # Genome expansion plan
 
-Status: **approved, including all four recommendations in section 8**. Batches 0 to 4 are done.
+Status: **approved, including all four recommendations in section 8**. Batches 0 to 5 are done.
 
 Sources: the entity registry, default attributes and baked model layers were dumped from the Minecraft 26.3 jar this
 project builds against. BioSplice behaviour was read from `deps/compile/biosplice-0.1.0+26.3.jar`.
@@ -187,6 +187,11 @@ Changed while building:
 | Turtle | +2 oxygen / -5% attack speed | +4 armor, +1 toughness / -8% speed | +25% underwater mining / -5% attack speed | +20% swim / -4% speed on land | - | A, N5 | M |
 | Nautilus | +2 oxygen / -0.25 reach | +3 armor, underwater dash / -6% speed on land | - | - | - | A, N5, N7 | M |
 | Zombie Nautilus | Undead ignore you / burns in sun | +2 armor, +1 heart / Instant Health harms you | - | - | - | A, N4, N6, N9 | M |
+
+Changed while building:
+
+- Dead coral does not count for the Tropical Fish Torso.
+- The Zombie Nautilus uses its plain look, without the corals of the warm-ocean variant.
 
 ### Batch 6: Nether and heavy beasts (7)
 

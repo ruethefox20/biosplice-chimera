@@ -398,7 +398,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
                 ? RenderTypes.entityTranslucent(limb.texture())
                 : RenderTypes.entityCutout(limb.texture());
         // Slime inner core (Head/Torso) stays slightly denser (~83% alpha) so eyes/mouth read clearly inside the ~59% outer jelly
-        int tint = isSlime ? (limb.hidePlayerPart() ? 0xD4FFFFFF : 0x96FFFFFF) : -1;
+        int tint = isSlime ? (limb.hidePlayerPart() ? 0xD4FFFFFF : 0x96FFFFFF) : limb.tint();
 
         int light = genome == Genome.GLOW_SQUID ? LightCoordsUtil.FULL_BRIGHT : packedLight;
 
