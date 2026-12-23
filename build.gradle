@@ -106,7 +106,7 @@ if (project.hasProperty('visualGenomes')) {
     }
 }
 
-// Run only the game tests whose class name contains the given text: ./gradlew runClientGameTest -PonlyGameTest=Parity
+// Run only the game tests whose class name contains one of the given texts: ./gradlew runClientGameTest -PonlyGameTest=Parity,Slot
 def onlyGameTest = project.findProperty('onlyGameTest')
 tasks.named('processGametestResources') {
     inputs.property 'onlyGameTest', onlyGameTest ?: ''
@@ -114,7 +114,7 @@ tasks.named('processGametestResources') {
         if (onlyGameTest) {
             def json = new File(destinationDir, 'fabric.mod.json')
             def mod = new groovy.json.JsonSlurper().parse(json)
-            mod.entrypoints['fabric-client-gametest'] = mod.entrypoints['fabric-client-gametest'].findAll { it.contains(onlyGameTest) }
+            mod.entrypoints['fabric-client-gametest'] = mod.entrypoints['fabric-client-gametest'].findAll { name -> onlyGameTest.split(',').any { name.contains(it) } }
             json.text = groovy.json.JsonOutput.toJson(mod)
         }
     }

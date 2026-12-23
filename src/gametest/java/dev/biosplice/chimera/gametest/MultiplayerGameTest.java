@@ -54,6 +54,8 @@ public abstract class MultiplayerGameTest implements FabricClientGameTest {
         this.context = context;
         Properties properties = new Properties();
         properties.setProperty("allow-flight", "false"); // the server must accept grafted movement without this
+        // Another port lets two parts of the tests run at the same time from two copies of the project
+        properties.setProperty("server-port", System.getProperty("chimera.test.port", "25565"));
         try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties);
              TestDedicatedServerConnection connection = server.connect()) {
             this.server = server;
