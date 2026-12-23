@@ -1,0 +1,1375 @@
+GENOME axolotl|Axolotl|AXL|ffff7ec8|SWIMMER|Swimmer|biosplice:axolotl_gill|Axolotl Gill Frill|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT axolotl/head Water Breathing + Night Vision
+STAT axolotl/head minecraft:oxygen_bonus oxygen 1.0 ADD_VALUE
+BOX axolotl/head Box[anchor=HEAD, minX=3.8, minY=-4.5, minZ=-0.8, maxX=4.8, maxY=-1.2, maxZ=0.8, argb=-2614432]
+BOX axolotl/head Box[anchor=HEAD, minX=4.6, minY=-5.8, minZ=-0.5, maxX=7.2, maxY=-4.4, maxZ=0.5, argb=-749647]
+BOX axolotl/head Box[anchor=HEAD, minX=4.6, minY=-3.7, minZ=-0.5, maxX=7.6, maxY=-2.3, maxZ=0.5, argb=-749647]
+BOX axolotl/head Box[anchor=HEAD, minX=4.6, minY=-1.6, minZ=-0.5, maxX=7.0, maxY=-0.3, maxZ=0.5, argb=-749647]
+BOX axolotl/head Box[anchor=HEAD, minX=-4.8, minY=-4.5, minZ=-0.8, maxX=-3.8, maxY=-1.2, maxZ=0.8, argb=-2614432]
+BOX axolotl/head Box[anchor=HEAD, minX=-7.2, minY=-5.8, minZ=-0.5, maxX=-4.6, maxY=-4.4, maxZ=0.5, argb=-749647]
+BOX axolotl/head Box[anchor=HEAD, minX=-7.6, minY=-3.7, minZ=-0.5, maxX=-4.6, maxY=-2.3, maxZ=0.5, argb=-749647]
+BOX axolotl/head Box[anchor=HEAD, minX=-7.0, minY=-1.6, minZ=-0.5, maxX=-4.6, maxY=-0.3, maxZ=0.5, argb=-749647]
+TEXT axolotl/torso +1.5 oxygen, +15% swim efficiency
+STAT axolotl/torso minecraft:oxygen_bonus oxygen 1.5 ADD_VALUE
+STAT axolotl/torso minecraft:water_movement_efficiency swim 0.15 ADD_VALUE
+BOX axolotl/torso Box[anchor=BODY, minX=-3.2, minY=2.0, minZ=-2.75, maxX=3.2, maxY=7.2, maxZ=-1.9, argb=-33080]
+BOX axolotl/torso Box[anchor=BODY, minX=-0.6, minY=1.2, minZ=-3.1, maxX=0.6, maxY=8.2, maxZ=-2.65, argb=-2614432]
+TEXT axolotl/left_arm +35% underwater mining, +6% break speed
+STAT axolotl/left_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT axolotl/left_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX axolotl/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-33080]
+BOX axolotl/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-2614432]
+TEXT axolotl/right_arm +35% underwater mining, +6% break speed
+STAT axolotl/right_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT axolotl/right_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX axolotl/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-33080]
+BOX axolotl/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-2614432]
+TEXT axolotl/left_leg Swim boost (50% per leg, stacks)
+STAT axolotl/left_leg minecraft:water_movement_efficiency swim 0.165 ADD_VALUE
+BOX axolotl/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=5.0, minZ=-0.6, maxX=3.5, maxY=10.5, maxZ=1.8, argb=-749647]
+BOX axolotl/left_leg Box[anchor=LEFT_LEG, minX=2.0, minY=6.2, minZ=1.6, maxX=2.9, maxY=11.2, maxZ=3.0, argb=-2614432]
+TEXT axolotl/right_leg Swim boost (50% per leg, stacks)
+STAT axolotl/right_leg minecraft:water_movement_efficiency swim 0.165 ADD_VALUE
+BOX axolotl/right_leg Box[anchor=RIGHT_LEG, minX=-3.5, minY=5.0, minZ=-0.6, maxX=-1.9, maxY=10.5, maxZ=1.8, argb=-749647]
+BOX axolotl/right_leg Box[anchor=RIGHT_LEG, minX=-2.9, minY=6.2, minZ=1.6, maxX=-2.0, maxY=11.2, maxZ=3.0, argb=-2614432]
+TEXT axolotl/tail Swim speed boost (stacks)
+STAT axolotl/tail minecraft:water_movement_efficiency swim 0.33 ADD_VALUE
+BOX axolotl/tail Box[anchor=BODY, minX=-1.2, minY=9.0, minZ=1.8, maxX=1.2, maxY=11.4, maxZ=6.0, argb=-203540]
+BOX axolotl/tail Box[anchor=BODY, minX=-0.8, minY=9.4, minZ=5.8, maxX=0.8, maxY=11.2, maxZ=10.5, argb=-203540]
+BOX axolotl/tail Box[anchor=BODY, minX=-0.35, minY=7.6, minZ=2.6, maxX=0.35, maxY=12.2, maxZ=12.4, argb=-749647]
+BOX axolotl/tail Box[anchor=BODY, minX=-0.3, minY=8.4, minZ=12.2, maxX=0.3, maxY=11.4, maxZ=14.0, argb=-2614432]
+GENOME bat|Bat|BAT|ffb07cff|FLIER|Flier|biosplice:bat_wing|Bat Wing Membrane|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT bat/head Echolocation: nearby mobs glow briefly
+BOX bat/head Box[anchor=HEAD, minX=1.4, minY=-11.2, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.8, argb=-12900268]
+BOX bat/head Box[anchor=HEAD, minX=1.8, minY=-12.6, minZ=-0.7, maxX=3.2, maxY=-11.0, maxZ=0.5, argb=-10731902]
+BOX bat/head Box[anchor=HEAD, minX=1.9, minY=-10.6, minZ=-1.15, maxX=3.1, maxY=-8.2, maxZ=-0.8, argb=-5867308]
+BOX bat/head Box[anchor=HEAD, minX=-3.6, minY=-11.2, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.8, argb=-12900268]
+BOX bat/head Box[anchor=HEAD, minX=-3.2, minY=-12.6, minZ=-0.7, maxX=-1.8, maxY=-11.0, maxZ=0.5, argb=-10731902]
+BOX bat/head Box[anchor=HEAD, minX=-3.1, minY=-10.6, minZ=-1.15, maxX=-1.9, maxY=-8.2, maxZ=-0.8, argb=-5867308]
+TEXT bat/torso -25% fall dmg, -10% gravity
+STAT bat/torso minecraft:fall_damage_multiplier fall_damage -0.25 ADD_VALUE
+STAT bat/torso minecraft:gravity gravity -0.1 ADD_MULTIPLIED_BASE
+BOX bat/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-5210881]
+BOX bat/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-12900268]
+TEXT bat/left_arm +0.35 reach, +5% atk speed (per arm)
+STAT bat/left_arm minecraft:entity_interaction_range reach 0.35 ADD_VALUE
+STAT bat/left_arm minecraft:attack_speed attack_speed 0.05 ADD_MULTIPLIED_BASE
+BOX bat/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-5210881]
+BOX bat/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-12900268]
+TEXT bat/right_arm +0.35 reach, +5% atk speed (per arm)
+STAT bat/right_arm minecraft:entity_interaction_range reach 0.35 ADD_VALUE
+STAT bat/right_arm minecraft:attack_speed attack_speed 0.05 ADD_MULTIPLIED_BASE
+BOX bat/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-5210881]
+BOX bat/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-12900268]
+TEXT bat/left_leg -25% fall dmg/leg, sneak slow-fall
+STAT bat/left_leg minecraft:fall_damage_multiplier fall_damage -0.25 ADD_VALUE
+STAT bat/left_leg minecraft:safe_fall_distance safe_fall 1.5 ADD_VALUE
+BOX bat/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=5.8, minZ=-0.2, maxX=3.4, maxY=10.8, maxZ=2.6, argb=-14148806]
+BOX bat/left_leg Box[anchor=LEFT_LEG, minX=2.0, minY=5.4, minZ=1.8, maxX=3.1, maxY=7.2, maxZ=3.2, argb=-10731902]
+TEXT bat/right_leg -25% fall dmg/leg, sneak slow-fall
+STAT bat/right_leg minecraft:fall_damage_multiplier fall_damage -0.25 ADD_VALUE
+STAT bat/right_leg minecraft:safe_fall_distance safe_fall 1.5 ADD_VALUE
+BOX bat/right_leg Box[anchor=RIGHT_LEG, minX=-3.4, minY=5.8, minZ=-0.2, maxX=-1.9, maxY=10.8, maxZ=2.6, argb=-14148806]
+BOX bat/right_leg Box[anchor=RIGHT_LEG, minX=-3.1, minY=5.4, minZ=1.8, maxX=-2.0, maxY=7.2, maxZ=3.2, argb=-10731902]
+TEXT bat/tail Slow-fall assist (stacks)
+STAT bat/tail minecraft:gravity gravity -0.2 ADD_MULTIPLIED_BASE
+STAT bat/tail minecraft:fall_damage_multiplier fall_damage -0.25 ADD_VALUE
+BOX bat/tail Box[anchor=BODY, minX=1.0, minY=2.2, minZ=1.8, maxX=5.5, maxY=3.5, maxZ=3.2, argb=-10731902]
+BOX bat/tail Box[anchor=BODY, minX=5.2, minY=1.4, minZ=2.4, maxX=9.2, maxY=2.8, maxZ=3.8, argb=-12900268]
+BOX bat/tail Box[anchor=BODY, minX=1.4, minY=3.3, minZ=2.2, maxX=8.6, maxY=8.6, maxZ=3.0, argb=-14148806]
+BOX bat/tail Box[anchor=BODY, minX=4.6, minY=8.2, minZ=2.4, maxX=7.4, maxY=10.0, maxZ=3.0, argb=-12900268]
+BOX bat/tail Box[anchor=BODY, minX=-5.5, minY=2.2, minZ=1.8, maxX=-1.0, maxY=3.5, maxZ=3.2, argb=-10731902]
+BOX bat/tail Box[anchor=BODY, minX=-9.2, minY=1.4, minZ=2.4, maxX=-5.2, maxY=2.8, maxZ=3.8, argb=-12900268]
+BOX bat/tail Box[anchor=BODY, minX=-8.6, minY=3.3, minZ=2.2, maxX=-1.4, maxY=8.6, maxZ=3.0, argb=-14148806]
+BOX bat/tail Box[anchor=BODY, minX=-7.4, minY=8.2, minZ=2.4, maxX=-4.6, maxY=10.0, maxZ=3.0, argb=-12900268]
+GENOME frog|Frog|FRG|ff8ce65a|SWIMMER|Swimmer|biosplice:frog_mucus|Frog Mucus|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT frog/head Small jump-height boost
+STAT frog/head minecraft:jump_strength jump 0.05 ADD_VALUE
+BOX frog/head Box[anchor=HEAD, minX=1.2, minY=-10.2, minZ=-3.8, maxX=3.8, maxY=-7.8, maxZ=-1.2, argb=-10508232]
+BOX frog/head Box[anchor=HEAD, minX=1.6, minY=-9.8, minZ=-4.05, maxX=3.4, maxY=-8.2, maxZ=-3.7, argb=-1521590]
+BOX frog/head Box[anchor=HEAD, minX=2.1, minY=-9.4, minZ=-4.2, maxX=2.9, maxY=-8.6, maxZ=-3.95, argb=-15065318]
+BOX frog/head Box[anchor=HEAD, minX=-3.8, minY=-10.2, minZ=-3.8, maxX=-1.2, maxY=-7.8, maxZ=-1.2, argb=-10508232]
+BOX frog/head Box[anchor=HEAD, minX=-3.4, minY=-9.8, minZ=-4.05, maxX=-1.6, maxY=-8.2, maxZ=-3.7, argb=-1521590]
+BOX frog/head Box[anchor=HEAD, minX=-2.9, minY=-9.4, minZ=-4.2, maxX=-2.1, maxY=-8.6, maxZ=-3.95, argb=-15065318]
+TEXT frog/torso +1.5 oxygen, +15% swim efficiency
+STAT frog/torso minecraft:oxygen_bonus oxygen 1.5 ADD_VALUE
+STAT frog/torso minecraft:water_movement_efficiency swim 0.15 ADD_VALUE
+BOX frog/torso Box[anchor=BODY, minX=-3.2, minY=2.0, minZ=-2.75, maxX=3.2, maxY=7.2, maxZ=-1.9, argb=-7543206]
+BOX frog/torso Box[anchor=BODY, minX=-0.6, minY=1.2, minZ=-3.1, maxX=0.6, maxY=8.2, maxZ=-2.65, argb=-12749534]
+TEXT frog/left_arm +35% underwater mining, +6% break speed
+STAT frog/left_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT frog/left_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX frog/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-7543206]
+BOX frog/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-12749534]
+TEXT frog/right_arm +35% underwater mining, +6% break speed
+STAT frog/right_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT frog/right_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX frog/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-7543206]
+BOX frog/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-12749534]
+TEXT frog/left_leg Jump boost (50% per leg, stacks)
+STAT frog/left_leg minecraft:jump_strength jump 0.06 ADD_VALUE
+BOX frog/left_leg Box[anchor=LEFT_LEG, minX=-1.8, minY=10.6, minZ=-4.0, maxX=2.8, maxY=12.0, maxZ=2.2, argb=-10508232]
+BOX frog/left_leg Box[anchor=LEFT_LEG, minX=1.8, minY=9.6, minZ=-1.6, maxX=2.8, maxY=12.0, maxZ=1.6, argb=-12749534]
+TEXT frog/right_leg Jump boost (50% per leg, stacks)
+STAT frog/right_leg minecraft:jump_strength jump 0.06 ADD_VALUE
+BOX frog/right_leg Box[anchor=RIGHT_LEG, minX=-2.8, minY=10.6, minZ=-4.0, maxX=1.8, maxY=12.0, maxZ=2.2, argb=-10508232]
+BOX frog/right_leg Box[anchor=RIGHT_LEG, minX=-2.8, minY=9.6, minZ=-1.6, maxX=-1.8, maxY=12.0, maxZ=1.6, argb=-12749534]
+TEXT frog/tail Swim speed boost (stacks)
+STAT frog/tail minecraft:water_movement_efficiency swim 0.25 ADD_VALUE
+BOX frog/tail Box[anchor=BODY, minX=-1.2, minY=9.2, minZ=1.8, maxX=1.2, maxY=11.4, maxZ=5.4, argb=-10508232]
+BOX frog/tail Box[anchor=BODY, minX=-0.45, minY=8.4, minZ=3.6, maxX=0.45, maxY=11.8, maxZ=8.2, argb=-12749534]
+GENOME parrot|Parrot|PRT|ffff5e4d|FLIER|Flier|biosplice:parrot_feather|Parrot Feather|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT parrot/head Fall-damage immunity
+STAT parrot/head minecraft:fall_damage_multiplier fall_damage -1.0 ADD_VALUE
+BOX parrot/head Box[anchor=HEAD, minX=-0.55, minY=-11.6, minZ=-2.2, maxX=0.55, maxY=-7.8, maxZ=0.2, argb=-1754827]
+BOX parrot/head Box[anchor=HEAD, minX=-0.5, minY=-10.8, minZ=0.0, maxX=0.5, maxY=-7.8, maxZ=2.2, argb=-13784]
+BOX parrot/head Box[anchor=HEAD, minX=-0.45, minY=-9.8, minZ=2.0, maxX=0.45, maxY=-7.8, maxZ=4.0, argb=-14776091]
+TEXT parrot/torso -25% fall dmg, -10% gravity
+STAT parrot/torso minecraft:fall_damage_multiplier fall_damage -0.25 ADD_VALUE
+STAT parrot/torso minecraft:gravity gravity -0.1 ADD_MULTIPLIED_BASE
+BOX parrot/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-41395]
+BOX parrot/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-13784]
+TEXT parrot/left_arm +0.35 reach, +5% atk speed (per arm)
+STAT parrot/left_arm minecraft:entity_interaction_range reach 0.35 ADD_VALUE
+STAT parrot/left_arm minecraft:attack_speed attack_speed 0.05 ADD_MULTIPLIED_BASE
+BOX parrot/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-41395]
+BOX parrot/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-13784]
+TEXT parrot/right_arm +0.35 reach, +5% atk speed (per arm)
+STAT parrot/right_arm minecraft:entity_interaction_range reach 0.35 ADD_VALUE
+STAT parrot/right_arm minecraft:attack_speed attack_speed 0.05 ADD_MULTIPLIED_BASE
+BOX parrot/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-41395]
+BOX parrot/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-13784]
+TEXT parrot/left_leg +5% speed, +2 safe fall (per leg)
+STAT parrot/left_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+STAT parrot/left_leg minecraft:safe_fall_distance safe_fall 2.0 ADD_VALUE
+BOX parrot/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=6.4, minZ=-1.4, maxX=3.0, maxY=9.0, maxZ=1.8, argb=-1754827]
+BOX parrot/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=8.4, minZ=-1.0, maxX=2.8, maxY=10.6, maxZ=2.2, argb=-13784]
+BOX parrot/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=7.6, minZ=1.9, maxX=2.0, maxY=10.4, maxZ=2.8, argb=-14776091]
+TEXT parrot/right_leg +5% speed, +2 safe fall (per leg)
+STAT parrot/right_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+STAT parrot/right_leg minecraft:safe_fall_distance safe_fall 2.0 ADD_VALUE
+BOX parrot/right_leg Box[anchor=RIGHT_LEG, minX=-3.0, minY=6.4, minZ=-1.4, maxX=-1.9, maxY=9.0, maxZ=1.8, argb=-1754827]
+BOX parrot/right_leg Box[anchor=RIGHT_LEG, minX=-2.8, minY=8.4, minZ=-1.0, maxX=-1.9, maxY=10.6, maxZ=2.2, argb=-13784]
+BOX parrot/right_leg Box[anchor=RIGHT_LEG, minX=-2.0, minY=7.6, minZ=1.9, maxX=1.6, maxY=10.4, maxZ=2.8, argb=-14776091]
+TEXT parrot/tail -25% gravity, +3 safe fall (stacks)
+STAT parrot/tail minecraft:gravity gravity -0.25 ADD_MULTIPLIED_BASE
+STAT parrot/tail minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+BOX parrot/tail Box[anchor=BODY, minX=-1.4, minY=9.2, minZ=1.8, maxX=1.4, maxY=11.0, maxZ=5.2, argb=-4776932]
+BOX parrot/tail Box[anchor=BODY, minX=-0.8, minY=9.8, minZ=4.8, maxX=0.8, maxY=11.4, maxZ=11.8, argb=-1754827]
+BOX parrot/tail Box[anchor=BODY, minX=0.8, minY=10.2, minZ=4.4, maxX=2.4, maxY=11.6, maxZ=10.6, argb=-13784]
+BOX parrot/tail Box[anchor=BODY, minX=-2.4, minY=10.2, minZ=4.4, maxX=-0.8, maxY=11.6, maxZ=10.6, argb=-14776091]
+GENOME cat|Cat|CAT|ffffc95c|AGILE_LAND|Agile Land|biosplice:cat_whisker|Cat Whisker|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT cat/head Night Vision + longer attack reach
+STAT cat/head minecraft:entity_interaction_range reach 0.5 ADD_VALUE
+BOX cat/head Box[anchor=HEAD, minX=1.4, minY=-10.6, minZ=-1.2, maxX=3.6, maxY=-7.8, maxZ=0.8, argb=-1662404]
+BOX cat/head Box[anchor=HEAD, minX=1.9, minY=-10.0, minZ=-1.35, maxX=3.1, maxY=-8.2, maxZ=-1.0, argb=-6987]
+BOX cat/head Box[anchor=HEAD, minX=-3.6, minY=-10.6, minZ=-1.2, maxX=-1.4, maxY=-7.8, maxZ=0.8, argb=-1662404]
+BOX cat/head Box[anchor=HEAD, minX=-3.1, minY=-10.0, minZ=-1.35, maxX=-1.9, maxY=-8.2, maxZ=-1.0, argb=-6987]
+BOX cat/head Box[anchor=HEAD, minX=3.8, minY=-2.8, minZ=-3.2, maxX=6.4, maxY=-2.3, maxZ=-2.7, argb=-855310]
+BOX cat/head Box[anchor=HEAD, minX=3.8, minY=-1.7, minZ=-3.2, maxX=6.2, maxY=-1.2, maxZ=-2.7, argb=-855310]
+BOX cat/head Box[anchor=HEAD, minX=-6.4, minY=-2.8, minZ=-3.2, maxX=-3.8, maxY=-2.3, maxZ=-2.7, argb=-855310]
+BOX cat/head Box[anchor=HEAD, minX=-6.2, minY=-1.7, minZ=-3.2, maxX=-3.8, maxY=-1.2, maxZ=-2.7, argb=-855310]
+TEXT cat/torso +1 max heart, +6% move speed
+STAT cat/torso minecraft:max_health max_health 2.0 ADD_VALUE
+STAT cat/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX cat/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-13988]
+BOX cat/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-6987]
+TEXT cat/left_arm +6% atk speed, +knockback (per arm)
+STAT cat/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT cat/left_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX cat/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-13988]
+BOX cat/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-6987]
+TEXT cat/right_arm +6% atk speed, +knockback (per arm)
+STAT cat/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT cat/right_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX cat/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-13988]
+BOX cat/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-6987]
+TEXT cat/left_leg +6% speed, faster sneak (per leg)
+STAT cat/left_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT cat/left_leg minecraft:sneaking_speed sneak_speed 0.125 ADD_VALUE
+BOX cat/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.2, minZ=-3.0, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-6987]
+BOX cat/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=8.2, minZ=-1.0, maxX=2.7, maxY=11.4, maxZ=1.6, argb=-1662404]
+TEXT cat/right_leg +6% speed, faster sneak (per leg)
+STAT cat/right_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT cat/right_leg minecraft:sneaking_speed sneak_speed 0.125 ADD_VALUE
+BOX cat/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.2, minZ=-3.0, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-6987]
+BOX cat/right_leg Box[anchor=RIGHT_LEG, minX=-2.7, minY=8.2, minZ=-1.0, maxX=-1.9, maxY=11.4, maxZ=1.6, argb=-1662404]
+TEXT cat/tail +6 safe fall, -50% fall dmg
+STAT cat/tail minecraft:safe_fall_distance safe_fall 6.0 ADD_VALUE
+STAT cat/tail minecraft:fall_damage_multiplier fall_damage -0.5 ADD_VALUE
+BOX cat/tail Box[anchor=BODY, minX=-0.7, minY=9.6, minZ=1.8, maxX=0.7, maxY=11.0, maxZ=6.2, argb=-1662404]
+BOX cat/tail Box[anchor=BODY, minX=-0.65, minY=8.0, minZ=5.8, maxX=0.65, maxY=10.4, maxZ=8.4, argb=-4689122]
+BOX cat/tail Box[anchor=BODY, minX=-0.6, minY=5.6, minZ=7.8, maxX=0.6, maxY=8.4, maxZ=10.0, argb=-1662404]
+BOX cat/tail Box[anchor=BODY, minX=-0.55, minY=4.4, minZ=9.4, maxX=0.55, maxY=6.2, maxZ=11.0, argb=-6987]
+GENOME wolf|Wolf|WLF|ff7fa6e0|AGILE_LAND|Agile Land|biosplice:wolf_fur|Wolf Fur Tuft|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT wolf/head +2 melee attack damage
+STAT wolf/head minecraft:attack_damage attack_damage 2.0 ADD_VALUE
+BOX wolf/head Box[anchor=HEAD, minX=1.4, minY=-11.0, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=1.0, argb=-7562840]
+BOX wolf/head Box[anchor=HEAD, minX=1.9, minY=-10.4, minZ=-1.15, maxX=3.1, maxY=-8.2, maxZ=-0.8, argb=-3090206]
+BOX wolf/head Box[anchor=HEAD, minX=-3.6, minY=-11.0, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=1.0, argb=-7562840]
+BOX wolf/head Box[anchor=HEAD, minX=-3.1, minY=-10.4, minZ=-1.15, maxX=-1.9, maxY=-8.2, maxZ=-0.8, argb=-3090206]
+BOX wolf/head Box[anchor=HEAD, minX=-1.5, minY=-3.0, minZ=-5.6, maxX=1.5, maxY=-0.8, maxZ=-3.8, argb=-3090206]
+BOX wolf/head Box[anchor=HEAD, minX=-0.8, minY=-2.8, minZ=-6.0, maxX=0.8, maxY=-1.8, maxZ=-5.4, argb=-13946824]
+TEXT wolf/torso +1 max heart, +6% move speed
+STAT wolf/torso minecraft:max_health max_health 2.0 ADD_VALUE
+STAT wolf/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX wolf/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-8411424]
+BOX wolf/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-3090206]
+TEXT wolf/left_arm +1 melee dmg, +6% atk speed (per arm)
+STAT wolf/left_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT wolf/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+BOX wolf/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-8411424]
+BOX wolf/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-3090206]
+TEXT wolf/right_arm +1 melee dmg, +6% atk speed (per arm)
+STAT wolf/right_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT wolf/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+BOX wolf/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-8411424]
+BOX wolf/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-3090206]
+TEXT wolf/left_leg +7.5% speed, +0.2 step (per leg)
+STAT wolf/left_leg minecraft:movement_speed move_speed 0.075 ADD_MULTIPLIED_BASE
+STAT wolf/left_leg minecraft:step_height step_height 0.2 ADD_VALUE
+BOX wolf/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=6.6, minZ=-0.8, maxX=3.0, maxY=10.8, maxZ=2.2, argb=-7562840]
+BOX wolf/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.2, minZ=-3.0, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-3090206]
+TEXT wolf/right_leg +7.5% speed, +0.2 step (per leg)
+STAT wolf/right_leg minecraft:movement_speed move_speed 0.075 ADD_MULTIPLIED_BASE
+STAT wolf/right_leg minecraft:step_height step_height 0.2 ADD_VALUE
+BOX wolf/right_leg Box[anchor=RIGHT_LEG, minX=-3.0, minY=6.6, minZ=-0.8, maxX=-1.9, maxY=10.8, maxZ=2.2, argb=-7562840]
+BOX wolf/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.2, minZ=-3.0, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-3090206]
+TEXT wolf/tail +10% atk speed, +30% KB resist
+STAT wolf/tail minecraft:attack_speed attack_speed 0.1 ADD_MULTIPLIED_BASE
+STAT wolf/tail minecraft:knockback_resistance kb_resist 0.3 ADD_VALUE
+BOX wolf/tail Box[anchor=BODY, minX=-1.3, minY=8.8, minZ=1.8, maxX=1.3, maxY=11.4, maxZ=6.4, argb=-11116437]
+BOX wolf/tail Box[anchor=BODY, minX=-1.5, minY=9.6, minZ=6.0, maxX=1.5, maxY=12.4, maxZ=10.6, argb=-7562840]
+BOX wolf/tail Box[anchor=BODY, minX=-1.1, minY=10.2, minZ=10.2, maxX=1.1, maxY=12.4, maxZ=12.6, argb=-3090206]
+GENOME guardian|Guardian|GRD|ff3fd9c4|ARMORED|Armored|biosplice:guardian_spine|Guardian Spine|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT guardian/head Faster underwater mining + oxygen
+STAT guardian/head minecraft:submerged_mining_speed submerged_mining 0.6 ADD_VALUE
+STAT guardian/head minecraft:oxygen_bonus oxygen 1.0 ADD_VALUE
+BOX guardian/head Box[anchor=HEAD, minX=-1.0, minY=-9.2, minZ=-2.0, maxX=1.0, maxY=-7.8, maxZ=2.6, argb=-12605797]
+BOX guardian/head Box[anchor=HEAD, minX=-0.55, minY=-11.4, minZ=-1.2, maxX=0.55, maxY=-9.0, maxZ=0.0, argb=-1541576]
+BOX guardian/head Box[anchor=HEAD, minX=-0.55, minY=-11.0, minZ=1.0, maxX=0.55, maxY=-9.0, maxZ=2.2, argb=-1541576]
+BOX guardian/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.8, maxY=-4.0, maxZ=0.6, argb=-1541576]
+BOX guardian/head Box[anchor=HEAD, minX=-5.8, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-1541576]
+TEXT guardian/torso +3 armor, +1 toughness
+STAT guardian/torso minecraft:armor armor 3.0 ADD_VALUE
+STAT guardian/torso minecraft:armor_toughness toughness 1.0 ADD_VALUE
+BOX guardian/torso Box[anchor=BODY, minX=-3.4, minY=1.4, minZ=-2.85, maxX=3.4, maxY=7.6, maxZ=-1.9, argb=-12592700]
+BOX guardian/torso Box[anchor=BODY, minX=-2.2, minY=2.2, minZ=-3.2, maxX=2.2, maxY=5.4, maxZ=-2.75, argb=-1541576]
+BOX guardian/torso Box[anchor=BODY, minX=-3.6, minY=0.2, minZ=-1.4, maxX=-1.8, maxY=1.6, maxZ=1.4, argb=-1541576]
+BOX guardian/torso Box[anchor=BODY, minX=1.8, minY=0.2, minZ=-1.4, maxX=3.6, maxY=1.6, maxZ=1.4, argb=-1541576]
+TEXT guardian/left_arm +1 armor, +0.75 melee dmg (per arm)
+STAT guardian/left_arm minecraft:armor armor 1.0 ADD_VALUE
+STAT guardian/left_arm minecraft:attack_damage attack_damage 0.75 ADD_VALUE
+BOX guardian/left_arm Box[anchor=LEFT_ARM, minX=1.8, minY=2.6, minZ=-2.2, maxX=3.4, maxY=8.6, maxZ=2.0, argb=-12592700]
+BOX guardian/left_arm Box[anchor=LEFT_ARM, minX=3.2, minY=3.8, minZ=-0.5, maxX=4.4, maxY=4.9, maxZ=0.5, argb=-1541576]
+BOX guardian/left_arm Box[anchor=LEFT_ARM, minX=3.2, minY=6.4, minZ=-0.5, maxX=4.4, maxY=7.5, maxZ=0.5, argb=-1541576]
+TEXT guardian/right_arm +1 armor, +0.75 melee dmg (per arm)
+STAT guardian/right_arm minecraft:armor armor 1.0 ADD_VALUE
+STAT guardian/right_arm minecraft:attack_damage attack_damage 0.75 ADD_VALUE
+BOX guardian/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=2.6, minZ=-2.2, maxX=-1.8, maxY=8.6, maxZ=2.0, argb=-12592700]
+BOX guardian/right_arm Box[anchor=RIGHT_ARM, minX=-4.4, minY=3.8, minZ=-0.5, maxX=-3.2, maxY=4.9, maxZ=0.5, argb=-1541576]
+BOX guardian/right_arm Box[anchor=RIGHT_ARM, minX=-4.4, minY=6.4, minZ=-0.5, maxX=-3.2, maxY=7.5, maxZ=0.5, argb=-1541576]
+TEXT guardian/left_leg +1.5 armor, +12% KB resist (per leg)
+STAT guardian/left_leg minecraft:armor armor 1.5 ADD_VALUE
+STAT guardian/left_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+BOX guardian/left_leg Box[anchor=LEFT_LEG, minX=-1.8, minY=4.2, minZ=-2.6, maxX=2.5, maxY=10.8, maxZ=1.8, argb=-14324891]
+BOX guardian/left_leg Box[anchor=LEFT_LEG, minX=2.4, minY=5.6, minZ=-0.6, maxX=3.8, maxY=6.8, maxZ=0.6, argb=-1541576]
+BOX guardian/left_leg Box[anchor=LEFT_LEG, minX=2.4, minY=8.4, minZ=-0.6, maxX=3.8, maxY=9.6, maxZ=0.6, argb=-1541576]
+TEXT guardian/right_leg +1.5 armor, +12% KB resist (per leg)
+STAT guardian/right_leg minecraft:armor armor 1.5 ADD_VALUE
+STAT guardian/right_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+BOX guardian/right_leg Box[anchor=RIGHT_LEG, minX=-2.5, minY=4.2, minZ=-2.6, maxX=1.8, maxY=10.8, maxZ=1.8, argb=-14324891]
+BOX guardian/right_leg Box[anchor=RIGHT_LEG, minX=-3.8, minY=5.6, minZ=-0.6, maxX=-2.4, maxY=6.8, maxZ=0.6, argb=-1541576]
+BOX guardian/right_leg Box[anchor=RIGHT_LEG, minX=-3.8, minY=8.4, minZ=-0.6, maxX=-2.4, maxY=9.6, maxZ=0.6, argb=-1541576]
+TEXT guardian/tail Swim speed + 2 armor (stacks)
+STAT guardian/tail minecraft:water_movement_efficiency swim 0.33 ADD_VALUE
+STAT guardian/tail minecraft:armor armor 2.0 ADD_VALUE
+BOX guardian/tail Box[anchor=BODY, minX=-1.4, minY=8.8, minZ=1.8, maxX=1.4, maxY=11.4, maxZ=6.0, argb=-12605797]
+BOX guardian/tail Box[anchor=BODY, minX=-1.0, minY=9.2, minZ=5.8, maxX=1.0, maxY=11.2, maxZ=10.0, argb=-14324891]
+BOX guardian/tail Box[anchor=BODY, minX=-0.4, minY=7.4, minZ=9.8, maxX=0.4, maxY=12.8, maxZ=13.8, argb=-1541576]
+GENOME allay|Allay|ALY|ff4dd0e1|FLIER|Flier|biosplice:allay_dust|Allay Stardust|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT allay/head -75% fall dmg, +0.5 reach
+STAT allay/head minecraft:fall_damage_multiplier fall_damage -0.75 ADD_VALUE
+STAT allay/head minecraft:entity_interaction_range reach 0.5 ADD_VALUE
+BOX allay/head Box[anchor=HEAD, minX=-0.9, minY=-8.99, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-11677471]
+BOX allay/head Box[anchor=HEAD, minX=-0.5, minY=-10.86, minZ=-1.1, maxX=0.5, maxY=-8.79, maxZ=0.0, argb=-3344385]
+BOX allay/head Box[anchor=HEAD, minX=-0.5, minY=-10.5795, minZ=0.9, maxX=0.5, maxY=-8.79, maxZ=2.0, argb=-3344385]
+BOX allay/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.33, maxY=-4.0, maxZ=0.6, argb=-3344385]
+BOX allay/head Box[anchor=HEAD, minX=-5.33, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-3344385]
+TEXT allay/torso -25% fall dmg, -10% gravity
+STAT allay/torso minecraft:fall_damage_multiplier fall_damage -0.25 ADD_VALUE
+STAT allay/torso minecraft:gravity gravity -0.1 ADD_MULTIPLIED_BASE
+BOX allay/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-11677471]
+BOX allay/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-3344385]
+TEXT allay/left_arm +0.35 reach, +5% atk speed (per arm)
+STAT allay/left_arm minecraft:entity_interaction_range reach 0.35 ADD_VALUE
+STAT allay/left_arm minecraft:attack_speed attack_speed 0.05 ADD_MULTIPLIED_BASE
+BOX allay/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-11677471]
+BOX allay/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-3344385]
+TEXT allay/right_arm +0.35 reach, +5% atk speed (per arm)
+STAT allay/right_arm minecraft:entity_interaction_range reach 0.35 ADD_VALUE
+STAT allay/right_arm minecraft:attack_speed attack_speed 0.05 ADD_MULTIPLIED_BASE
+BOX allay/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-11677471]
+BOX allay/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-3344385]
+TEXT allay/left_leg +5% speed, +2 safe fall (per leg)
+STAT allay/left_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+STAT allay/left_leg minecraft:safe_fall_distance safe_fall 2.0 ADD_VALUE
+BOX allay/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=5.4, minZ=-0.5, maxX=3.1750002, maxY=10.6, maxZ=1.7, argb=-11677471]
+BOX allay/left_leg Box[anchor=LEFT_LEG, minX=2.0, minY=6.4, minZ=1.5, maxX=2.8287501, maxY=11.2, maxZ=2.7200003, argb=-3344385]
+TEXT allay/right_leg +5% speed, +2 safe fall (per leg)
+STAT allay/right_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+STAT allay/right_leg minecraft:safe_fall_distance safe_fall 2.0 ADD_VALUE
+BOX allay/right_leg Box[anchor=RIGHT_LEG, minX=-3.1750002, minY=5.4, minZ=-0.5, maxX=-1.9, maxY=10.6, maxZ=1.7, argb=-11677471]
+BOX allay/right_leg Box[anchor=RIGHT_LEG, minX=-2.8287501, minY=6.4, minZ=1.5, maxX=-2.0, maxY=11.2, maxZ=2.7200003, argb=-3344385]
+TEXT allay/tail -25% gravity, +3 safe fall
+STAT allay/tail minecraft:gravity gravity -0.25 ADD_MULTIPLIED_BASE
+STAT allay/tail minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+BOX allay/tail Box[anchor=BODY, minX=1.0, minY=2.2, minZ=1.8, maxX=4.366, maxY=3.4, maxZ=3.1, argb=-3344385]
+BOX allay/tail Box[anchor=BODY, minX=4.06, minY=1.5, minZ=2.3, maxX=7.12, maxY=2.8, maxZ=3.6, argb=-3344385]
+BOX allay/tail Box[anchor=BODY, minX=1.3, minY=3.2, minZ=2.2, maxX=6.6304, maxY=7.79, maxZ=2.9, argb=-11677471]
+BOX allay/tail Box[anchor=BODY, minX=-4.366, minY=2.2, minZ=1.8, maxX=-1.0, maxY=3.4, maxZ=3.1, argb=-3344385]
+BOX allay/tail Box[anchor=BODY, minX=-7.12, minY=1.5, minZ=2.3, maxX=-4.06, maxY=2.8, maxZ=3.6, argb=-3344385]
+BOX allay/tail Box[anchor=BODY, minX=-6.6304, minY=3.2, minZ=2.2, maxX=-1.3, maxY=7.79, maxZ=2.9, argb=-11677471]
+GENOME dolphin|Dolphin|DLP|ff5c8fb8|SWIMMER|Swimmer|biosplice:dolphin_scale|Dolphin Scale|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT dolphin/head +2 oxygen, faster underwater mining
+STAT dolphin/head minecraft:oxygen_bonus oxygen 2.0 ADD_VALUE
+STAT dolphin/head minecraft:submerged_mining_speed submerged_mining 0.4 ADD_VALUE
+BOX dolphin/head Box[anchor=HEAD, minX=-0.9, minY=-8.92, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-10711112]
+BOX dolphin/head Box[anchor=HEAD, minX=-0.5, minY=-10.68, minZ=-1.1, maxX=0.5, maxY=-8.72, maxZ=0.0, argb=-3613461]
+BOX dolphin/head Box[anchor=HEAD, minX=-0.5, minY=-10.416, minZ=0.9, maxX=0.5, maxY=-8.72, maxZ=2.0, argb=-3613461]
+BOX dolphin/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.24, maxY=-4.0, maxZ=0.6, argb=-3613461]
+BOX dolphin/head Box[anchor=HEAD, minX=-5.24, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-3613461]
+TEXT dolphin/torso +1.5 oxygen, +15% swim efficiency
+STAT dolphin/torso minecraft:oxygen_bonus oxygen 1.5 ADD_VALUE
+STAT dolphin/torso minecraft:water_movement_efficiency swim 0.15 ADD_VALUE
+BOX dolphin/torso Box[anchor=BODY, minX=-3.2, minY=2.0, minZ=-2.75, maxX=3.2, maxY=7.2, maxZ=-1.9, argb=-10711112]
+BOX dolphin/torso Box[anchor=BODY, minX=-0.6, minY=1.2, minZ=-3.1, maxX=0.6, maxY=8.2, maxZ=-2.65, argb=-3613461]
+TEXT dolphin/left_arm +35% underwater mining, +6% break speed
+STAT dolphin/left_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT dolphin/left_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX dolphin/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-10711112]
+BOX dolphin/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-3613461]
+TEXT dolphin/right_arm +35% underwater mining, +6% break speed
+STAT dolphin/right_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT dolphin/right_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX dolphin/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-10711112]
+BOX dolphin/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-3613461]
+TEXT dolphin/left_leg Fast swim boost (50% per leg)
+STAT dolphin/left_leg minecraft:water_movement_efficiency swim 0.225 ADD_VALUE
+BOX dolphin/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=5.4, minZ=-0.5, maxX=3.4, maxY=10.6, maxZ=1.7, argb=-10711112]
+BOX dolphin/left_leg Box[anchor=LEFT_LEG, minX=2.0, minY=6.4, minZ=1.5, maxX=2.975, maxY=11.2, maxZ=2.9, argb=-3613461]
+TEXT dolphin/right_leg Fast swim boost (50% per leg)
+STAT dolphin/right_leg minecraft:water_movement_efficiency swim 0.225 ADD_VALUE
+BOX dolphin/right_leg Box[anchor=RIGHT_LEG, minX=-3.4, minY=5.4, minZ=-0.5, maxX=-1.9, maxY=10.6, maxZ=1.7, argb=-10711112]
+BOX dolphin/right_leg Box[anchor=RIGHT_LEG, minX=-2.975, minY=6.4, minZ=1.5, maxX=-2.0, maxY=11.2, maxZ=2.9, argb=-3613461]
+TEXT dolphin/tail Fast swim speed boost (stacks)
+STAT dolphin/tail minecraft:water_movement_efficiency swim 0.45 ADD_VALUE
+BOX dolphin/tail Box[anchor=BODY, minX=-1.3, minY=8.9, minZ=1.8, maxX=1.3, maxY=11.3, maxZ=6.0, argb=-10711112]
+BOX dolphin/tail Box[anchor=BODY, minX=-0.95, minY=9.3, minZ=5.8, maxX=0.95, maxY=11.1, maxZ=9.99, argb=-10711112]
+BOX dolphin/tail Box[anchor=BODY, minX=-0.4, minY=7.68, minZ=9.79, maxX=0.4, maxY=12.719999, maxZ=13.559999, argb=-3613461]
+GENOME donkey|Donkey|DNK|ff8e857b|AGILE_LAND|Agile Land|biosplice:donkey_hair|Donkey Hair Tuft|ooze=false|craftable=true|morphable=true|saddle=true
+TEXT donkey/head +0.4 step height
+STAT donkey/head minecraft:step_height step_height 0.4 ADD_VALUE
+BOX donkey/head Box[anchor=HEAD, minX=1.4, minY=-12.120001, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-7436933]
+BOX donkey/head Box[anchor=HEAD, minX=1.9, minY=-10.9104, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-11910339]
+BOX donkey/head Box[anchor=HEAD, minX=-3.6, minY=-12.120001, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-7436933]
+BOX donkey/head Box[anchor=HEAD, minX=-3.1, minY=-10.9104, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-11910339]
+TEXT donkey/torso +1 max heart, +6% move speed
+STAT donkey/torso minecraft:max_health max_health 2.0 ADD_VALUE
+STAT donkey/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX donkey/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-7436933]
+BOX donkey/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-11910339]
+TEXT donkey/left_arm +6% atk speed, +knockback (per arm)
+STAT donkey/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT donkey/left_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX donkey/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-7436933]
+BOX donkey/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-11910339]
+TEXT donkey/right_arm +6% atk speed, +knockback (per arm)
+STAT donkey/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT donkey/right_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX donkey/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-7436933]
+BOX donkey/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-11910339]
+TEXT donkey/left_leg +6% speed, jump boost (per leg)
+STAT donkey/left_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT donkey/left_leg minecraft:jump_strength jump 0.03 ADD_VALUE
+BOX donkey/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.8, maxY=11.6, maxZ=1.8, argb=-7436933]
+BOX donkey/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.1, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-11910339]
+TEXT donkey/right_leg +6% speed, jump boost (per leg)
+STAT donkey/right_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT donkey/right_leg minecraft:jump_strength jump 0.03 ADD_VALUE
+BOX donkey/right_leg Box[anchor=RIGHT_LEG, minX=-2.8, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-7436933]
+BOX donkey/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.1, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-11910339]
+TEXT donkey/tail +6% move speed, +3 safe fall (stacks)
+STAT donkey/tail minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+STAT donkey/tail minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX donkey/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=6.42, argb=-7436933]
+BOX donkey/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=6.12, maxX=1.25, maxY=12.0, maxZ=9.940001, argb=-11910339]
+GENOME camel|Camel|CML|ffd4a86a|AGILE_LAND|Agile Land|biosplice:camel_tuft|Camel Wool Tuft|ooze=false|craftable=true|morphable=true|saddle=true
+TEXT camel/head +0.6 step height
+STAT camel/head minecraft:step_height step_height 0.6 ADD_VALUE
+BOX camel/head Box[anchor=HEAD, minX=1.4, minY=-10.52, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-2840470]
+BOX camel/head Box[anchor=HEAD, minX=1.9, minY=-9.7584, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-7577031]
+BOX camel/head Box[anchor=HEAD, minX=-3.6, minY=-10.52, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-2840470]
+BOX camel/head Box[anchor=HEAD, minX=-3.1, minY=-9.7584, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-7577031]
+TEXT camel/torso +1 max heart, +6% move speed
+STAT camel/torso minecraft:max_health max_health 2.0 ADD_VALUE
+STAT camel/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX camel/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-2840470]
+BOX camel/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-7577031]
+TEXT camel/left_arm +6% atk speed, +knockback (per arm)
+STAT camel/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT camel/left_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX camel/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-2840470]
+BOX camel/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-7577031]
+TEXT camel/right_arm +6% atk speed, +knockback (per arm)
+STAT camel/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT camel/right_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX camel/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-2840470]
+BOX camel/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-7577031]
+TEXT camel/left_leg +6% speed, jump boost (per leg)
+STAT camel/left_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT camel/left_leg minecraft:jump_strength jump 0.03 ADD_VALUE
+BOX camel/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.8449998, maxY=11.6, maxZ=1.8, argb=-2840470]
+BOX camel/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.155, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-7577031]
+TEXT camel/right_leg +6% speed, jump boost (per leg)
+STAT camel/right_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT camel/right_leg minecraft:jump_strength jump 0.03 ADD_VALUE
+BOX camel/right_leg Box[anchor=RIGHT_LEG, minX=-2.8449998, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-2840470]
+BOX camel/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.155, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-7577031]
+TEXT camel/tail +6% move speed, +3 safe fall (stacks)
+STAT camel/tail minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+STAT camel/tail minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX camel/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=6.0, argb=-2840470]
+BOX camel/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=5.7, maxX=1.25, maxY=12.0, maxZ=9.2, argb=-7577031]
+GENOME llama|Llama|LLM|ffe8dec8|AGILE_LAND|Agile Land|biosplice:llama_fur|Llama Fur|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT llama/head +0.4 step height
+STAT llama/head minecraft:step_height step_height 0.4 ADD_VALUE
+BOX llama/head Box[anchor=HEAD, minX=1.4, minY=-11.64, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-1515832]
+BOX llama/head Box[anchor=HEAD, minX=1.9, minY=-10.5648, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-8562108]
+BOX llama/head Box[anchor=HEAD, minX=-3.6, minY=-11.64, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-1515832]
+BOX llama/head Box[anchor=HEAD, minX=-3.1, minY=-10.5648, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-8562108]
+TEXT llama/torso +1 max heart, +6% move speed
+STAT llama/torso minecraft:max_health max_health 2.0 ADD_VALUE
+STAT llama/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX llama/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-1515832]
+BOX llama/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-8562108]
+TEXT llama/left_arm +6% atk speed, +knockback (per arm)
+STAT llama/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT llama/left_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX llama/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-1515832]
+BOX llama/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-8562108]
+TEXT llama/right_arm +6% atk speed, +knockback (per arm)
+STAT llama/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT llama/right_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX llama/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-1515832]
+BOX llama/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-8562108]
+TEXT llama/left_leg +6% speed, jump boost (per leg)
+STAT llama/left_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT llama/left_leg minecraft:jump_strength jump 0.03 ADD_VALUE
+BOX llama/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.8, maxY=11.6, maxZ=1.8, argb=-1515832]
+BOX llama/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.1, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-8562108]
+TEXT llama/right_leg +6% speed, jump boost (per leg)
+STAT llama/right_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT llama/right_leg minecraft:jump_strength jump 0.03 ADD_VALUE
+BOX llama/right_leg Box[anchor=RIGHT_LEG, minX=-2.8, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-1515832]
+BOX llama/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.1, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-8562108]
+TEXT llama/tail +6% move speed, +3 safe fall (stacks)
+STAT llama/tail minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+STAT llama/tail minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX llama/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=4.5299997, argb=-1515832]
+BOX llama/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=4.2299995, maxX=1.25, maxY=12.0, maxZ=6.6099997, argb=-8562108]
+GENOME elder_guardian|Elder Guardian|EGD|ffb4c5b9|ARMORED|Armored|biosplice:elder_guardian_eye|Elder Guardian Eye|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT elder_guardian/head +3 toughness, underwater mining + O2
+STAT elder_guardian/head minecraft:armor_toughness toughness 3.0 ADD_VALUE
+STAT elder_guardian/head minecraft:oxygen_bonus oxygen 1.5 ADD_VALUE
+STAT elder_guardian/head minecraft:submerged_mining_speed submerged_mining 0.6 ADD_VALUE
+BOX elder_guardian/head Box[anchor=HEAD, minX=-0.9, minY=-9.4800005, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-4930119]
+BOX elder_guardian/head Box[anchor=HEAD, minX=-0.5, minY=-12.120001, minZ=-1.1, maxX=0.5, maxY=-9.280001, maxZ=0.0, argb=-12160136]
+BOX elder_guardian/head Box[anchor=HEAD, minX=-0.5, minY=-11.724001, minZ=0.9, maxX=0.5, maxY=-9.280001, maxZ=2.0, argb=-12160136]
+BOX elder_guardian/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.96, maxY=-4.0, maxZ=0.6, argb=-12160136]
+BOX elder_guardian/head Box[anchor=HEAD, minX=-5.96, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-12160136]
+TEXT elder_guardian/torso +4 armor, +2 toughness
+STAT elder_guardian/torso minecraft:armor armor 4.0 ADD_VALUE
+STAT elder_guardian/torso minecraft:armor_toughness toughness 2.0 ADD_VALUE
+BOX elder_guardian/torso Box[anchor=BODY, minX=-3.4, minY=1.4, minZ=-2.85, maxX=3.4, maxY=7.6, maxZ=-1.9, argb=-4930119]
+BOX elder_guardian/torso Box[anchor=BODY, minX=-2.2, minY=2.2, minZ=-3.2, maxX=2.2, maxY=5.4, maxZ=-2.75, argb=-12160136]
+BOX elder_guardian/torso Box[anchor=BODY, minX=-3.6, minY=0.2, minZ=-1.4, maxX=-1.8, maxY=1.6, maxZ=1.4, argb=-12160136]
+BOX elder_guardian/torso Box[anchor=BODY, minX=1.8, minY=0.2, minZ=-1.4, maxX=3.6, maxY=1.6, maxZ=1.4, argb=-12160136]
+TEXT elder_guardian/left_arm +1.5 armor, underwater mining (per arm)
+STAT elder_guardian/left_arm minecraft:armor armor 1.5 ADD_VALUE
+STAT elder_guardian/left_arm minecraft:submerged_mining_speed submerged_mining 0.3 ADD_VALUE
+BOX elder_guardian/left_arm Box[anchor=LEFT_ARM, minX=1.8, minY=2.6, minZ=-2.2, maxX=3.4, maxY=8.6, maxZ=2.0, argb=-4930119]
+BOX elder_guardian/left_arm Box[anchor=LEFT_ARM, minX=3.2, minY=3.8, minZ=-0.5, maxX=4.4, maxY=4.9, maxZ=0.5, argb=-12160136]
+BOX elder_guardian/left_arm Box[anchor=LEFT_ARM, minX=3.2, minY=6.4, minZ=-0.5, maxX=4.4, maxY=7.5, maxZ=0.5, argb=-12160136]
+TEXT elder_guardian/right_arm +1.5 armor, underwater mining (per arm)
+STAT elder_guardian/right_arm minecraft:armor armor 1.5 ADD_VALUE
+STAT elder_guardian/right_arm minecraft:submerged_mining_speed submerged_mining 0.3 ADD_VALUE
+BOX elder_guardian/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=2.6, minZ=-2.2, maxX=-1.8, maxY=8.6, maxZ=2.0, argb=-4930119]
+BOX elder_guardian/right_arm Box[anchor=RIGHT_ARM, minX=-4.4, minY=3.8, minZ=-0.5, maxX=-3.2, maxY=4.9, maxZ=0.5, argb=-12160136]
+BOX elder_guardian/right_arm Box[anchor=RIGHT_ARM, minX=-4.4, minY=6.4, minZ=-0.5, maxX=-3.2, maxY=7.5, maxZ=0.5, argb=-12160136]
+TEXT elder_guardian/left_leg +2 armor, +12% KB resist (per leg)
+STAT elder_guardian/left_leg minecraft:armor armor 2.0 ADD_VALUE
+STAT elder_guardian/left_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+BOX elder_guardian/left_leg Box[anchor=LEFT_LEG, minX=-1.8, minY=4.4, minZ=-2.5, maxX=2.4, maxY=10.8, maxZ=1.8, argb=-4930119]
+BOX elder_guardian/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=5.6, minZ=-0.5, maxX=3.7949998, maxY=6.7, maxZ=0.5, argb=-12160136]
+BOX elder_guardian/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=8.4, minZ=-0.5, maxX=3.7949998, maxY=9.5, maxZ=0.5, argb=-12160136]
+TEXT elder_guardian/right_leg +2 armor, +12% KB resist (per leg)
+STAT elder_guardian/right_leg minecraft:armor armor 2.0 ADD_VALUE
+STAT elder_guardian/right_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+BOX elder_guardian/right_leg Box[anchor=RIGHT_LEG, minX=-2.4, minY=4.4, minZ=-2.5, maxX=1.8, maxY=10.8, maxZ=1.8, argb=-4930119]
+BOX elder_guardian/right_leg Box[anchor=RIGHT_LEG, minX=-3.7949998, minY=5.6, minZ=-0.5, maxX=-2.3, maxY=6.7, maxZ=0.5, argb=-12160136]
+BOX elder_guardian/right_leg Box[anchor=RIGHT_LEG, minX=-3.7949998, minY=8.4, minZ=-0.5, maxX=-2.3, maxY=9.5, maxZ=0.5, argb=-12160136]
+TEXT elder_guardian/tail +3 armor, swim speed
+STAT elder_guardian/tail minecraft:armor armor 3.0 ADD_VALUE
+STAT elder_guardian/tail minecraft:water_movement_efficiency swim 0.33 ADD_VALUE
+BOX elder_guardian/tail Box[anchor=BODY, minX=-1.3, minY=8.9, minZ=1.8, maxX=1.3, maxY=11.3, maxZ=6.3999996, argb=-4930119]
+BOX elder_guardian/tail Box[anchor=BODY, minX=-0.95, minY=9.3, minZ=6.2, maxX=0.95, maxY=11.1, maxZ=10.7699995, argb=-4930119]
+BOX elder_guardian/tail Box[anchor=BODY, minX=-0.4, minY=7.4399996, minZ=10.57, maxX=0.4, maxY=12.96, maxZ=14.679999, argb=-12160136]
+GENOME vex|Vex|VEX|ff7a94b0|AMBUSHER|Ambusher|biosplice:vex_essence|Vex Ectoplasm|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT vex/head +12% attack speed, +0.5 reach
+STAT vex/head minecraft:attack_speed attack_speed 0.12 ADD_MULTIPLIED_BASE
+STAT vex/head minecraft:entity_interaction_range reach 0.5 ADD_VALUE
+BOX vex/head Box[anchor=HEAD, minX=-0.9, minY=-8.99, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-8743760]
+BOX vex/head Box[anchor=HEAD, minX=-0.5, minY=-10.86, minZ=-1.1, maxX=0.5, maxY=-8.79, maxZ=0.0, argb=-5711632]
+BOX vex/head Box[anchor=HEAD, minX=-0.5, minY=-10.5795, minZ=0.9, maxX=0.5, maxY=-8.79, maxZ=2.0, argb=-5711632]
+BOX vex/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.33, maxY=-4.0, maxZ=0.6, argb=-5711632]
+BOX vex/head Box[anchor=HEAD, minX=-5.33, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-5711632]
+TEXT vex/torso +0.5 heart, +6% speed, faster sneak
+STAT vex/torso minecraft:max_health max_health 1.0 ADD_VALUE
+STAT vex/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT vex/torso minecraft:sneaking_speed sneak_speed 0.15 ADD_VALUE
+BOX vex/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-8743760]
+BOX vex/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-5711632]
+TEXT vex/left_arm +1 melee dmg, +6% atk speed (per arm)
+STAT vex/left_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT vex/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+BOX vex/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-8743760]
+BOX vex/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-5711632]
+TEXT vex/right_arm +1 melee dmg, +6% atk speed (per arm)
+STAT vex/right_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT vex/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+BOX vex/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-8743760]
+BOX vex/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-5711632]
+TEXT vex/left_leg +5% speed, faster sneak (per leg)
+STAT vex/left_leg minecraft:sneaking_speed sneak_speed 0.125 ADD_VALUE
+STAT vex/left_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+BOX vex/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=5.4, minZ=-0.5, maxX=3.1750002, maxY=10.6, maxZ=1.7, argb=-8743760]
+BOX vex/left_leg Box[anchor=LEFT_LEG, minX=2.0, minY=6.4, minZ=1.5, maxX=2.8287501, maxY=11.2, maxZ=2.7200003, argb=-5711632]
+TEXT vex/right_leg +5% speed, faster sneak (per leg)
+STAT vex/right_leg minecraft:sneaking_speed sneak_speed 0.125 ADD_VALUE
+STAT vex/right_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+BOX vex/right_leg Box[anchor=RIGHT_LEG, minX=-3.1750002, minY=5.4, minZ=-0.5, maxX=-1.9, maxY=10.6, maxZ=1.7, argb=-8743760]
+BOX vex/right_leg Box[anchor=RIGHT_LEG, minX=-2.8287501, minY=6.4, minZ=1.5, maxX=-2.0, maxY=11.2, maxZ=2.7200003, argb=-5711632]
+TEXT vex/tail +1.5 dmg, -35% fall, -15% gravity
+STAT vex/tail minecraft:attack_damage attack_damage 1.5 ADD_VALUE
+STAT vex/tail minecraft:fall_damage_multiplier fall_damage -0.35 ADD_VALUE
+STAT vex/tail minecraft:gravity gravity -0.15 ADD_MULTIPLIED_BASE
+BOX vex/tail Box[anchor=BODY, minX=1.0, minY=2.2, minZ=1.8, maxX=4.762, maxY=3.4, maxZ=3.1, argb=-5711632]
+BOX vex/tail Box[anchor=BODY, minX=4.42, minY=1.5, minZ=2.3, maxX=7.8399997, maxY=2.8, maxZ=3.6, argb=-5711632]
+BOX vex/tail Box[anchor=BODY, minX=1.3, minY=3.2, minZ=2.2, maxX=7.2928, maxY=8.33, maxZ=2.9, argb=-8743760]
+BOX vex/tail Box[anchor=BODY, minX=-4.762, minY=2.2, minZ=1.8, maxX=-1.0, maxY=3.4, maxZ=3.1, argb=-5711632]
+BOX vex/tail Box[anchor=BODY, minX=-7.8399997, minY=1.5, minZ=2.3, maxX=-4.42, maxY=2.8, maxZ=3.6, argb=-5711632]
+BOX vex/tail Box[anchor=BODY, minX=-7.2928, minY=3.2, minZ=2.2, maxX=-1.3, maxY=8.33, maxZ=2.9, argb=-8743760]
+GENOME endermite|Endermite|EMT|ff8e44ad|AMBUSHER|Ambusher|biosplice:endermite_shell|Endermite Carapace|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT endermite/head +12% attack speed, +0.5 reach
+STAT endermite/head minecraft:attack_speed attack_speed 0.12 ADD_MULTIPLIED_BASE
+STAT endermite/head minecraft:entity_interaction_range reach 0.5 ADD_VALUE
+BOX endermite/head Box[anchor=HEAD, minX=-0.9, minY=-8.92, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-10799248]
+BOX endermite/head Box[anchor=HEAD, minX=-0.5, minY=-10.68, minZ=-1.1, maxX=0.5, maxY=-8.72, maxZ=0.0, argb=-5748023]
+BOX endermite/head Box[anchor=HEAD, minX=-0.5, minY=-10.416, minZ=0.9, maxX=0.5, maxY=-8.72, maxZ=2.0, argb=-5748023]
+BOX endermite/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.24, maxY=-4.0, maxZ=0.6, argb=-5748023]
+BOX endermite/head Box[anchor=HEAD, minX=-5.24, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-5748023]
+TEXT endermite/torso +0.5 heart, +6% speed, faster sneak
+STAT endermite/torso minecraft:max_health max_health 1.0 ADD_VALUE
+STAT endermite/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT endermite/torso minecraft:sneaking_speed sneak_speed 0.15 ADD_VALUE
+BOX endermite/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-7453523]
+BOX endermite/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-5748023]
+TEXT endermite/left_arm +1 melee dmg, +6% atk speed (per arm)
+STAT endermite/left_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT endermite/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+BOX endermite/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-7453523]
+BOX endermite/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-5748023]
+TEXT endermite/right_arm +1 melee dmg, +6% atk speed (per arm)
+STAT endermite/right_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT endermite/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+BOX endermite/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-7453523]
+BOX endermite/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-5748023]
+TEXT endermite/left_leg +5% speed, faster sneak (per leg)
+STAT endermite/left_leg minecraft:sneaking_speed sneak_speed 0.125 ADD_VALUE
+STAT endermite/left_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+BOX endermite/left_leg Box[anchor=LEFT_LEG, minX=-1.8, minY=4.4, minZ=-2.5, maxX=2.4, maxY=10.8, maxZ=1.8, argb=-10799248]
+BOX endermite/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=5.6, minZ=-0.5, maxX=3.405, maxY=6.7, maxZ=0.5, argb=-5748023]
+BOX endermite/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=8.4, minZ=-0.5, maxX=3.405, maxY=9.5, maxZ=0.5, argb=-5748023]
+TEXT endermite/right_leg +5% speed, faster sneak (per leg)
+STAT endermite/right_leg minecraft:sneaking_speed sneak_speed 0.125 ADD_VALUE
+STAT endermite/right_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+BOX endermite/right_leg Box[anchor=RIGHT_LEG, minX=-2.4, minY=4.4, minZ=-2.5, maxX=1.8, maxY=10.8, maxZ=1.8, argb=-10799248]
+BOX endermite/right_leg Box[anchor=RIGHT_LEG, minX=-3.405, minY=5.6, minZ=-0.5, maxX=-2.3, maxY=6.7, maxZ=0.5, argb=-5748023]
+BOX endermite/right_leg Box[anchor=RIGHT_LEG, minX=-3.405, minY=8.4, minZ=-0.5, maxX=-2.3, maxY=9.5, maxZ=0.5, argb=-5748023]
+TEXT endermite/tail +1.5 dmg, -35% fall dmg
+STAT endermite/tail minecraft:attack_damage attack_damage 1.5 ADD_VALUE
+STAT endermite/tail minecraft:fall_damage_multiplier fall_damage -0.35 ADD_VALUE
+BOX endermite/tail Box[anchor=BODY, minX=-1.3, minY=8.9, minZ=1.8, maxX=1.3, maxY=11.3, maxZ=5.2, argb=-10799248]
+BOX endermite/tail Box[anchor=BODY, minX=-0.95, minY=9.3, minZ=5.0, maxX=0.95, maxY=11.1, maxZ=8.43, argb=-10799248]
+BOX endermite/tail Box[anchor=BODY, minX=-0.4, minY=8.16, minZ=8.2300005, maxX=0.4, maxY=12.24, maxZ=11.320001, argb=-5748023]
+GENOME polar_bear|Polar Bear|PBR|ffedf2f7|DEFAULT_MISC|Default / Misc|biosplice:polar_bear_fur|Polar Bear Fur|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT polar_bear/head +1 max heart
+STAT polar_bear/head minecraft:max_health max_health 2.0 ADD_VALUE
+BOX polar_bear/head Box[anchor=HEAD, minX=1.4, minY=-9.88, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-1182985]
+BOX polar_bear/head Box[anchor=HEAD, minX=1.9, minY=-9.2976, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-4667434]
+BOX polar_bear/head Box[anchor=HEAD, minX=-3.6, minY=-9.88, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-1182985]
+BOX polar_bear/head Box[anchor=HEAD, minX=-3.1, minY=-9.2976, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-4667434]
+TEXT polar_bear/torso +2 max hearts, +20% KB resist
+STAT polar_bear/torso minecraft:max_health max_health 4.0 ADD_VALUE
+STAT polar_bear/torso minecraft:knockback_resistance kb_resist 0.2 ADD_VALUE
+BOX polar_bear/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-1182985]
+BOX polar_bear/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-4667434]
+TEXT polar_bear/left_arm +1.5 melee dmg, +knockback (per arm)
+STAT polar_bear/left_arm minecraft:attack_damage attack_damage 1.5 ADD_VALUE
+STAT polar_bear/left_arm minecraft:attack_knockback attack_kb 0.3 ADD_VALUE
+BOX polar_bear/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-1182985]
+BOX polar_bear/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-4667434]
+TEXT polar_bear/right_arm +1.5 melee dmg, +knockback (per arm)
+STAT polar_bear/right_arm minecraft:attack_damage attack_damage 1.5 ADD_VALUE
+STAT polar_bear/right_arm minecraft:attack_knockback attack_kb 0.3 ADD_VALUE
+BOX polar_bear/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-1182985]
+BOX polar_bear/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-4667434]
+TEXT polar_bear/left_leg +12% KB resist, terrain speed (per leg)
+STAT polar_bear/left_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+STAT polar_bear/left_leg minecraft:movement_efficiency terrain_speed 0.1 ADD_VALUE
+BOX polar_bear/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.935, maxY=11.6, maxZ=1.8, argb=-1182985]
+BOX polar_bear/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.2649999, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-4667434]
+TEXT polar_bear/right_leg +12% KB resist, terrain speed (per leg)
+STAT polar_bear/right_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+STAT polar_bear/right_leg minecraft:movement_efficiency terrain_speed 0.1 ADD_VALUE
+BOX polar_bear/right_leg Box[anchor=RIGHT_LEG, minX=-2.935, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-1182985]
+BOX polar_bear/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.2649999, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-4667434]
+TEXT polar_bear/tail +2.5 melee dmg, +1 max heart
+STAT polar_bear/tail minecraft:attack_damage attack_damage 2.5 ADD_VALUE
+STAT polar_bear/tail minecraft:max_health max_health 2.0 ADD_VALUE
+BOX polar_bear/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=4.1099997, argb=-1182985]
+BOX polar_bear/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=3.8099997, maxX=1.25, maxY=12.0, maxZ=5.87, argb=-4667434]
+GENOME panda|Panda|PND|ffdadada|DEFAULT_MISC|Default / Misc|biosplice:panda_fur|Panda Fur|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT panda/head +1 max heart
+STAT panda/head minecraft:max_health max_health 2.0 ADD_VALUE
+BOX panda/head Box[anchor=HEAD, minX=1.4, minY=-9.88, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-14408151]
+BOX panda/head Box[anchor=HEAD, minX=1.9, minY=-9.2976, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-855310]
+BOX panda/head Box[anchor=HEAD, minX=-3.6, minY=-9.88, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-14408151]
+BOX panda/head Box[anchor=HEAD, minX=-3.1, minY=-9.2976, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-855310]
+TEXT panda/torso +2 max hearts, +20% KB resist
+STAT panda/torso minecraft:max_health max_health 4.0 ADD_VALUE
+STAT panda/torso minecraft:knockback_resistance kb_resist 0.2 ADD_VALUE
+BOX panda/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-2434342]
+BOX panda/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-14408151]
+TEXT panda/left_arm +1 melee dmg, +knockback (per arm)
+STAT panda/left_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT panda/left_arm minecraft:attack_knockback attack_kb 0.3 ADD_VALUE
+BOX panda/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-2434342]
+BOX panda/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-14408151]
+TEXT panda/right_arm +1 melee dmg, +knockback (per arm)
+STAT panda/right_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT panda/right_arm minecraft:attack_knockback attack_kb 0.3 ADD_VALUE
+BOX panda/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-2434342]
+BOX panda/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-14408151]
+TEXT panda/left_leg +12% KB resist, terrain speed (per leg)
+STAT panda/left_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+STAT panda/left_leg minecraft:movement_efficiency terrain_speed 0.1 ADD_VALUE
+BOX panda/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.8899999, maxY=11.6, maxZ=1.8, argb=-14408151]
+BOX panda/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.21, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-855310]
+TEXT panda/right_leg +12% KB resist, terrain speed (per leg)
+STAT panda/right_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+STAT panda/right_leg minecraft:movement_efficiency terrain_speed 0.1 ADD_VALUE
+BOX panda/right_leg Box[anchor=RIGHT_LEG, minX=-2.8899999, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-14408151]
+BOX panda/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.21, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-855310]
+TEXT panda/tail +1.5 melee dmg, +1 max heart
+STAT panda/tail minecraft:attack_damage attack_damage 1.5 ADD_VALUE
+STAT panda/tail minecraft:max_health max_health 2.0 ADD_VALUE
+BOX panda/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=4.1099997, argb=-855310]
+BOX panda/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=3.8099997, maxX=1.25, maxY=12.0, maxZ=5.87, argb=-14408151]
+GENOME chicken|Chicken|CHK|fff4f4f4|FLIER|Flier|minecraft:feather|Feather|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT chicken/head -75% fall dmg, +0.5 reach
+STAT chicken/head minecraft:fall_damage_multiplier fall_damage -0.75 ADD_VALUE
+STAT chicken/head minecraft:entity_interaction_range reach 0.5 ADD_VALUE
+BOX chicken/head Box[anchor=HEAD, minX=-0.9, minY=-8.85, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-723724]
+BOX chicken/head Box[anchor=HEAD, minX=-0.5, minY=-10.5, minZ=-1.1, maxX=0.5, maxY=-8.650001, maxZ=0.0, argb=-2541512]
+BOX chicken/head Box[anchor=HEAD, minX=-0.5, minY=-10.252501, minZ=0.9, maxX=0.5, maxY=-8.650001, maxZ=2.0, argb=-2541512]
+BOX chicken/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.1499996, maxY=-4.0, maxZ=0.6, argb=-2541512]
+BOX chicken/head Box[anchor=HEAD, minX=-5.1499996, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-2541512]
+TEXT chicken/torso -25% fall dmg, -10% gravity
+STAT chicken/torso minecraft:fall_damage_multiplier fall_damage -0.25 ADD_VALUE
+STAT chicken/torso minecraft:gravity gravity -0.1 ADD_MULTIPLIED_BASE
+BOX chicken/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-723724]
+BOX chicken/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-2541512]
+TEXT chicken/left_arm +0.35 reach, +5% atk speed (per arm)
+STAT chicken/left_arm minecraft:entity_interaction_range reach 0.35 ADD_VALUE
+STAT chicken/left_arm minecraft:attack_speed attack_speed 0.05 ADD_MULTIPLIED_BASE
+BOX chicken/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-723724]
+BOX chicken/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-2541512]
+TEXT chicken/right_arm +0.35 reach, +5% atk speed (per arm)
+STAT chicken/right_arm minecraft:entity_interaction_range reach 0.35 ADD_VALUE
+STAT chicken/right_arm minecraft:attack_speed attack_speed 0.05 ADD_MULTIPLIED_BASE
+BOX chicken/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-723724]
+BOX chicken/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-2541512]
+TEXT chicken/left_leg +5% speed, +2 safe fall (per leg)
+STAT chicken/left_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+STAT chicken/left_leg minecraft:safe_fall_distance safe_fall 2.0 ADD_VALUE
+BOX chicken/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.62, maxY=11.6, maxZ=1.8, argb=-723724]
+BOX chicken/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-2.88, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-2541512]
+TEXT chicken/right_leg +5% speed, +2 safe fall (per leg)
+STAT chicken/right_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+STAT chicken/right_leg minecraft:safe_fall_distance safe_fall 2.0 ADD_VALUE
+BOX chicken/right_leg Box[anchor=RIGHT_LEG, minX=-2.62, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-723724]
+BOX chicken/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-2.88, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-2541512]
+TEXT chicken/tail -25% gravity, +3 safe fall
+STAT chicken/tail minecraft:gravity gravity -0.25 ADD_MULTIPLIED_BASE
+STAT chicken/tail minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+BOX chicken/tail Box[anchor=BODY, minX=1.0, minY=2.2, minZ=1.8, maxX=3.9699998, maxY=3.4, maxZ=3.1, argb=-1907998]
+BOX chicken/tail Box[anchor=BODY, minX=3.6999998, minY=1.5, minZ=2.3, maxX=6.3999996, maxY=2.8, maxZ=3.6, argb=-1907998]
+BOX chicken/tail Box[anchor=BODY, minX=1.3, minY=3.2, minZ=2.2, maxX=5.968, maxY=7.25, maxZ=2.9, argb=-723724]
+BOX chicken/tail Box[anchor=BODY, minX=-3.9699998, minY=2.2, minZ=1.8, maxX=-1.0, maxY=3.4, maxZ=3.1, argb=-1907998]
+BOX chicken/tail Box[anchor=BODY, minX=-6.3999996, minY=1.5, minZ=2.3, maxX=-3.6999998, maxY=2.8, maxZ=3.6, argb=-1907998]
+BOX chicken/tail Box[anchor=BODY, minX=-5.968, minY=3.2, minZ=2.2, maxX=-1.3, maxY=7.25, maxZ=2.9, argb=-723724]
+GENOME blaze|Blaze|BLZ|fff5a623|FLIER|Flier|minecraft:blaze_rod|Blaze Rod|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT blaze/head -75% fall dmg, shorter burn
+STAT blaze/head minecraft:fall_damage_multiplier fall_damage -0.75 ADD_VALUE
+STAT blaze/head minecraft:burning_time burn_time -0.6 ADD_VALUE
+BOX blaze/head Box[anchor=HEAD, minX=-0.9, minY=-9.34, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-678365]
+BOX blaze/head Box[anchor=HEAD, minX=-0.5, minY=-11.76, minZ=-1.1, maxX=0.5, maxY=-9.14, maxZ=0.0, argb=-1553892]
+BOX blaze/head Box[anchor=HEAD, minX=-0.5, minY=-11.397, minZ=0.9, maxX=0.5, maxY=-9.14, maxZ=2.0, argb=-1553892]
+BOX blaze/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.7799997, maxY=-4.0, maxZ=0.6, argb=-1553892]
+BOX blaze/head Box[anchor=HEAD, minX=-5.7799997, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-1553892]
+TEXT blaze/torso -25% fall dmg, -40% burn time
+STAT blaze/torso minecraft:fall_damage_multiplier fall_damage -0.25 ADD_VALUE
+STAT blaze/torso minecraft:burning_time burn_time -0.4 ADD_VALUE
+BOX blaze/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-678365]
+BOX blaze/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-1553892]
+TEXT blaze/left_arm +1 melee dmg, +5% atk speed (per arm)
+STAT blaze/left_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT blaze/left_arm minecraft:attack_speed attack_speed 0.05 ADD_MULTIPLIED_BASE
+BOX blaze/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-678365]
+BOX blaze/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-1553892]
+TEXT blaze/right_arm +1 melee dmg, +5% atk speed (per arm)
+STAT blaze/right_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT blaze/right_arm minecraft:attack_speed attack_speed 0.05 ADD_MULTIPLIED_BASE
+BOX blaze/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-678365]
+BOX blaze/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-1553892]
+TEXT blaze/left_leg +5% speed, +2 safe fall (per leg)
+STAT blaze/left_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+STAT blaze/left_leg minecraft:safe_fall_distance safe_fall 2.0 ADD_VALUE
+BOX blaze/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=5.4, minZ=-0.5, maxX=3.3249998, maxY=10.6, maxZ=1.7, argb=-678365]
+BOX blaze/left_leg Box[anchor=LEFT_LEG, minX=2.0, minY=6.4, minZ=1.5, maxX=2.92625, maxY=11.2, maxZ=2.8400002, argb=-1553892]
+TEXT blaze/right_leg +5% speed, +2 safe fall (per leg)
+STAT blaze/right_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+STAT blaze/right_leg minecraft:safe_fall_distance safe_fall 2.0 ADD_VALUE
+BOX blaze/right_leg Box[anchor=RIGHT_LEG, minX=-3.3249998, minY=5.4, minZ=-0.5, maxX=-1.9, maxY=10.6, maxZ=1.7, argb=-678365]
+BOX blaze/right_leg Box[anchor=RIGHT_LEG, minX=-2.92625, minY=6.4, minZ=1.5, maxX=-2.0, maxY=11.2, maxZ=2.8400002, argb=-1553892]
+TEXT blaze/tail -25% gravity, +3 safe fall, +1.5 dmg
+STAT blaze/tail minecraft:gravity gravity -0.25 ADD_MULTIPLIED_BASE
+STAT blaze/tail minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+STAT blaze/tail minecraft:attack_damage attack_damage 1.5 ADD_VALUE
+BOX blaze/tail Box[anchor=BODY, minX=1.0, minY=2.2, minZ=1.8, maxX=4.762, maxY=3.4, maxZ=3.1, argb=-1553892]
+BOX blaze/tail Box[anchor=BODY, minX=4.42, minY=1.5, minZ=2.3, maxX=7.8399997, maxY=2.8, maxZ=3.6, argb=-1553892]
+BOX blaze/tail Box[anchor=BODY, minX=1.3, minY=3.2, minZ=2.2, maxX=7.2928, maxY=8.33, maxZ=2.9, argb=-678365]
+BOX blaze/tail Box[anchor=BODY, minX=-4.762, minY=2.2, minZ=1.8, maxX=-1.0, maxY=3.4, maxZ=3.1, argb=-1553892]
+BOX blaze/tail Box[anchor=BODY, minX=-7.8399997, minY=1.5, minZ=2.3, maxX=-4.42, maxY=2.8, maxZ=3.6, argb=-1553892]
+BOX blaze/tail Box[anchor=BODY, minX=-7.2928, minY=3.2, minZ=2.2, maxX=-1.3, maxY=8.33, maxZ=2.9, argb=-678365]
+GENOME squid|Squid|SQD|ff4a6b8c|SWIMMER|Swimmer|minecraft:ink_sac|Ink Sac|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT squid/head +2 oxygen, faster underwater mining
+STAT squid/head minecraft:oxygen_bonus oxygen 2.0 ADD_VALUE
+STAT squid/head minecraft:submerged_mining_speed submerged_mining 0.4 ADD_VALUE
+BOX squid/head Box[anchor=HEAD, minX=-0.9, minY=-8.99, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-14140068]
+BOX squid/head Box[anchor=HEAD, minX=-0.5, minY=-10.86, minZ=-1.1, maxX=0.5, maxY=-8.79, maxZ=0.0, argb=-9729112]
+BOX squid/head Box[anchor=HEAD, minX=-0.5, minY=-10.5795, minZ=0.9, maxX=0.5, maxY=-8.79, maxZ=2.0, argb=-9729112]
+BOX squid/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.33, maxY=-4.0, maxZ=0.6, argb=-9729112]
+BOX squid/head Box[anchor=HEAD, minX=-5.33, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-9729112]
+TEXT squid/torso +1.5 oxygen, +15% swim efficiency
+STAT squid/torso minecraft:oxygen_bonus oxygen 1.5 ADD_VALUE
+STAT squid/torso minecraft:water_movement_efficiency swim 0.15 ADD_VALUE
+BOX squid/torso Box[anchor=BODY, minX=-3.2, minY=2.0, minZ=-2.75, maxX=3.2, maxY=7.2, maxZ=-1.9, argb=-11900020]
+BOX squid/torso Box[anchor=BODY, minX=-0.6, minY=1.2, minZ=-3.1, maxX=0.6, maxY=8.2, maxZ=-2.65, argb=-9729112]
+TEXT squid/left_arm +35% underwater mining, +6% break speed
+STAT squid/left_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT squid/left_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX squid/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-11900020]
+BOX squid/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-9729112]
+TEXT squid/right_arm +35% underwater mining, +6% break speed
+STAT squid/right_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT squid/right_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX squid/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-11900020]
+BOX squid/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-9729112]
+TEXT squid/left_leg Swim boost (50% per leg)
+STAT squid/left_leg minecraft:water_movement_efficiency swim 0.175 ADD_VALUE
+BOX squid/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=5.4, minZ=-0.5, maxX=3.4, maxY=10.6, maxZ=1.7, argb=-14140068]
+BOX squid/left_leg Box[anchor=LEFT_LEG, minX=2.0, minY=6.4, minZ=1.5, maxX=2.975, maxY=11.2, maxZ=2.9, argb=-9729112]
+TEXT squid/right_leg Swim boost (50% per leg)
+STAT squid/right_leg minecraft:water_movement_efficiency swim 0.175 ADD_VALUE
+BOX squid/right_leg Box[anchor=RIGHT_LEG, minX=-3.4, minY=5.4, minZ=-0.5, maxX=-1.9, maxY=10.6, maxZ=1.7, argb=-14140068]
+BOX squid/right_leg Box[anchor=RIGHT_LEG, minX=-2.975, minY=6.4, minZ=1.5, maxX=-2.0, maxY=11.2, maxZ=2.9, argb=-9729112]
+TEXT squid/tail Swim speed boost (stacks)
+STAT squid/tail minecraft:water_movement_efficiency swim 0.35 ADD_VALUE
+BOX squid/tail Box[anchor=BODY, minX=-1.3, minY=8.9, minZ=1.8, maxX=1.3, maxY=11.3, maxZ=5.8, argb=-14140068]
+BOX squid/tail Box[anchor=BODY, minX=-0.95, minY=9.3, minZ=5.6000004, maxX=0.95, maxY=11.1, maxZ=9.6, argb=-14140068]
+BOX squid/tail Box[anchor=BODY, minX=-0.4, minY=7.7999997, minZ=9.400001, maxX=0.4, maxY=12.6, maxZ=13.0, argb=-9729112]
+GENOME salmon|Salmon|SLM|ffc85a4b|SWIMMER|Swimmer|minecraft:salmon|Raw Salmon|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT salmon/head +2 oxygen, faster underwater mining
+STAT salmon/head minecraft:oxygen_bonus oxygen 2.0 ADD_VALUE
+STAT salmon/head minecraft:submerged_mining_speed submerged_mining 0.4 ADD_VALUE
+BOX salmon/head Box[anchor=HEAD, minX=-0.9, minY=-8.85, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-3646901]
+BOX salmon/head Box[anchor=HEAD, minX=-0.5, minY=-10.5, minZ=-1.1, maxX=0.5, maxY=-8.650001, maxZ=0.0, argb=-7363682]
+BOX salmon/head Box[anchor=HEAD, minX=-0.5, minY=-10.252501, minZ=0.9, maxX=0.5, maxY=-8.650001, maxZ=2.0, argb=-7363682]
+BOX salmon/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.1499996, maxY=-4.0, maxZ=0.6, argb=-7363682]
+BOX salmon/head Box[anchor=HEAD, minX=-5.1499996, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-7363682]
+TEXT salmon/torso +1.5 oxygen, +15% swim efficiency
+STAT salmon/torso minecraft:oxygen_bonus oxygen 1.5 ADD_VALUE
+STAT salmon/torso minecraft:water_movement_efficiency swim 0.15 ADD_VALUE
+BOX salmon/torso Box[anchor=BODY, minX=-3.2, minY=2.0, minZ=-2.75, maxX=3.2, maxY=7.2, maxZ=-1.9, argb=-3646901]
+BOX salmon/torso Box[anchor=BODY, minX=-0.6, minY=1.2, minZ=-3.1, maxX=0.6, maxY=8.2, maxZ=-2.65, argb=-7363682]
+TEXT salmon/left_arm +35% underwater mining, +6% break speed
+STAT salmon/left_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT salmon/left_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX salmon/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-3646901]
+BOX salmon/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-7363682]
+TEXT salmon/right_arm +35% underwater mining, +6% break speed
+STAT salmon/right_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT salmon/right_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX salmon/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-3646901]
+BOX salmon/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-7363682]
+TEXT salmon/left_leg Swim boost (50% per leg)
+STAT salmon/left_leg minecraft:water_movement_efficiency swim 0.175 ADD_VALUE
+BOX salmon/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=5.4, minZ=-0.5, maxX=3.3249998, maxY=10.6, maxZ=1.7, argb=-3646901]
+BOX salmon/left_leg Box[anchor=LEFT_LEG, minX=2.0, minY=6.4, minZ=1.5, maxX=2.92625, maxY=11.2, maxZ=2.8400002, argb=-7363682]
+TEXT salmon/right_leg Swim boost (50% per leg)
+STAT salmon/right_leg minecraft:water_movement_efficiency swim 0.175 ADD_VALUE
+BOX salmon/right_leg Box[anchor=RIGHT_LEG, minX=-3.3249998, minY=5.4, minZ=-0.5, maxX=-1.9, maxY=10.6, maxZ=1.7, argb=-3646901]
+BOX salmon/right_leg Box[anchor=RIGHT_LEG, minX=-2.92625, minY=6.4, minZ=1.5, maxX=-2.0, maxY=11.2, maxZ=2.8400002, argb=-7363682]
+TEXT salmon/tail Swim speed boost (stacks)
+STAT salmon/tail minecraft:water_movement_efficiency swim 0.35 ADD_VALUE
+BOX salmon/tail Box[anchor=BODY, minX=-1.3, minY=8.9, minZ=1.8, maxX=1.3, maxY=11.3, maxZ=5.8, argb=-3646901]
+BOX salmon/tail Box[anchor=BODY, minX=-0.95, minY=9.3, minZ=5.6000004, maxX=0.95, maxY=11.1, maxZ=9.6, argb=-3646901]
+BOX salmon/tail Box[anchor=BODY, minX=-0.4, minY=7.7999997, minZ=9.400001, maxX=0.4, maxY=12.6, maxZ=13.0, argb=-7363682]
+GENOME pufferfish|Pufferfish|PUF|ffe8b838|SWIMMER|Swimmer|minecraft:pufferfish|Pufferfish|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT pufferfish/head +2 oxygen, faster underwater mining
+STAT pufferfish/head minecraft:oxygen_bonus oxygen 2.0 ADD_VALUE
+STAT pufferfish/head minecraft:submerged_mining_speed submerged_mining 0.4 ADD_VALUE
+BOX pufferfish/head Box[anchor=HEAD, minX=-0.9, minY=-9.27, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-1525704]
+BOX pufferfish/head Box[anchor=HEAD, minX=-0.5, minY=-11.58, minZ=-1.1, maxX=0.5, maxY=-9.070001, maxZ=0.0, argb=-3132]
+BOX pufferfish/head Box[anchor=HEAD, minX=-0.5, minY=-11.2335005, minZ=0.9, maxX=0.5, maxY=-9.070001, maxZ=2.0, argb=-3132]
+BOX pufferfish/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.6899996, maxY=-4.0, maxZ=0.6, argb=-3132]
+BOX pufferfish/head Box[anchor=HEAD, minX=-5.6899996, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-3132]
+TEXT pufferfish/torso +1.5 oxygen, +15% swim efficiency
+STAT pufferfish/torso minecraft:oxygen_bonus oxygen 1.5 ADD_VALUE
+STAT pufferfish/torso minecraft:water_movement_efficiency swim 0.15 ADD_VALUE
+BOX pufferfish/torso Box[anchor=BODY, minX=-3.2, minY=2.0, minZ=-2.75, maxX=3.2, maxY=7.2, maxZ=-1.9, argb=-1525704]
+BOX pufferfish/torso Box[anchor=BODY, minX=-0.6, minY=1.2, minZ=-3.1, maxX=0.6, maxY=8.2, maxZ=-2.65, argb=-3132]
+TEXT pufferfish/left_arm +35% underwater mining, +6% break speed
+STAT pufferfish/left_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT pufferfish/left_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX pufferfish/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-1525704]
+BOX pufferfish/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-3132]
+TEXT pufferfish/right_arm +35% underwater mining, +6% break speed
+STAT pufferfish/right_arm minecraft:submerged_mining_speed submerged_mining 0.35 ADD_VALUE
+STAT pufferfish/right_arm minecraft:block_break_speed mine_speed 0.06 ADD_MULTIPLIED_BASE
+BOX pufferfish/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-1525704]
+BOX pufferfish/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-3132]
+TEXT pufferfish/left_leg Swim boost + spiny armor (per leg)
+STAT pufferfish/left_leg minecraft:water_movement_efficiency swim 0.175 ADD_VALUE
+STAT pufferfish/left_leg minecraft:armor armor 0.75 ADD_VALUE
+BOX pufferfish/left_leg Box[anchor=LEFT_LEG, minX=-1.8, minY=4.4, minZ=-2.5, maxX=2.4, maxY=10.8, maxZ=1.8, argb=-1525704]
+BOX pufferfish/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=5.6, minZ=-0.5, maxX=3.4699998, maxY=6.7, maxZ=0.5, argb=-3132]
+BOX pufferfish/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=8.4, minZ=-0.5, maxX=3.4699998, maxY=9.5, maxZ=0.5, argb=-3132]
+TEXT pufferfish/right_leg Swim boost + spiny armor (per leg)
+STAT pufferfish/right_leg minecraft:water_movement_efficiency swim 0.175 ADD_VALUE
+STAT pufferfish/right_leg minecraft:armor armor 0.75 ADD_VALUE
+BOX pufferfish/right_leg Box[anchor=RIGHT_LEG, minX=-2.4, minY=4.4, minZ=-2.5, maxX=1.8, maxY=10.8, maxZ=1.8, argb=-1525704]
+BOX pufferfish/right_leg Box[anchor=RIGHT_LEG, minX=-3.4699998, minY=5.6, minZ=-0.5, maxX=-2.3, maxY=6.7, maxZ=0.5, argb=-3132]
+BOX pufferfish/right_leg Box[anchor=RIGHT_LEG, minX=-3.4699998, minY=8.4, minZ=-0.5, maxX=-2.3, maxY=9.5, maxZ=0.5, argb=-3132]
+TEXT pufferfish/tail Swim speed boost (stacks)
+STAT pufferfish/tail minecraft:water_movement_efficiency swim 0.35 ADD_VALUE
+BOX pufferfish/tail Box[anchor=BODY, minX=-1.3, minY=8.9, minZ=1.8, maxX=1.3, maxY=11.3, maxZ=5.2, argb=-1525704]
+BOX pufferfish/tail Box[anchor=BODY, minX=-0.95, minY=9.3, minZ=5.0, maxX=0.95, maxY=11.1, maxZ=8.43, argb=-1525704]
+BOX pufferfish/tail Box[anchor=BODY, minX=-0.4, minY=8.16, minZ=8.2300005, maxX=0.4, maxY=12.24, maxZ=11.320001, argb=-3132]
+GENOME horse|Horse|HRS|ff9e6240|AGILE_LAND|Agile Land|minecraft:leather|Leather / Horse Leather|ooze=false|craftable=true|morphable=true|saddle=true
+TEXT horse/head +0.4 step height
+STAT horse/head minecraft:step_height step_height 0.4 ADD_VALUE
+BOX horse/head Box[anchor=HEAD, minX=1.4, minY=-11.320001, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-7580878]
+BOX horse/head Box[anchor=HEAD, minX=1.9, minY=-10.3344, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-12901612]
+BOX horse/head Box[anchor=HEAD, minX=-3.6, minY=-11.320001, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-7580878]
+BOX horse/head Box[anchor=HEAD, minX=-3.1, minY=-10.3344, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-12901612]
+TEXT horse/torso +1 max heart, +6% move speed
+STAT horse/torso minecraft:max_health max_health 2.0 ADD_VALUE
+STAT horse/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX horse/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-6397376]
+BOX horse/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-12901612]
+TEXT horse/left_arm +6% atk speed, +knockback (per arm)
+STAT horse/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT horse/left_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX horse/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-6397376]
+BOX horse/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-12901612]
+TEXT horse/right_arm +6% atk speed, +knockback (per arm)
+STAT horse/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT horse/right_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX horse/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-6397376]
+BOX horse/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-12901612]
+TEXT horse/left_leg +8% speed, strong jump (per leg)
+STAT horse/left_leg minecraft:movement_speed move_speed 0.08 ADD_MULTIPLIED_BASE
+STAT horse/left_leg minecraft:jump_strength jump 0.045 ADD_VALUE
+BOX horse/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.8449998, maxY=11.6, maxZ=1.8, argb=-7580878]
+BOX horse/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.155, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-12901612]
+TEXT horse/right_leg +8% speed, strong jump (per leg)
+STAT horse/right_leg minecraft:movement_speed move_speed 0.08 ADD_MULTIPLIED_BASE
+STAT horse/right_leg minecraft:jump_strength jump 0.045 ADD_VALUE
+BOX horse/right_leg Box[anchor=RIGHT_LEG, minX=-2.8449998, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-7580878]
+BOX horse/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.155, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-12901612]
+TEXT horse/tail +6% move speed, +3 safe fall (stacks)
+STAT horse/tail minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+STAT horse/tail minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX horse/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=6.84, argb=-7580878]
+BOX horse/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=6.54, maxX=1.25, maxY=12.0, maxZ=10.68, argb=-12901612]
+GENOME rabbit|Rabbit|RBT|ffbfa27a|AGILE_LAND|Agile Land|minecraft:rabbit_hide|Rabbit Hide|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT rabbit/head +0.4 step, jump boost
+STAT rabbit/head minecraft:step_height step_height 0.4 ADD_VALUE
+STAT rabbit/head minecraft:jump_strength jump 0.05 ADD_VALUE
+BOX rabbit/head Box[anchor=HEAD, minX=1.4, minY=-12.440001, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-4218246]
+BOX rabbit/head Box[anchor=HEAD, minX=1.9, minY=-11.1408, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-658709]
+BOX rabbit/head Box[anchor=HEAD, minX=-3.6, minY=-12.440001, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-4218246]
+BOX rabbit/head Box[anchor=HEAD, minX=-3.1, minY=-11.1408, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-658709]
+TEXT rabbit/torso +1 max heart, +6% move speed
+STAT rabbit/torso minecraft:max_health max_health 2.0 ADD_VALUE
+STAT rabbit/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX rabbit/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-4218246]
+BOX rabbit/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-658709]
+TEXT rabbit/left_arm +6% atk speed, +knockback (per arm)
+STAT rabbit/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT rabbit/left_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX rabbit/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-4218246]
+BOX rabbit/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-658709]
+TEXT rabbit/right_arm +6% atk speed, +knockback (per arm)
+STAT rabbit/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT rabbit/right_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX rabbit/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-4218246]
+BOX rabbit/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-658709]
+TEXT rabbit/left_leg +6% speed, high jump (per leg)
+STAT rabbit/left_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT rabbit/left_leg minecraft:jump_strength jump 0.05 ADD_VALUE
+BOX rabbit/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.8449998, maxY=11.6, maxZ=1.8, argb=-4218246]
+BOX rabbit/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.155, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-658709]
+TEXT rabbit/right_leg +6% speed, high jump (per leg)
+STAT rabbit/right_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT rabbit/right_leg minecraft:jump_strength jump 0.05 ADD_VALUE
+BOX rabbit/right_leg Box[anchor=RIGHT_LEG, minX=-2.8449998, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-4218246]
+BOX rabbit/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.155, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-658709]
+TEXT rabbit/tail +6% move speed, +3 safe fall (stacks)
+STAT rabbit/tail minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+STAT rabbit/tail minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX rabbit/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=3.6899998, argb=-658709]
+BOX rabbit/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=3.3899999, maxX=1.25, maxY=12.0, maxZ=5.1299996, argb=-4218246]
+GENOME armadillo|Armadillo|ARM|ffb57860|ARMORED|Armored|minecraft:armadillo_scute|Armadillo Scute|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT armadillo/head +2 armor toughness
+STAT armadillo/head minecraft:armor_toughness toughness 2.0 ADD_VALUE
+BOX armadillo/head Box[anchor=HEAD, minX=1.4, minY=-10.200001, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-4884384]
+BOX armadillo/head Box[anchor=HEAD, minX=1.9, minY=-9.528, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-2513013]
+BOX armadillo/head Box[anchor=HEAD, minX=-3.6, minY=-10.200001, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-4884384]
+BOX armadillo/head Box[anchor=HEAD, minX=-3.1, minY=-9.528, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-2513013]
+TEXT armadillo/torso +3 armor, +1 toughness
+STAT armadillo/torso minecraft:armor armor 3.0 ADD_VALUE
+STAT armadillo/torso minecraft:armor_toughness toughness 1.0 ADD_VALUE
+BOX armadillo/torso Box[anchor=BODY, minX=-3.4, minY=1.4, minZ=-2.85, maxX=3.4, maxY=7.6, maxZ=-1.9, argb=-4884384]
+BOX armadillo/torso Box[anchor=BODY, minX=-2.2, minY=2.2, minZ=-3.2, maxX=2.2, maxY=5.4, maxZ=-2.75, argb=-2513013]
+BOX armadillo/torso Box[anchor=BODY, minX=-3.6, minY=0.2, minZ=-1.4, maxX=-1.8, maxY=1.6, maxZ=1.4, argb=-2513013]
+BOX armadillo/torso Box[anchor=BODY, minX=1.8, minY=0.2, minZ=-1.4, maxX=3.6, maxY=1.6, maxZ=1.4, argb=-2513013]
+TEXT armadillo/left_arm +1 armor, +0.75 melee dmg (per arm)
+STAT armadillo/left_arm minecraft:armor armor 1.0 ADD_VALUE
+STAT armadillo/left_arm minecraft:attack_damage attack_damage 0.75 ADD_VALUE
+BOX armadillo/left_arm Box[anchor=LEFT_ARM, minX=1.8, minY=2.6, minZ=-2.2, maxX=3.4, maxY=8.6, maxZ=2.0, argb=-4884384]
+BOX armadillo/left_arm Box[anchor=LEFT_ARM, minX=3.2, minY=3.8, minZ=-0.5, maxX=4.4, maxY=4.9, maxZ=0.5, argb=-2513013]
+BOX armadillo/left_arm Box[anchor=LEFT_ARM, minX=3.2, minY=6.4, minZ=-0.5, maxX=4.4, maxY=7.5, maxZ=0.5, argb=-2513013]
+TEXT armadillo/right_arm +1 armor, +0.75 melee dmg (per arm)
+STAT armadillo/right_arm minecraft:armor armor 1.0 ADD_VALUE
+STAT armadillo/right_arm minecraft:attack_damage attack_damage 0.75 ADD_VALUE
+BOX armadillo/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=2.6, minZ=-2.2, maxX=-1.8, maxY=8.6, maxZ=2.0, argb=-4884384]
+BOX armadillo/right_arm Box[anchor=RIGHT_ARM, minX=-4.4, minY=3.8, minZ=-0.5, maxX=-3.2, maxY=4.9, maxZ=0.5, argb=-2513013]
+BOX armadillo/right_arm Box[anchor=RIGHT_ARM, minX=-4.4, minY=6.4, minZ=-0.5, maxX=-3.2, maxY=7.5, maxZ=0.5, argb=-2513013]
+TEXT armadillo/left_leg +1.5 armor, +12% KB resist (per leg)
+STAT armadillo/left_leg minecraft:armor armor 1.5 ADD_VALUE
+STAT armadillo/left_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+BOX armadillo/left_leg Box[anchor=LEFT_LEG, minX=-1.8, minY=4.4, minZ=-2.5, maxX=2.4, maxY=10.8, maxZ=1.8, argb=-4884384]
+BOX armadillo/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=5.6, minZ=-0.5, maxX=3.73, maxY=6.7, maxZ=0.5, argb=-2513013]
+BOX armadillo/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=8.4, minZ=-0.5, maxX=3.73, maxY=9.5, maxZ=0.5, argb=-2513013]
+TEXT armadillo/right_leg +1.5 armor, +12% KB resist (per leg)
+STAT armadillo/right_leg minecraft:armor armor 1.5 ADD_VALUE
+STAT armadillo/right_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+BOX armadillo/right_leg Box[anchor=RIGHT_LEG, minX=-2.4, minY=4.4, minZ=-2.5, maxX=1.8, maxY=10.8, maxZ=1.8, argb=-4884384]
+BOX armadillo/right_leg Box[anchor=RIGHT_LEG, minX=-3.73, minY=5.6, minZ=-0.5, maxX=-2.3, maxY=6.7, maxZ=0.5, argb=-2513013]
+BOX armadillo/right_leg Box[anchor=RIGHT_LEG, minX=-3.73, minY=8.4, minZ=-0.5, maxX=-2.3, maxY=9.5, maxZ=0.5, argb=-2513013]
+TEXT armadillo/tail +2 armor, +25% KB resist
+STAT armadillo/tail minecraft:armor armor 2.0 ADD_VALUE
+STAT armadillo/tail minecraft:knockback_resistance kb_resist 0.25 ADD_VALUE
+BOX armadillo/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=5.16, argb=-4884384]
+BOX armadillo/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=4.8599997, maxX=1.25, maxY=12.0, maxZ=7.7200003, argb=-2513013]
+GENOME spider|Spider|SPD|ffb83a42|AMBUSHER|Ambusher|minecraft:spider_eye|Spider Eye|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT spider/head +12% attack speed, +0.5 reach
+STAT spider/head minecraft:attack_speed attack_speed 0.12 ADD_MULTIPLIED_BASE
+STAT spider/head minecraft:entity_interaction_range reach 0.5 ADD_VALUE
+BOX spider/head Box[anchor=HEAD, minX=-0.9, minY=-8.99, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-13948880]
+BOX spider/head Box[anchor=HEAD, minX=-0.5, minY=-10.86, minZ=-1.1, maxX=0.5, maxY=-8.79, maxZ=0.0, argb=-4711132]
+BOX spider/head Box[anchor=HEAD, minX=-0.5, minY=-10.5795, minZ=0.9, maxX=0.5, maxY=-8.79, maxZ=2.0, argb=-4711132]
+BOX spider/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.33, maxY=-4.0, maxZ=0.6, argb=-4711132]
+BOX spider/head Box[anchor=HEAD, minX=-5.33, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-4711132]
+TEXT spider/torso +0.5 heart, +6% speed, faster sneak
+STAT spider/torso minecraft:max_health max_health 1.0 ADD_VALUE
+STAT spider/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT spider/torso minecraft:sneaking_speed sneak_speed 0.15 ADD_VALUE
+BOX spider/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-4703678]
+BOX spider/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-4711132]
+TEXT spider/left_arm +1 melee dmg, +6% atk speed (per arm)
+STAT spider/left_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT spider/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+BOX spider/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-4703678]
+BOX spider/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-4711132]
+TEXT spider/right_arm +1 melee dmg, +6% atk speed (per arm)
+STAT spider/right_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT spider/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+BOX spider/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-4703678]
+BOX spider/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-4711132]
+TEXT spider/left_leg +5% speed, sneak, +0.25 step (per leg)
+STAT spider/left_leg minecraft:sneaking_speed sneak_speed 0.125 ADD_VALUE
+STAT spider/left_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+STAT spider/left_leg minecraft:step_height step_height 0.25 ADD_VALUE
+BOX spider/left_leg Box[anchor=LEFT_LEG, minX=-1.8, minY=4.4, minZ=-2.5, maxX=2.4, maxY=10.8, maxZ=1.8, argb=-13948880]
+BOX spider/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=5.6, minZ=-0.5, maxX=3.405, maxY=6.7, maxZ=0.5, argb=-4711132]
+BOX spider/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=8.4, minZ=-0.5, maxX=3.405, maxY=9.5, maxZ=0.5, argb=-4711132]
+TEXT spider/right_leg +5% speed, sneak, +0.25 step (per leg)
+STAT spider/right_leg minecraft:sneaking_speed sneak_speed 0.125 ADD_VALUE
+STAT spider/right_leg minecraft:movement_speed move_speed 0.05 ADD_MULTIPLIED_BASE
+STAT spider/right_leg minecraft:step_height step_height 0.25 ADD_VALUE
+BOX spider/right_leg Box[anchor=RIGHT_LEG, minX=-2.4, minY=4.4, minZ=-2.5, maxX=1.8, maxY=10.8, maxZ=1.8, argb=-13948880]
+BOX spider/right_leg Box[anchor=RIGHT_LEG, minX=-3.405, minY=5.6, minZ=-0.5, maxX=-2.3, maxY=6.7, maxZ=0.5, argb=-4711132]
+BOX spider/right_leg Box[anchor=RIGHT_LEG, minX=-3.405, minY=8.4, minZ=-0.5, maxX=-2.3, maxY=9.5, maxZ=0.5, argb=-4711132]
+TEXT spider/tail +1.5 dmg, -35% fall dmg
+STAT spider/tail minecraft:attack_damage attack_damage 1.5 ADD_VALUE
+STAT spider/tail minecraft:fall_damage_multiplier fall_damage -0.35 ADD_VALUE
+BOX spider/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=5.58, argb=-13948880]
+BOX spider/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=5.2799997, maxX=1.25, maxY=12.0, maxZ=8.46, argb=-12239537]
+GENOME cow|Cow|COW|ff8c6248|DEFAULT_MISC|Default / Misc|minecraft:beef|Raw Beef|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT cow/head +1 max heart
+STAT cow/head minecraft:max_health max_health 2.0 ADD_VALUE
+BOX cow/head Box[anchor=HEAD, minX=1.4, minY=-10.52, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-9745870]
+BOX cow/head Box[anchor=HEAD, minX=1.9, minY=-9.7584, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-1646904]
+BOX cow/head Box[anchor=HEAD, minX=-3.6, minY=-10.52, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-9745870]
+BOX cow/head Box[anchor=HEAD, minX=-3.1, minY=-9.7584, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-1646904]
+TEXT cow/torso +2 max hearts, +20% KB resist
+STAT cow/torso minecraft:max_health max_health 4.0 ADD_VALUE
+STAT cow/torso minecraft:knockback_resistance kb_resist 0.2 ADD_VALUE
+BOX cow/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-7577016]
+BOX cow/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-1646904]
+TEXT cow/left_arm +1 melee dmg, +knockback (per arm)
+STAT cow/left_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT cow/left_arm minecraft:attack_knockback attack_kb 0.3 ADD_VALUE
+BOX cow/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-7577016]
+BOX cow/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-1646904]
+TEXT cow/right_arm +1 melee dmg, +knockback (per arm)
+STAT cow/right_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT cow/right_arm minecraft:attack_knockback attack_kb 0.3 ADD_VALUE
+BOX cow/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-7577016]
+BOX cow/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-1646904]
+TEXT cow/left_leg +12% KB resist, terrain speed (per leg)
+STAT cow/left_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+STAT cow/left_leg minecraft:movement_efficiency terrain_speed 0.1 ADD_VALUE
+BOX cow/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.8449998, maxY=11.6, maxZ=1.8, argb=-9745870]
+BOX cow/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.155, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-1646904]
+TEXT cow/right_leg +12% KB resist, terrain speed (per leg)
+STAT cow/right_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+STAT cow/right_leg minecraft:movement_efficiency terrain_speed 0.1 ADD_VALUE
+BOX cow/right_leg Box[anchor=RIGHT_LEG, minX=-2.8449998, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-9745870]
+BOX cow/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.155, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-1646904]
+TEXT cow/tail +1.5 melee dmg, +1 max heart
+STAT cow/tail minecraft:attack_damage attack_damage 1.5 ADD_VALUE
+STAT cow/tail minecraft:max_health max_health 2.0 ADD_VALUE
+BOX cow/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=6.209999, argb=-9745870]
+BOX cow/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=5.909999, maxX=1.25, maxY=12.0, maxZ=9.569999, argb=-1646904]
+GENOME slime|Slime|SLI|ff6fcf57|DEFAULT_MISC|Default / Misc|minecraft:slime_ball|Slimeball|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT slime/head +1 max heart, -60% fall dmg
+STAT slime/head minecraft:max_health max_health 2.0 ADD_VALUE
+STAT slime/head minecraft:fall_damage_multiplier fall_damage -0.6 ADD_VALUE
+BOX slime/head Box[anchor=HEAD, minX=-0.9, minY=-8.85, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-1502621865]
+BOX slime/head Box[anchor=HEAD, minX=-0.5, minY=-10.5, minZ=-1.1, maxX=0.5, maxY=-8.650001, maxZ=0.0, argb=-1867976566]
+BOX slime/head Box[anchor=HEAD, minX=-0.5, minY=-10.252501, minZ=0.9, maxX=0.5, maxY=-8.650001, maxZ=2.0, argb=-1867976566]
+BOX slime/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.1499996, maxY=-4.0, maxZ=0.6, argb=-1867976566]
+BOX slime/head Box[anchor=HEAD, minX=-5.1499996, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-1867976566]
+TEXT slime/torso +1 heart, -40% fall damage
+STAT slime/torso minecraft:max_health max_health 2.0 ADD_VALUE
+STAT slime/torso minecraft:fall_damage_multiplier fall_damage -0.4 ADD_VALUE
+BOX slime/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-9449641]
+BOX slime/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-5705590]
+TEXT slime/left_arm +1 melee dmg, +knockback (per arm)
+STAT slime/left_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT slime/left_arm minecraft:attack_knockback attack_kb 0.3 ADD_VALUE
+BOX slime/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-9449641]
+BOX slime/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-5705590]
+TEXT slime/right_arm +1 melee dmg, +knockback (per arm)
+STAT slime/right_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT slime/right_arm minecraft:attack_knockback attack_kb 0.3 ADD_VALUE
+BOX slime/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-9449641]
+BOX slime/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-5705590]
+TEXT slime/left_leg +12% KB resist, jump, +2 safe fall (per leg)
+STAT slime/left_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+STAT slime/left_leg minecraft:jump_strength jump 0.05 ADD_VALUE
+STAT slime/left_leg minecraft:safe_fall_distance safe_fall 2.0 ADD_VALUE
+BOX slime/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.8899999, maxY=11.6, maxZ=1.8, argb=-1502621865]
+BOX slime/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.21, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-1867976566]
+TEXT slime/right_leg +12% KB resist, jump, +2 safe fall (per leg)
+STAT slime/right_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+STAT slime/right_leg minecraft:jump_strength jump 0.05 ADD_VALUE
+STAT slime/right_leg minecraft:safe_fall_distance safe_fall 2.0 ADD_VALUE
+BOX slime/right_leg Box[anchor=RIGHT_LEG, minX=-2.8899999, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-1502621865]
+BOX slime/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.21, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-1867976566]
+TEXT slime/tail +1.5 melee dmg, +1 max heart
+STAT slime/tail minecraft:attack_damage attack_damage 1.5 ADD_VALUE
+STAT slime/tail minecraft:max_health max_health 2.0 ADD_VALUE
+BOX slime/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=4.5299997, argb=-1502621865]
+BOX slime/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=4.2299995, maxX=1.25, maxY=12.0, maxZ=6.6099997, argb=-1867976566]
+GENOME enderman|Enderman|END|ffb84dff|SPECIAL|Special|minecraft:ender_pearl|Ender Pearl|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT enderman/head +1.5 block & attack reach
+STAT enderman/head minecraft:entity_interaction_range reach 1.5 ADD_VALUE
+STAT enderman/head minecraft:block_interaction_range block_reach 1.5 ADD_VALUE
+BOX enderman/head Box[anchor=HEAD, minX=-0.9, minY=-9.13, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-15002076]
+BOX enderman/head Box[anchor=HEAD, minX=-0.5, minY=-11.22, minZ=-1.1, maxX=0.5, maxY=-8.93, maxZ=0.0, argb=-4698625]
+BOX enderman/head Box[anchor=HEAD, minX=-0.5, minY=-10.9065, minZ=0.9, maxX=0.5, maxY=-8.93, maxZ=2.0, argb=-4698625]
+BOX enderman/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.5099998, maxY=-4.0, maxZ=0.6, argb=-4698625]
+BOX enderman/head Box[anchor=HEAD, minX=-5.5099998, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-4698625]
+TEXT enderman/torso +1 max heart, +0.5 attack reach
+STAT enderman/torso minecraft:max_health max_health 2.0 ADD_VALUE
+STAT enderman/torso minecraft:entity_interaction_range reach 0.5 ADD_VALUE
+BOX enderman/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-4698625]
+BOX enderman/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-15002076]
+TEXT enderman/left_arm +0.75 block & attack reach (per arm)
+STAT enderman/left_arm minecraft:block_interaction_range block_reach 0.75 ADD_VALUE
+STAT enderman/left_arm minecraft:entity_interaction_range reach 0.75 ADD_VALUE
+BOX enderman/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-4698625]
+BOX enderman/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-15002076]
+TEXT enderman/right_arm +0.75 block & attack reach (per arm)
+STAT enderman/right_arm minecraft:block_interaction_range block_reach 0.75 ADD_VALUE
+STAT enderman/right_arm minecraft:entity_interaction_range reach 0.75 ADD_VALUE
+BOX enderman/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-4698625]
+BOX enderman/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-15002076]
+TEXT enderman/left_leg +6% speed, +0.25 step (per leg)
+STAT enderman/left_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT enderman/left_leg minecraft:step_height step_height 0.25 ADD_VALUE
+BOX enderman/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=5.4, minZ=-0.5, maxX=3.25, maxY=10.6, maxZ=1.7, argb=-15002076]
+BOX enderman/left_leg Box[anchor=LEFT_LEG, minX=2.0, minY=6.4, minZ=1.5, maxX=2.8774998, maxY=11.2, maxZ=2.7800002, argb=-4698625]
+TEXT enderman/right_leg +6% speed, +0.25 step (per leg)
+STAT enderman/right_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT enderman/right_leg minecraft:step_height step_height 0.25 ADD_VALUE
+BOX enderman/right_leg Box[anchor=RIGHT_LEG, minX=-3.25, minY=5.4, minZ=-0.5, maxX=-1.9, maxY=10.6, maxZ=1.7, argb=-15002076]
+BOX enderman/right_leg Box[anchor=RIGHT_LEG, minX=-2.8774998, minY=6.4, minZ=1.5, maxX=-2.0, maxY=11.2, maxZ=2.7800002, argb=-4698625]
+TEXT enderman/tail +2 melee dmg, +1 reach (stacks)
+STAT enderman/tail minecraft:attack_damage attack_damage 2.0 ADD_VALUE
+STAT enderman/tail minecraft:entity_interaction_range reach 1.0 ADD_VALUE
+BOX enderman/tail Box[anchor=BODY, minX=-1.3, minY=8.9, minZ=1.8, maxX=1.3, maxY=11.3, maxZ=5.3999996, argb=-15002076]
+BOX enderman/tail Box[anchor=BODY, minX=-0.95, minY=9.3, minZ=5.2, maxX=0.95, maxY=11.1, maxZ=8.82, argb=-15002076]
+BOX enderman/tail Box[anchor=BODY, minX=-0.4, minY=8.04, minZ=8.62, maxX=0.4, maxY=12.36, maxZ=11.879999, argb=-4698625]
+GENOME fox|Fox|FOX|ffe87a24|AGILE_LAND|Agile Land|biosplice:bio_swab|Bio-Swab (Fox)|ooze=false|craftable=true|morphable=true|saddle=false
+TEXT fox/head +0.4 step height
+STAT fox/head minecraft:step_height step_height 0.4 ADD_VALUE
+BOX fox/head Box[anchor=HEAD, minX=1.4, minY=-10.84, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-1541596]
+BOX fox/head Box[anchor=HEAD, minX=1.9, minY=-9.9888, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-658709]
+BOX fox/head Box[anchor=HEAD, minX=-3.6, minY=-10.84, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-1541596]
+BOX fox/head Box[anchor=HEAD, minX=-3.1, minY=-9.9888, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-658709]
+TEXT fox/torso +1 max heart, +6% move speed
+STAT fox/torso minecraft:max_health max_health 2.0 ADD_VALUE
+STAT fox/torso minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX fox/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-1541596]
+BOX fox/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-658709]
+TEXT fox/left_arm +6% atk speed, +knockback (per arm)
+STAT fox/left_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT fox/left_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX fox/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-1541596]
+BOX fox/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-658709]
+TEXT fox/right_arm +6% atk speed, +knockback (per arm)
+STAT fox/right_arm minecraft:attack_speed attack_speed 0.06 ADD_MULTIPLIED_BASE
+STAT fox/right_arm minecraft:attack_knockback attack_kb 0.25 ADD_VALUE
+BOX fox/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-1541596]
+BOX fox/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-658709]
+TEXT fox/left_leg +6% speed, jump boost (per leg)
+STAT fox/left_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT fox/left_leg minecraft:jump_strength jump 0.03 ADD_VALUE
+BOX fox/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.7549999, maxY=11.6, maxZ=1.8, argb=-1541596]
+BOX fox/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.045, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-13949920]
+TEXT fox/right_leg +6% speed, jump boost (per leg)
+STAT fox/right_leg minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+STAT fox/right_leg minecraft:jump_strength jump 0.03 ADD_VALUE
+BOX fox/right_leg Box[anchor=RIGHT_LEG, minX=-2.7549999, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-1541596]
+BOX fox/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.045, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-13949920]
+TEXT fox/tail +6% move speed, +3 safe fall (stacks)
+STAT fox/tail minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+STAT fox/tail minecraft:movement_speed move_speed 0.06 ADD_MULTIPLIED_BASE
+BOX fox/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=6.629999, argb=-1541596]
+BOX fox/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=6.329999, maxX=1.25, maxY=12.0, maxZ=10.309999, argb=-658709]
+GENOME pig|Pig|PIG|fff2a2b0|DEFAULT_MISC|Default / Misc|biosplice:bio_swab|Bio-Swab (Pig)|ooze=false|craftable=true|morphable=true|saddle=true
+TEXT pig/head +1 max heart
+STAT pig/head minecraft:max_health max_health 2.0 ADD_VALUE
+BOX pig/head Box[anchor=HEAD, minX=1.4, minY=-10.04, minZ=-1.0, maxX=3.6, maxY=-7.8, maxZ=0.9, argb=-875856]
+BOX pig/head Box[anchor=HEAD, minX=1.9, minY=-9.4128, minZ=-1.15, maxX=3.1, maxY=-8.1, maxZ=-0.8, argb=-2525046]
+BOX pig/head Box[anchor=HEAD, minX=-3.6, minY=-10.04, minZ=-1.0, maxX=-1.4, maxY=-7.8, maxZ=0.9, argb=-875856]
+BOX pig/head Box[anchor=HEAD, minX=-3.1, minY=-9.4128, minZ=-1.15, maxX=-1.9, maxY=-8.1, maxZ=-0.8, argb=-2525046]
+TEXT pig/torso +2 max hearts, +20% KB resist
+STAT pig/torso minecraft:max_health max_health 4.0 ADD_VALUE
+STAT pig/torso minecraft:knockback_resistance kb_resist 0.2 ADD_VALUE
+BOX pig/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-875856]
+BOX pig/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-2525046]
+TEXT pig/left_arm +1 melee dmg, +knockback (per arm)
+STAT pig/left_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT pig/left_arm minecraft:attack_knockback attack_kb 0.3 ADD_VALUE
+BOX pig/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=4.2, minZ=-1.4, maxX=3.4, maxY=8.6, maxZ=1.6, argb=-875856]
+BOX pig/left_arm Box[anchor=LEFT_ARM, minX=-0.8, minY=7.6, minZ=-2.4, maxX=2.6, maxY=9.4, maxZ=-1.8, argb=-2525046]
+TEXT pig/right_arm +1 melee dmg, +knockback (per arm)
+STAT pig/right_arm minecraft:attack_damage attack_damage 1.0 ADD_VALUE
+STAT pig/right_arm minecraft:attack_knockback attack_kb 0.3 ADD_VALUE
+BOX pig/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=4.2, minZ=-1.4, maxX=-1.9, maxY=8.6, maxZ=1.6, argb=-875856]
+BOX pig/right_arm Box[anchor=RIGHT_ARM, minX=-2.6, minY=7.6, minZ=-2.4, maxX=0.8, maxY=9.4, maxZ=-1.8, argb=-2525046]
+TEXT pig/left_leg +12% KB resist, terrain speed (per leg)
+STAT pig/left_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+STAT pig/left_leg minecraft:movement_efficiency terrain_speed 0.1 ADD_VALUE
+BOX pig/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.7549999, maxY=11.6, maxZ=1.8, argb=-875856]
+BOX pig/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.045, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-2525046]
+TEXT pig/right_leg +12% KB resist, terrain speed (per leg)
+STAT pig/right_leg minecraft:knockback_resistance kb_resist 0.125 ADD_VALUE
+STAT pig/right_leg minecraft:movement_efficiency terrain_speed 0.1 ADD_VALUE
+BOX pig/right_leg Box[anchor=RIGHT_LEG, minX=-2.7549999, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-875856]
+BOX pig/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.045, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-2525046]
+TEXT pig/tail +1.5 melee dmg, +1 max heart
+STAT pig/tail minecraft:attack_damage attack_damage 1.5 ADD_VALUE
+STAT pig/tail minecraft:max_health max_health 2.0 ADD_VALUE
+BOX pig/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=3.8999999, argb=-875856]
+BOX pig/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=3.6, maxX=1.25, maxY=12.0, maxZ=5.5, argb=-2525046]
+GENOME ender_dragon|Ender Dragon|DRG|ffd946ef|SPECIAL|Special|minecraft:dragon_breath|Dragon Egg Swab / Dragon's Breath|ooze=false|craftable=true|morphable=false|saddle=false
+TEXT ender_dragon/head +1.5 reach, +2 toughness, Night Vision
+STAT ender_dragon/head minecraft:entity_interaction_range reach 1.5 ADD_VALUE
+STAT ender_dragon/head minecraft:armor_toughness toughness 2.0 ADD_VALUE
+BOX ender_dragon/head Box[anchor=HEAD, minX=1.6, minY=-10.4, minZ=-0.6, maxX=3.6, maxY=-7.8, maxZ=1.4, argb=-15067614]
+BOX ender_dragon/head Box[anchor=HEAD, minX=2.0, minY=-12.6, minZ=0.6, maxX=3.6, maxY=-10.0, maxZ=2.8, argb=-13752773]
+BOX ender_dragon/head Box[anchor=HEAD, minX=2.4, minY=-13.8, minZ=2.4, maxX=3.5, maxY=-11.8, maxZ=4.4, argb=-2537745]
+BOX ender_dragon/head Box[anchor=HEAD, minX=-3.6, minY=-10.4, minZ=-0.6, maxX=-1.6, maxY=-7.8, maxZ=1.4, argb=-15067614]
+BOX ender_dragon/head Box[anchor=HEAD, minX=-3.6, minY=-12.6, minZ=0.6, maxX=-2.0, maxY=-10.0, maxZ=2.8, argb=-13752773]
+BOX ender_dragon/head Box[anchor=HEAD, minX=-3.5, minY=-13.8, minZ=2.4, maxX=-2.4, maxY=-11.8, maxZ=4.4, argb=-2537745]
+TEXT ender_dragon/torso +4 armor, +2 hearts, -35% fall, -15% gravity
+STAT ender_dragon/torso minecraft:armor armor 4.0 ADD_VALUE
+STAT ender_dragon/torso minecraft:max_health max_health 4.0 ADD_VALUE
+STAT ender_dragon/torso minecraft:fall_damage_multiplier fall_damage -0.35 ADD_VALUE
+STAT ender_dragon/torso minecraft:gravity gravity -0.15 ADD_MULTIPLIED_BASE
+BOX ender_dragon/torso Box[anchor=BODY, minX=-3.4, minY=0.8, minZ=-2.8, maxX=3.4, maxY=5.0, maxZ=-1.9, argb=-2537745]
+BOX ender_dragon/torso Box[anchor=BODY, minX=-2.0, minY=4.6, minZ=-2.7, maxX=2.0, maxY=7.4, maxZ=-1.9, argb=-2537745]
+TEXT ender_dragon/left_arm +2 dmg, +0.5 KB, +8% atk speed (per arm)
+STAT ender_dragon/left_arm minecraft:attack_damage attack_damage 2.0 ADD_VALUE
+STAT ender_dragon/left_arm minecraft:attack_knockback attack_kb 0.5 ADD_VALUE
+STAT ender_dragon/left_arm minecraft:attack_speed attack_speed 0.08 ADD_MULTIPLIED_BASE
+BOX ender_dragon/left_arm Box[anchor=LEFT_ARM, minX=1.9, minY=2.4, minZ=-0.6, maxX=3.8, maxY=8.2, maxZ=1.6, argb=-2537745]
+BOX ender_dragon/left_arm Box[anchor=LEFT_ARM, minX=2.2, minY=3.6, minZ=1.4, maxX=3.3, maxY=8.8, maxZ=2.6, argb=-2537745]
+TEXT ender_dragon/right_arm +2 dmg, +0.5 KB, +8% atk speed (per arm)
+STAT ender_dragon/right_arm minecraft:attack_damage attack_damage 2.0 ADD_VALUE
+STAT ender_dragon/right_arm minecraft:attack_knockback attack_kb 0.5 ADD_VALUE
+STAT ender_dragon/right_arm minecraft:attack_speed attack_speed 0.08 ADD_MULTIPLIED_BASE
+BOX ender_dragon/right_arm Box[anchor=RIGHT_ARM, minX=-3.8, minY=2.4, minZ=-0.6, maxX=-1.9, maxY=8.2, maxZ=1.6, argb=-2537745]
+BOX ender_dragon/right_arm Box[anchor=RIGHT_ARM, minX=-3.3, minY=3.6, minZ=1.4, maxX=-2.2, maxY=8.8, maxZ=2.6, argb=-2537745]
+TEXT ender_dragon/left_leg +8% speed, +jump, +3 safe fall (per leg)
+STAT ender_dragon/left_leg minecraft:movement_speed move_speed 0.08 ADD_MULTIPLIED_BASE
+STAT ender_dragon/left_leg minecraft:jump_strength jump 0.06 ADD_VALUE
+STAT ender_dragon/left_leg minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+BOX ender_dragon/left_leg Box[anchor=LEFT_LEG, minX=-1.8, minY=4.4, minZ=-2.5, maxX=2.4, maxY=10.8, maxZ=1.8, argb=-15067614]
+BOX ender_dragon/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=5.6, minZ=-0.5, maxX=3.7949998, maxY=6.7, maxZ=0.5, argb=-2537745]
+BOX ender_dragon/left_leg Box[anchor=LEFT_LEG, minX=2.3, minY=8.4, minZ=-0.5, maxX=3.7949998, maxY=9.5, maxZ=0.5, argb=-2537745]
+TEXT ender_dragon/right_leg +8% speed, +jump, +3 safe fall (per leg)
+STAT ender_dragon/right_leg minecraft:movement_speed move_speed 0.08 ADD_MULTIPLIED_BASE
+STAT ender_dragon/right_leg minecraft:jump_strength jump 0.06 ADD_VALUE
+STAT ender_dragon/right_leg minecraft:safe_fall_distance safe_fall 3.0 ADD_VALUE
+BOX ender_dragon/right_leg Box[anchor=RIGHT_LEG, minX=-2.4, minY=4.4, minZ=-2.5, maxX=1.8, maxY=10.8, maxZ=1.8, argb=-15067614]
+BOX ender_dragon/right_leg Box[anchor=RIGHT_LEG, minX=-3.7949998, minY=5.6, minZ=-0.5, maxX=-2.3, maxY=6.7, maxZ=0.5, argb=-2537745]
+BOX ender_dragon/right_leg Box[anchor=RIGHT_LEG, minX=-3.7949998, minY=8.4, minZ=-0.5, maxX=-2.3, maxY=9.5, maxZ=0.5, argb=-2537745]
+TEXT ender_dragon/tail +2.5 dmg, +35% KB resist, +1 reach
+STAT ender_dragon/tail minecraft:attack_damage attack_damage 2.5 ADD_VALUE
+STAT ender_dragon/tail minecraft:knockback_resistance kb_resist 0.35 ADD_VALUE
+STAT ender_dragon/tail minecraft:entity_interaction_range reach 1.0 ADD_VALUE
+BOX ender_dragon/tail Box[anchor=BODY, minX=-1.3, minY=8.9, minZ=1.8, maxX=1.3, maxY=11.3, maxZ=6.8, argb=-15067614]
+BOX ender_dragon/tail Box[anchor=BODY, minX=-0.95, minY=9.3, minZ=6.6000004, maxX=0.95, maxY=11.1, maxZ=11.55, argb=-15067614]
+BOX ender_dragon/tail Box[anchor=BODY, minX=-0.4, minY=7.2, minZ=11.35, maxX=0.4, maxY=13.2, maxZ=15.8, argb=-2537745]
+GENOME dark_ooze|Dark Ooze|OOZ|ff7b2cbf|SPECIAL|Special|biosplice_chimera:dark_ooze_vial|Dark Ooze Vial|ooze=true|craftable=false|morphable=false|saddle=false
+TEXT dark_ooze/head Corrupted: -1 max heart, periodic blindness
+STAT dark_ooze/head minecraft:max_health max_health -2.0 ADD_VALUE
+BOX dark_ooze/head Box[anchor=HEAD, minX=-0.9, minY=-8.99, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-14611661]
+BOX dark_ooze/head Box[anchor=HEAD, minX=-0.5, minY=-10.86, minZ=-1.1, maxX=0.5, maxY=-8.79, maxZ=0.0, argb=-8704833]
+BOX dark_ooze/head Box[anchor=HEAD, minX=-0.5, minY=-10.5795, minZ=0.9, maxX=0.5, maxY=-8.79, maxZ=2.0, argb=-8704833]
+BOX dark_ooze/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.33, maxY=-4.0, maxZ=0.6, argb=-8704833]
+BOX dark_ooze/head Box[anchor=HEAD, minX=-5.33, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-8704833]
+TEXT dark_ooze/torso Corrupted: -1 heart, -10% knockback resist
+STAT dark_ooze/torso minecraft:max_health max_health -2.0 ADD_VALUE
+STAT dark_ooze/torso minecraft:knockback_resistance kb_resist -0.1 ADD_VALUE
+BOX dark_ooze/torso Box[anchor=BODY, minX=-3.4, minY=1.4, minZ=-2.85, maxX=3.4, maxY=7.6, maxZ=-1.9, argb=-14611661]
+BOX dark_ooze/torso Box[anchor=BODY, minX=-2.2, minY=2.2, minZ=-3.2, maxX=2.2, maxY=5.4, maxZ=-2.75, argb=-8704833]
+BOX dark_ooze/torso Box[anchor=BODY, minX=-3.6, minY=0.2, minZ=-1.4, maxX=-1.8, maxY=1.6, maxZ=1.4, argb=-8704833]
+BOX dark_ooze/torso Box[anchor=BODY, minX=1.8, minY=0.2, minZ=-1.4, maxX=3.6, maxY=1.6, maxZ=1.4, argb=-8704833]
+TEXT dark_ooze/left_arm Corrupted: -6% dmg & attack speed (per arm)
+STAT dark_ooze/left_arm minecraft:attack_damage attack_damage -0.06 ADD_MULTIPLIED_BASE
+STAT dark_ooze/left_arm minecraft:attack_speed attack_speed -0.06 ADD_MULTIPLIED_BASE
+BOX dark_ooze/left_arm Box[anchor=LEFT_ARM, minX=1.8, minY=2.6, minZ=-2.2, maxX=3.4, maxY=8.6, maxZ=2.0, argb=-14611661]
+BOX dark_ooze/left_arm Box[anchor=LEFT_ARM, minX=3.2, minY=3.8, minZ=-0.5, maxX=4.4, maxY=4.9, maxZ=0.5, argb=-8704833]
+BOX dark_ooze/left_arm Box[anchor=LEFT_ARM, minX=3.2, minY=6.4, minZ=-0.5, maxX=4.4, maxY=7.5, maxZ=0.5, argb=-8704833]
+TEXT dark_ooze/right_arm Corrupted: -6% dmg & attack speed (per arm)
+STAT dark_ooze/right_arm minecraft:attack_damage attack_damage -0.06 ADD_MULTIPLIED_BASE
+STAT dark_ooze/right_arm minecraft:attack_speed attack_speed -0.06 ADD_MULTIPLIED_BASE
+BOX dark_ooze/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=2.6, minZ=-2.2, maxX=-1.8, maxY=8.6, maxZ=2.0, argb=-14611661]
+BOX dark_ooze/right_arm Box[anchor=RIGHT_ARM, minX=-4.4, minY=3.8, minZ=-0.5, maxX=-3.2, maxY=4.9, maxZ=0.5, argb=-8704833]
+BOX dark_ooze/right_arm Box[anchor=RIGHT_ARM, minX=-4.4, minY=6.4, minZ=-0.5, maxX=-3.2, maxY=7.5, maxZ=0.5, argb=-8704833]
+TEXT dark_ooze/left_leg Corrupted: -5% move speed (per leg)
+STAT dark_ooze/left_leg minecraft:movement_speed move_speed -0.05 ADD_MULTIPLIED_BASE
+BOX dark_ooze/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.8, maxY=11.6, maxZ=1.8, argb=-14611661]
+BOX dark_ooze/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.1, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-8704833]
+TEXT dark_ooze/right_leg Corrupted: -5% move speed (per leg)
+STAT dark_ooze/right_leg minecraft:movement_speed move_speed -0.05 ADD_MULTIPLIED_BASE
+BOX dark_ooze/right_leg Box[anchor=RIGHT_LEG, minX=-2.8, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-14611661]
+BOX dark_ooze/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.1, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-8704833]
+TEXT dark_ooze/tail Corrupted: -10% melee dmg & attack speed
+STAT dark_ooze/tail minecraft:attack_damage attack_damage -0.1 ADD_MULTIPLIED_BASE
+STAT dark_ooze/tail minecraft:attack_speed attack_speed -0.1 ADD_MULTIPLIED_BASE
+BOX dark_ooze/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=5.16, argb=-14611661]
+BOX dark_ooze/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=4.8599997, maxX=1.25, maxY=12.0, maxZ=7.7200003, argb=-8704833]
+GENOME white_ooze|White Ooze|WOZ|ffe8ecf4|SPECIAL|Special|biosplice_chimera:white_ooze_vial|White Ooze Vial|ooze=true|craftable=false|morphable=false|saddle=false
+TEXT white_ooze/head Corrupted: -1 max heart, periodic blindness
+STAT white_ooze/head minecraft:max_health max_health -2.0 ADD_VALUE
+BOX white_ooze/head Box[anchor=HEAD, minX=-0.9, minY=-8.99, minZ=-2.0, maxX=0.9, maxY=-7.8, maxZ=2.4, argb=-1512204]
+BOX white_ooze/head Box[anchor=HEAD, minX=-0.5, minY=-10.86, minZ=-1.1, maxX=0.5, maxY=-8.79, maxZ=0.0, argb=-4668200]
+BOX white_ooze/head Box[anchor=HEAD, minX=-0.5, minY=-10.5795, minZ=0.9, maxX=0.5, maxY=-8.79, maxZ=2.0, argb=-4668200]
+BOX white_ooze/head Box[anchor=HEAD, minX=3.8, minY=-5.2, minZ=-0.6, maxX=5.33, maxY=-4.0, maxZ=0.6, argb=-4668200]
+BOX white_ooze/head Box[anchor=HEAD, minX=-5.33, minY=-5.2, minZ=-0.6, maxX=-3.8, maxY=-4.0, maxZ=0.6, argb=-4668200]
+TEXT white_ooze/torso Corrupted: -1 heart, -10% knockback resist
+STAT white_ooze/torso minecraft:max_health max_health -2.0 ADD_VALUE
+STAT white_ooze/torso minecraft:knockback_resistance kb_resist -0.1 ADD_VALUE
+BOX white_ooze/torso Box[anchor=BODY, minX=-3.4, minY=1.4, minZ=-2.85, maxX=3.4, maxY=7.6, maxZ=-1.9, argb=-1512204]
+BOX white_ooze/torso Box[anchor=BODY, minX=-2.2, minY=2.2, minZ=-3.2, maxX=2.2, maxY=5.4, maxZ=-2.75, argb=-4668200]
+BOX white_ooze/torso Box[anchor=BODY, minX=-3.6, minY=0.2, minZ=-1.4, maxX=-1.8, maxY=1.6, maxZ=1.4, argb=-4668200]
+BOX white_ooze/torso Box[anchor=BODY, minX=1.8, minY=0.2, minZ=-1.4, maxX=3.6, maxY=1.6, maxZ=1.4, argb=-4668200]
+TEXT white_ooze/left_arm Corrupted: -6% dmg & attack speed (per arm)
+STAT white_ooze/left_arm minecraft:attack_damage attack_damage -0.06 ADD_MULTIPLIED_BASE
+STAT white_ooze/left_arm minecraft:attack_speed attack_speed -0.06 ADD_MULTIPLIED_BASE
+BOX white_ooze/left_arm Box[anchor=LEFT_ARM, minX=1.8, minY=2.6, minZ=-2.2, maxX=3.4, maxY=8.6, maxZ=2.0, argb=-1512204]
+BOX white_ooze/left_arm Box[anchor=LEFT_ARM, minX=3.2, minY=3.8, minZ=-0.5, maxX=4.4, maxY=4.9, maxZ=0.5, argb=-4668200]
+BOX white_ooze/left_arm Box[anchor=LEFT_ARM, minX=3.2, minY=6.4, minZ=-0.5, maxX=4.4, maxY=7.5, maxZ=0.5, argb=-4668200]
+TEXT white_ooze/right_arm Corrupted: -6% dmg & attack speed (per arm)
+STAT white_ooze/right_arm minecraft:attack_damage attack_damage -0.06 ADD_MULTIPLIED_BASE
+STAT white_ooze/right_arm minecraft:attack_speed attack_speed -0.06 ADD_MULTIPLIED_BASE
+BOX white_ooze/right_arm Box[anchor=RIGHT_ARM, minX=-3.4, minY=2.6, minZ=-2.2, maxX=-1.8, maxY=8.6, maxZ=2.0, argb=-1512204]
+BOX white_ooze/right_arm Box[anchor=RIGHT_ARM, minX=-4.4, minY=3.8, minZ=-0.5, maxX=-3.2, maxY=4.9, maxZ=0.5, argb=-4668200]
+BOX white_ooze/right_arm Box[anchor=RIGHT_ARM, minX=-4.4, minY=6.4, minZ=-0.5, maxX=-3.2, maxY=7.5, maxZ=0.5, argb=-4668200]
+TEXT white_ooze/left_leg Corrupted: -5% move speed (per leg)
+STAT white_ooze/left_leg minecraft:movement_speed move_speed -0.05 ADD_MULTIPLIED_BASE
+BOX white_ooze/left_leg Box[anchor=LEFT_LEG, minX=1.9, minY=7.6, minZ=-1.0, maxX=2.8, maxY=11.6, maxZ=1.8, argb=-1512204]
+BOX white_ooze/left_leg Box[anchor=LEFT_LEG, minX=-1.6, minY=10.1, minZ=-3.1, maxX=1.8, maxY=12.0, maxZ=-1.8, argb=-4668200]
+TEXT white_ooze/right_leg Corrupted: -5% move speed (per leg)
+STAT white_ooze/right_leg minecraft:movement_speed move_speed -0.05 ADD_MULTIPLIED_BASE
+BOX white_ooze/right_leg Box[anchor=RIGHT_LEG, minX=-2.8, minY=7.6, minZ=-1.0, maxX=-1.9, maxY=11.6, maxZ=1.8, argb=-1512204]
+BOX white_ooze/right_leg Box[anchor=RIGHT_LEG, minX=-1.8, minY=10.1, minZ=-3.1, maxX=1.6, maxY=12.0, maxZ=-1.8, argb=-4668200]
+TEXT white_ooze/tail Corrupted: -10% melee dmg & attack speed
+STAT white_ooze/tail minecraft:attack_damage attack_damage -0.1 ADD_MULTIPLIED_BASE
+STAT white_ooze/tail minecraft:attack_speed attack_speed -0.1 ADD_MULTIPLIED_BASE
+BOX white_ooze/tail Box[anchor=BODY, minX=-1.1, minY=9.0, minZ=1.8, maxX=1.1, maxY=11.2, maxZ=5.16, argb=-1512204]
+BOX white_ooze/tail Box[anchor=BODY, minX=-1.25, minY=9.6, minZ=4.8599997, maxX=1.25, maxY=12.0, maxZ=7.7200003, argb=-4668200]
