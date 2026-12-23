@@ -94,7 +94,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         // A worn mob head / Dragon Head covers the head, so the additive Dragon horns would poke through it
         boolean headCovered = isWearingMobHead(player);
         boolean hurt = state.hasRedOverlay;
-        // A Figura avatar that hides the vanilla head brings its own, so a Head graft would clip through it
+        // A Figura avatar that hides the vanilla head brings its own, so nothing of ours is drawn on the head
         boolean figuraHidesHead = FiguraCompat.isHeadHiddenByFigura(player);
 
         // 1. True vanilla mob limb replacements (when cached) + fallback static/animated attachments
@@ -157,7 +157,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
 
         // 2. Progressive translucent Ooze corruption shell (3 stages: 1-30%, 31-65%, 66-100%)
         if (visualCorruption > 0) {
-            submitCorruptionShell(poseStack, collector, model, visualCorruption, transition.bonusAlpha(), visualVariant, packedLight);
+            submitCorruptionShell(poseStack, collector, model, visualCorruption, transition.bonusAlpha(), visualVariant, figuraHidesHead, packedLight);
         }
 
         // 3. Stage 2-3 ooze-forming target anatomy preview (grows Head + Tail silhouettes out of ooze)
@@ -171,7 +171,9 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         if (injection != null) {
             RenderType glow = RenderTypes.entityTranslucent(WHITE_TEXTURE);
             ModelPart limb = partForSlot(model, injection.slot());
-            submitOozeWavePart(poseStack, collector, glow, limb, injection.slotGlow(), 0, injection.rgb(), packedLight);
+            if (limb != model.head || !figuraHidesHead) {
+                submitOozeWavePart(poseStack, collector, glow, limb, injection.slotGlow(), 0, injection.rgb(), packedLight);
+            }
             if (limb != model.body) {
                 submitOozeWavePart(poseStack, collector, glow, model.body, injection.torsoGlow(), 0, injection.rgb(), packedLight);
             }
@@ -241,6 +243,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             int corruption,
             int bonusAlpha,
             OozeVariant variant,
+            boolean figuraHidesHead,
             int packedLight
     ) {
         RenderType translucent = RenderTypes.entityTranslucent(WHITE_TEXTURE);
@@ -253,20 +256,24 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         submitOozeWavePart(poseStack, collector, translucent, model.body, waveProgress(p, 0.25f, 0.65f), bonusAlpha, shellRgb, packedLight);
         submitOozeWavePart(poseStack, collector, translucent, model.leftArm, waveProgress(p, 0.35f, 0.78f), bonusAlpha, shellRgb, packedLight);
         submitOozeWavePart(poseStack, collector, translucent, model.rightArm, waveProgress(p, 0.35f, 0.78f), bonusAlpha, shellRgb, packedLight);
-        submitOozeWavePart(poseStack, collector, translucent, model.head, waveProgress(p, 0.62f, 1.00f), bonusAlpha, shellRgb, packedLight);
+        if (!figuraHidesHead) {
+            submitOozeWavePart(poseStack, collector, translucent, model.head, waveProgress(p, 0.62f, 1.00f), bonusAlpha, shellRgb, packedLight);
+        }
 
         // Static dripping ooze tendrils once corruption reaches Stage 3 (>= 66%)
         if (corruption >= 66) {
             int dripAlpha = Math.max(120, Math.min(245, 115 + (int) Math.round(corruption * 1.15) + bonusAlpha));
             int oozeDrip = (dripAlpha << 24) | variant.dripRgb();
 
-            poseStack.pushPose();
-            model.head.translateAndRotate(poseStack);
-            collector.submitCustomGeometry(poseStack, translucent, (pose, consumer) -> {
-                drawBoxPx(pose, consumer, 3.6f, -3.0f, -1.8f, 4.6f, 1.8f, -0.8f, oozeDrip, packedLight);
-                drawBoxPx(pose, consumer, -4.6f, -2.4f, 0.8f, -3.6f, 2.2f, 1.8f, oozeDrip, packedLight);
-            });
-            poseStack.popPose();
+            if (!figuraHidesHead) {
+                poseStack.pushPose();
+                model.head.translateAndRotate(poseStack);
+                collector.submitCustomGeometry(poseStack, translucent, (pose, consumer) -> {
+                    drawBoxPx(pose, consumer, 3.6f, -3.0f, -1.8f, 4.6f, 1.8f, -0.8f, oozeDrip, packedLight);
+                    drawBoxPx(pose, consumer, -4.6f, -2.4f, 0.8f, -3.6f, 2.2f, 1.8f, oozeDrip, packedLight);
+                });
+                poseStack.popPose();
+            }
 
             poseStack.pushPose();
             model.body.translateAndRotate(poseStack);
