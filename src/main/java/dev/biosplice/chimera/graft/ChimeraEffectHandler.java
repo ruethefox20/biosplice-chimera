@@ -557,7 +557,7 @@ public final class ChimeraEffectHandler {
         boolean runOozeBlind = (tick % OOZE_BLINDNESS_INTERVAL_TICKS) == 0;
         boolean runOozeSpread = (tick % OOZE_SPREAD_INTERVAL_TICKS) == 0;
 
-        MobTraits.tickNoticed(tick);
+        MobAttitudes.tickHunters(tick);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!player.isAlive()) {
                 PENDING_OOZE_MORPHS.remove(player.getUUID());

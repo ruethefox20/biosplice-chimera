@@ -6,32 +6,26 @@ import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.GraftEntry;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.NeutralMob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.gamerules.GameRules;
 
-import java.util.Iterator;
-import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
-import java.util.WeakHashMap;
 
 /**
  * Passive {@link Trait}s that came with the all-mob genomes. Everything that changes the world is decided on the server;
@@ -41,21 +35,17 @@ public final class MobTraits {
     public static final float SUN_BURN_SECONDS = 4.0f;
     /** Share of the base price that {@link Trait#WORSE_TRADES} adds, at least one item. */
     public static final double PRICE_INCREASE = 0.25;
+    /** The same for {@link Trait#BETTER_TRADES}, off the price. */
+    public static final double PRICE_DISCOUNT = 0.2;
+    private static final int UNHAPPY_TICKS = 40;
+
+    private static final int CLOAK_INTERVAL_TICKS = 10;
 
     public static final int WATER_HURT_INTERVAL_TICKS = 20;
     public static final float WATER_HURT_DAMAGE = 1.0f;
 
     public static final int REGEN_INTERVAL_TICKS = 100;
     public static final int REGEN_MIN_FOOD = 14;
-
-    public static final int NOTICE_INTERVAL_TICKS = 40;
-    /** Times the mob's own follow range. */
-    public static final double NOTICE_RANGE_FACTOR = 1.5;
-    /** Covers the longest follow range of the mobs concerned (Zombie, 35) times the factor. */
-    private static final double NOTICE_SCAN_RADIUS = 56.0;
-
-    /** Mobs that only target a player because of {@link Trait#CONSPICUOUS}; nothing in vanilla would make them stop. */
-    private static final Map<Mob, UUID> NOTICED = new WeakHashMap<>();
 
     private MobTraits() {
     }
@@ -72,7 +62,7 @@ public final class MobTraits {
             }
         });
         HurtBursts.init();
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> NOTICED.clear());
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> refuseTrade(player, entity));
     }
 
     /** True if the graft in {@code slot} has the trait. Ignores morphing. */
@@ -87,16 +77,33 @@ public final class MobTraits {
         return slotHas(ChimeraRegistries.getState(player), BodySlot.TORSO, Trait.UNDEAD_HEALING) && !ChimeraGuard.isSuppressed(player);
     }
 
-    // --- Worse trades --------------------------------------------------------
+    // --- Trades --------------------------------------------------------------
 
     /** Called while a Villager works out its prices for this player; they are worked out anew for every visit. */
-    public static void raisePrices(Player player, MerchantOffers offers) {
-        if (!slotHas(ChimeraRegistries.getState(player), BodySlot.HEAD, Trait.WORSE_TRADES) || ChimeraGuard.isSuppressed(player)) {
+    public static void adjustPrices(Player player, MerchantOffers offers) {
+        ChimeraState state = ChimeraRegistries.getState(player);
+        double change = slotHas(state, BodySlot.HEAD, Trait.WORSE_TRADES) ? PRICE_INCREASE
+                : slotHas(state, BodySlot.HEAD, Trait.BETTER_TRADES) ? -PRICE_DISCOUNT : 0.0;
+        if (change == 0.0 || ChimeraGuard.isSuppressed(player)) {
             return;
         }
         for (MerchantOffer offer : offers) {
-            offer.addToSpecialPriceDiff(Math.max(1, (int) Math.round(offer.getBaseCostA().getCount() * PRICE_INCREASE)));
+            int items = Math.max(1, (int) Math.round(offer.getBaseCostA().getCount() * Math.abs(change)));
+            offer.addToSpecialPriceDiff(change > 0.0 ? items : -items); // the game keeps the price at one item or more
         }
+    }
+
+    /** Runs on both sides, so that the client doesn't use the held item instead. */
+    private static InteractionResult refuseTrade(Player player, Entity entity) {
+        if (!(entity instanceof Villager villager) || player.isSpectator() || ChimeraGuard.isSuppressed(player)
+                || ChimeraEffects.count(ChimeraRegistries.getState(player), Trait.NO_TRADES) == 0) {
+            return InteractionResult.PASS;
+        }
+        if (!player.level().isClientSide()) {
+            villager.setUnhappyCounter(UNHAPPY_TICKS);
+            villager.makeSound(SoundEvents.VILLAGER_NO);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     // --- Sunlight ------------------------------------------------------------
@@ -171,55 +178,12 @@ public final class MobTraits {
         if (tick % WATER_HURT_INTERVAL_TICKS == 0 && traits.contains(Trait.WATER_HURTS) && player.isInWaterOrRain()) {
             player.hurtServer(player.level(), player.damageSources().drown(), WATER_HURT_DAMAGE);
         }
-        if (tick % NOTICE_INTERVAL_TICKS == 0 && traits.contains(Trait.CONSPICUOUS)) {
-            attractMobs(player);
+        if (tick % CLOAK_INTERVAL_TICKS == 0 && traits.contains(Trait.NIGHT_CLOAK)
+                && player.isShiftKeyDown() && player.level().isDarkOutside()) {
+            player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, CLOAK_INTERVAL_TICKS * 2, 0, true, false, true));
         }
         endEffect(player, MobEffects.POISON);
         endEffect(player, MobEffects.WITHER);
         MobAttitudes.tick(player, traits, tick);
-    }
-
-    /** Hostile mobs that have no target yet go for this player from farther away than they normally would. */
-    private static void attractMobs(ServerPlayer player) {
-        ServerLevel level = player.level();
-        for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(NOTICE_SCAN_RADIUS),
-                m -> m instanceof Enemy && !(m instanceof NeutralMob) && m.isAlive() && !m.isNoAi() && m.getTarget() == null)) {
-            if (mob instanceof Spider && mob.getLightLevelDependentMagicValue() >= 0.5f) {
-                continue; // spiders are peaceful in daylight
-            }
-            // The usual rules still apply: line of sight, sneaking, invisibility, Creative, Peaceful
-            if (TargetingConditions.forCombat().range(noticeRange(mob)).test(level, mob, player)) {
-                mob.setTarget(player);
-                NOTICED.put(mob, player.getUUID());
-            }
-        }
-    }
-
-    private static double noticeRange(Mob mob) {
-        return mob.getAttributeValue(Attributes.FOLLOW_RANGE) * NOTICE_RANGE_FACTOR;
-    }
-
-    /** Lets mobs give up once the player is out of the larger range or no longer conspicuous. */
-    static void tickNoticed(long tick) {
-        if (tick % NOTICE_INTERVAL_TICKS != 0 || NOTICED.isEmpty()) {
-            return;
-        }
-        for (Iterator<Map.Entry<Mob, UUID>> it = NOTICED.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<Mob, UUID> e = it.next();
-            Mob mob = e.getKey();
-            LivingEntity target = mob.getTarget();
-            if (!mob.isAlive() || !(target instanceof ServerPlayer player) || !player.getUUID().equals(e.getValue())) {
-                it.remove();
-                continue;
-            }
-            double distance = mob.distanceTo(player);
-            if (distance <= mob.getAttributeValue(Attributes.FOLLOW_RANGE)) {
-                it.remove(); // close enough to be an ordinary target now
-            } else if (distance > noticeRange(mob) || ChimeraGuard.isSuppressed(player)
-                    || !ChimeraEffects.traits(ChimeraRegistries.getState(player)).contains(Trait.CONSPICUOUS)) {
-                mob.setTarget(null);
-                it.remove();
-            }
-        }
     }
 }

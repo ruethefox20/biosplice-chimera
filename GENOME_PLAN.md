@@ -1,6 +1,6 @@
 # Genome expansion plan
 
-Status: **approved, including all four recommendations in section 8**. Batches 0 to 3 are done.
+Status: **approved, including all four recommendations in section 8**. Batches 0 to 4 are done.
 
 Sources: the entity registry, default attributes and baked model layers were dumped from the Minecraft 26.3 jar this
 project builds against. BioSplice behaviour was read from `deps/compile/biosplice-0.1.0+26.3.jar`.
@@ -162,13 +162,20 @@ Changed while building:
 
 | Mob | Head | Torso | Arm | Leg | Tail | Logic | Diff. |
 |---|---|---|---|---|---|---|---|
-| Villager | Better trades / Illagers and zombies hunt you | +1 heart / -4% dmg | +8% mining speed / -0.5 dmg | +3% speed / -5% knockback resist | - | A, E, N6 | M |
-| Wandering Trader | Invisible at night while sneaking / -1 heart | Llamas stay neutral / -1 heart | +0.35 reach / -0.5 dmg | +5% speed / -5% knockback resist | - | A, E, N6 | M |
-| Witch | -50% magic dmg / -5% attack speed | Slow regeneration when hurt / -1.5 hearts | Throw a harmful potion / -0.5 dmg | +3% speed / -0.5 safe fall | - | A, E, N3, N7 | L |
+| Villager | Better trades / Illagers and zombies hunt you | +1 heart / -4% dmg | +8% mining speed / -0.4 dmg | +3% speed / -5% knockback resist | - | A, E, N6 | M |
+| Wandering Trader | Invisible at night while sneaking / -1 heart | Llamas stay neutral / -1 heart | +0.35 reach / -0.4 dmg | +5% speed / -5% knockback resist | - | A, E, N6 | M |
+| Witch | -50% magic dmg / -5% attack speed | Slow regeneration when hurt / -1.5 hearts | Throw a harmful potion / -0.4 dmg | +3% speed / -0.5 safe fall | - | A, E, N3, N7 | L |
 | Pillager | Illagers stay neutral / Iron Golems attack you | +1.5 hearts / Villagers refuse to trade | +15% arrow dmg / -4% attack speed | +4% speed / -0.5 safe fall | - | A, N3, N6 | M |
 | Vindicator | +1.5 dmg / Iron Golems attack you | +1.5 hearts / Villagers refuse to trade | +1.5 dmg / -6% mining speed | +5% speed / -5% knockback resist | - | A, N6 | M |
-| Evoker | Fang line attack / -1.5 hearts | -30% magic dmg / Villagers refuse to trade | +0.5 reach / -0.75 dmg | +3% speed / -5% knockback resist | - | A, N3, N6, N7 | L |
-| Illusioner | Brief invisibility, active / -1.5 hearts | Blind attackers when hurt / -1 heart | +15% arrow dmg / -0.5 dmg | +5% speed / -0.5 heart | - | A, E, N2, N7 | L |
+| Evoker | Fang line attack / -1.5 hearts | -30% magic dmg / Villagers refuse to trade | +0.5 reach / -0.45 dmg | +3% speed / -5% knockback resist | - | A, N3, N6, N7 | L |
+| Illusioner | Brief invisibility, active / -1.5 hearts | Blind attackers when hurt / -1 heart | +15% arrow dmg / -0.4 dmg | +5% speed / -0.5 heart | - | A, E, N2, N7 | L |
+
+Changed while building:
+
+- The ability key now serves every active graft. With more than one, sneaking and pressing it picks the next, and the HUD shows a bar for each. With only one it works as before.
+- Evoker Arms lose 0.45 damage instead of 0.75, for the bare-handed damage rule from Batch 3.
+- Blindness does nothing to mobs in vanilla, so a blinded mob also loses its target.
+- The refusal to trade covers Villagers only; a Wandering Trader belongs to no village.
 
 ### Batch 5: aquatic (6)
 

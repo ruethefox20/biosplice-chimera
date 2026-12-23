@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 
 /**
  * Client half of the Ender Dragon wing takeoff: detects the sprint-jump, then deploys the glide through vanilla's
- * START_FALL_FLYING path. Dragon Breath is on the Head ability key, see {@link ClientHeadAbilities}.
+ * START_FALL_FLYING path. Dragon Breath is on the ability key, see {@link ClientAbilities}.
  */
 public final class ClientDragonAbilities {
     /** Ticks between the takeoff request and deploying the wings (lets the launch velocity arrive first). */

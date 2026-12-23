@@ -28,7 +28,7 @@ import net.minecraft.network.chat.Component;
 
 public final class BioSpliceChimeraClient implements ClientModInitializer {
     private static KeyMapping oozeMorphKey;
-    private static KeyMapping headAbilityKey;
+    private static KeyMapping abilityKey;
     private static boolean wasUseDown = false;
 
     @Override
@@ -58,7 +58,7 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
                 )));
 
         ClientPlayNetworking.registerGlobalReceiver(AbilityCooldownPayload.TYPE, (payload, context) ->
-                context.client().execute(() -> ClientHeadAbilities.onCooldownSync(
+                context.client().execute(() -> ClientAbilities.onCooldownSync(
                         payload.ability(), payload.readyAtGameTime(), payload.totalTicks())));
 
         ClientPlayNetworking.registerGlobalReceiver(ChimeraInjectionFxPayload.TYPE, (payload, context) ->
@@ -69,7 +69,7 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
             ClientOozeTransition.clear();
             ClientNeedleInjection.clear();
             ClientDragonAbilities.reset();
-            ClientHeadAbilities.reset();
+            ClientAbilities.reset();
         });
 
         oozeMorphKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -78,9 +78,9 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
                 KeyMapping.Category.GAMEPLAY
         ));
 
-        // Shared by every active Head ability. The id keeps its first name so players' own key bindings carry over.
+        // Shared by every active ability. The id keeps its first name so players' own key bindings carry over.
         // B: free in vanilla 26.3 (F3+B is only a debug combo), BioSplice, Walkers and this addon
-        headAbilityKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        abilityKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.biosplice_chimera.dragon_breath",
                 InputConstants.KEY_B,
                 KeyMapping.Category.GAMEPLAY
@@ -100,7 +100,7 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
             wasUseDown = useDown;
 
             ClientDragonAbilities.tick(client);
-            ClientHeadAbilities.tick(client, headAbilityKey);
+            ClientAbilities.tick(client, abilityKey);
 
             while (oozeMorphKey != null && oozeMorphKey.consumeClick()) {
                 if (client.player == null) {

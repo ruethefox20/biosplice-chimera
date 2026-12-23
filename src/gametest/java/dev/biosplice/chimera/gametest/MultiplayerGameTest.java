@@ -25,6 +25,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.level.GameType;
 
 import java.util.ArrayList;
@@ -184,6 +187,17 @@ public abstract class MultiplayerGameTest implements FabricClientGameTest {
     protected static void vulnerable(LivingEntity victim) {
         victim.setInvulnerableTime(0);
         victim.damageCooldownTime = 0;
+    }
+
+    /** Opens the trading screen, reads the prices the client was sent and closes it again. */
+    protected List<Integer> pricesSeenByClient(Villager villager) {
+        server.runOnServer(srv -> villager.mobInteract(player(srv), InteractionHand.MAIN_HAND));
+        context.waitTicks(5);
+        List<Integer> prices = context.computeOnClient(mc -> mc.player.containerMenu instanceof MerchantMenu menu
+                ? menu.getOffers().stream().map(o -> o.getCostA().getCount()).toList() : List.<Integer>of());
+        server.runOnServer(srv -> player(srv).closeContainer());
+        context.waitTicks(3);
+        return prices;
     }
 
     protected float health() {

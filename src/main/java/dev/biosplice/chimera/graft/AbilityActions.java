@@ -1,0 +1,102 @@
+package dev.biosplice.chimera.graft;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.EvokerFangs;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.List;
+
+/** What each ability in {@link ActiveAbilities} does. All of it runs on the server. */
+final class AbilityActions {
+    static final int FANGS = 8;
+    private static final double FANG_SPACING = 1.25;
+    static final int VANISH_TICKS = 120;
+    private static final double VANISH_RADIUS = 24.0;
+
+    /** What a Witch throws at its enemies. */
+    private static final List<Holder<Potion>> THROWN_POTIONS =
+            List.of(Potions.HARMING, Potions.POISON, Potions.SLOWNESS, Potions.WEAKNESS);
+
+    private AbilityActions() {
+    }
+
+    private static void play(ServerPlayer player, SoundEvent sound, float pitch) {
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0f, pitch);
+    }
+
+    static boolean throwPotion(ServerPlayer player, float power) {
+        ItemStack potion = PotionContents.createItemStack(Items.SPLASH_POTION, Util.getRandom(THROWN_POTIONS, player.getRandom()));
+        Projectile.spawnProjectileFromRotation(ThrownSplashPotion::new, player.level(), potion, player, -20.0f, 0.75f, 1.0f);
+        play(player, SoundEvents.WITCH_THROW, 1.0f);
+        return true;
+    }
+
+    /** A line of fangs along the view, like an Evoker's. They look for the ground within two blocks up or down. */
+    static boolean fangAttack(ServerPlayer player, float power) {
+        ServerLevel level = player.level();
+        float angle = (player.getYRot() + 90.0f) * Mth.DEG_TO_RAD;
+        int placed = 0;
+        for (int i = 0; i < FANGS; i++) {
+            double distance = FANG_SPACING * (i + 1);
+            double x = player.getX() + Mth.cos(angle) * distance;
+            double z = player.getZ() + Mth.sin(angle) * distance;
+            double y = groundNear(level, x, player.getY(), z);
+            if (!Double.isNaN(y)) {
+                level.addFreshEntity(new EvokerFangs(level, x, y, z, angle, i, player));
+                placed++;
+            }
+        }
+        if (placed > 0) {
+            play(player, SoundEvents.EVOKER_CAST_SPELL, 1.0f);
+        }
+        return placed > 0;
+    }
+
+    private static double groundNear(ServerLevel level, double x, double y, double z) {
+        BlockPos pos = BlockPos.containing(x, y + 2.0, z);
+        for (int i = 0; i < 5; i++, pos = pos.below()) {
+            if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            VoxelShape shape = state.getCollisionShape(level, pos);
+            if (shape.isEmpty() || shape.max(Direction.Axis.Y) < 1.0) {
+                return pos.getY() + (shape.isEmpty() ? 0.0 : shape.max(Direction.Axis.Y));
+            }
+        }
+        return Double.NaN;
+    }
+
+    /** Invisible for a moment, and whoever was after the player loses track of them. */
+    static boolean vanish(ServerPlayer player, float power) {
+        player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, VANISH_TICKS));
+        for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(VANISH_RADIUS),
+                mob -> mob.getTarget() == player)) {
+            MobAttitudes.confuse(mob, player, VANISH_TICKS / 2);
+        }
+        player.level().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(0.5), player.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
+        play(player, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.0f);
+        return true;
+    }
+}

@@ -8,12 +8,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Worse trades (see {@link MobTraits#raisePrices}), before the prices are sent to the player. */
+/** Better and worse trades (see {@link MobTraits#adjustPrices}), before the prices are sent to the player. */
 @Mixin(Villager.class)
 public abstract class VillagerPricesMixin {
     @Inject(method = "updateSpecialPrices", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Lnet/minecraft/world/entity/npc/villager/Villager;resetSpecialPrices()V"))
-    private void biospliceChimera$worseTrades(Player player, CallbackInfo ci) {
-        MobTraits.raisePrices(player, ((Villager) (Object) this).getOffers());
+    private void biospliceChimera$prices(Player player, CallbackInfo ci) {
+        MobTraits.adjustPrices(player, ((Villager) (Object) this).getOffers());
     }
 }

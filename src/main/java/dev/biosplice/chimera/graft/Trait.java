@@ -43,7 +43,20 @@ public enum Trait implements GraftEffect {
     WITHER_IMMUNITY("wither immunity"),
     SPORE_BURST("poison spores when hurt"),
     PIGLIN_HOSTILITY("Piglins attack you", true),
-    WATER_HURTS("water and rain hurt you", true);
+    WATER_HURTS("water and rain hurt you", true),
+    /** This and the other names in capitals are active: they are used with the ability key, see {@link ActiveAbilities}. */
+    POTION_THROW("Potion Throw"),
+    FANG_ATTACK("Fang Attack"),
+    VANISH("Vanish"),
+    BETTER_TRADES("Villagers charge a fifth less"),
+    VILLAGE_ENEMIES_HUNT("Illagers and zombies notice you from farther", true),
+    NIGHT_CLOAK("invisible while sneaking at night"),
+    LLAMA_TRUCE("llamas ignore you"),
+    HURT_REGENERATION("short regeneration when hurt"),
+    RAIDER_TRUCE("raiders ignore you"),
+    GOLEM_HOSTILITY("Iron Golems attack you", true),
+    NO_TRADES("Villagers refuse to trade with you", true),
+    BLINDING_BURST("blinds attackers when hurt");
 
     private final String english;
     private final boolean drawback;

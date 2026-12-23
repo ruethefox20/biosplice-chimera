@@ -47,7 +47,8 @@ public enum Stat {
     SAND_SPEED(Attributes.MOVEMENT_SPEED, "sand_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed on sand"),
     /** This and the following have no attribute; {@link DamageStats} applies them. */
     PROJECTILE_DAMAGE("projectile_damage", "%s projectile dmg taken"),
-    ARROW_DAMAGE("arrow_damage", "%s arrow dmg");
+    ARROW_DAMAGE("arrow_damage", "%s arrow dmg"),
+    MAGIC_DAMAGE("magic_damage", "%s magic dmg taken");
 
     private enum Unit {
         NUMBER(1.0),

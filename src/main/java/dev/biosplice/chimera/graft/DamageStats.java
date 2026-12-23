@@ -14,8 +14,13 @@ public final class DamageStats {
     /** Damage of a hit after the grafts of the player who takes it and the player who dealt it. */
     public static float adjust(LivingEntity victim, DamageSource source, float amount) {
         double factor = 1.0;
-        if (victim instanceof ServerPlayer player && source.is(DamageTypeTags.IS_PROJECTILE)) {
-            factor += ChimeraEffects.total(player, Stat.PROJECTILE_DAMAGE);
+        if (victim instanceof ServerPlayer player) {
+            if (source.is(DamageTypeTags.IS_PROJECTILE)) {
+                factor += ChimeraEffects.total(player, Stat.PROJECTILE_DAMAGE);
+            }
+            if (source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
+                factor += ChimeraEffects.total(player, Stat.MAGIC_DAMAGE);
+            }
         }
         if (source.getEntity() instanceof ServerPlayer shooter && shooter != victim
                 && source.getDirectEntity() != null && source.getDirectEntity().is(EntityTypeTags.ARROWS)) {

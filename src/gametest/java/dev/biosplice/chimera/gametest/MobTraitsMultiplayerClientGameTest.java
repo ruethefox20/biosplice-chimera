@@ -1,13 +1,13 @@
 package dev.biosplice.chimera.gametest;
 
 import dev.biosplice.chimera.ChimeraRegistries;
-import dev.biosplice.chimera.client.ClientHeadAbilities;
+import dev.biosplice.chimera.client.ClientAbilities;
 import dev.biosplice.chimera.graft.Genome;
 import dev.biosplice.chimera.graft.GoatCharge;
 import dev.biosplice.chimera.graft.HitEffects;
 import dev.biosplice.chimera.graft.MobTraits;
 import dev.biosplice.chimera.graft.Trait;
-import dev.biosplice.chimera.network.HeadAbilityPayload;
+import dev.biosplice.chimera.network.UseAbilityPayload;
 import dev.biosplice.chimera.state.BodySlot;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.EquipmentType;
@@ -23,7 +23,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
@@ -186,7 +185,7 @@ public final class MobTraitsMultiplayerClientGameTest extends MultiplayerGameTes
         server.runOnServer(srv -> cow.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0));
 
         // A client that sends the request without the graft gets nothing
-        context.runOnClient(mc -> ClientPlayNetworking.send(new HeadAbilityPayload()));
+        context.runOnClient(mc -> ClientPlayNetworking.send(new UseAbilityPayload(Trait.RAM_CHARGE)));
         context.waitTicks(15);
         check(server.computeOnServer(srv -> cow.getHealth() == cow.getMaxHealth() && Math.abs(player(srv).getZ() - 0.5) < 0.1),
                 "request without a Goat Head is ignored by the server");
@@ -201,14 +200,14 @@ public final class MobTraitsMultiplayerClientGameTest extends MultiplayerGameTes
         float hurt = server.computeOnServer(srv -> cow.getMaxHealth() - cow.getHealth());
         check(hurt == GoatCharge.DAMAGE, "charge deals its damage once (" + hurt + ")");
         check(pushed > 2.0, String.format("charge knocks the target away (%.1f blocks)", pushed));
-        long remaining = context.computeOnClient(mc -> ClientHeadAbilities.ticksRemaining(mc, Trait.RAM_CHARGE));
+        long remaining = context.computeOnClient(mc -> ClientAbilities.ticksRemaining(mc, Trait.RAM_CHARGE));
         check(remaining > 50 && remaining <= GoatCharge.COOLDOWN_TICKS, "cooldown reached the client (" + remaining + " ticks)");
 
         // Spamming the request past the client's own check does not beat the server's cooldown
         facePosition(0.5, 0.5, 0f);
         double z = server.computeOnServer(srv -> player(srv).getZ());
         for (int i = 0; i < 5; i++) {
-            context.runOnClient(mc -> ClientPlayNetworking.send(new HeadAbilityPayload()));
+            context.runOnClient(mc -> ClientPlayNetworking.send(new UseAbilityPayload(Trait.RAM_CHARGE)));
             context.waitTick();
         }
         context.waitTicks(10);
@@ -496,16 +495,5 @@ public final class MobTraitsMultiplayerClientGameTest extends MultiplayerGameTes
             other.closeContainer();
             other.snapTo(30.5, floor, 30.5);
         });
-    }
-
-    /** Opens the trading screen, reads the prices the client was sent and closes it again. */
-    private List<Integer> pricesSeenByClient(Villager villager) {
-        server.runOnServer(srv -> villager.mobInteract(player(srv), InteractionHand.MAIN_HAND));
-        context.waitTicks(5);
-        List<Integer> prices = context.computeOnClient(mc -> mc.player.containerMenu instanceof MerchantMenu menu
-                ? menu.getOffers().stream().map(o -> o.getCostA().getCount()).toList() : List.<Integer>of());
-        server.runOnServer(srv -> player(srv).closeContainer());
-        context.waitTicks(3);
-        return prices;
     }
 }

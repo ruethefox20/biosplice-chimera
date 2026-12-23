@@ -83,7 +83,8 @@ class GenomeDefinitionTest {
     @Test
     void humanoidsHaveNoTail() {
         for (Genome g : List.of(Genome.ZOMBIE, Genome.HUSK, Genome.DROWNED, Genome.ZOMBIE_VILLAGER, Genome.ZOMBIFIED_PIGLIN, Genome.GIANT,
-                Genome.SKELETON, Genome.STRAY, Genome.BOGGED, Genome.PARCHED, Genome.WITHER_SKELETON)) {
+                Genome.SKELETON, Genome.STRAY, Genome.BOGGED, Genome.PARCHED, Genome.WITHER_SKELETON,
+                Genome.VILLAGER, Genome.WANDERING_TRADER, Genome.WITCH, Genome.PILLAGER, Genome.VINDICATOR, Genome.EVOKER, Genome.ILLUSIONER)) {
             for (BodySlot slot : BodySlot.values()) {
                 assertEquals(slot != BodySlot.TAIL, ChimeraEffects.supports(slot, g), g + " " + slot);
             }
@@ -114,7 +115,7 @@ class GenomeDefinitionTest {
 
     /** For fall damage, burn time, gravity and damage taken a higher value is worse for the player. */
     private static boolean isHarmful(ChimeraEffects.Mod mod) {
-        boolean lowerIsBetter = List.of(Stat.FALL_DAMAGE, Stat.BURN_TIME, Stat.GRAVITY, Stat.PROJECTILE_DAMAGE).contains(mod.stat());
+        boolean lowerIsBetter = List.of(Stat.FALL_DAMAGE, Stat.BURN_TIME, Stat.GRAVITY, Stat.PROJECTILE_DAMAGE, Stat.MAGIC_DAMAGE).contains(mod.stat());
         return lowerIsBetter == mod.amount() > 0;
     }
 

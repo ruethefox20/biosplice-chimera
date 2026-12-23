@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 
 /**
  * Bakes vanilla mob {@link ModelPart}s directly from MC 26.3's {@link ModelLayers} without needing live entities,
@@ -160,6 +161,14 @@ public final class VanillaMobPartCache {
     private static final Identifier TEX_SKELETON_HORSE = tex("horse/horse_skeleton.png");
     private static final Identifier TEX_ZOMBIE_HORSE = tex("horse/horse_zombie.png");
     private static final Identifier TEX_CAMEL_HUSK = tex("camel/camel_husk.png");
+    private static final Identifier TEX_VILLAGER = tex("villager/villager.png");
+    private static final Identifier TEX_VILLAGER_PLAINS = tex("villager/type/plains.png");
+    private static final Identifier TEX_WANDERING_TRADER = tex("wandering_trader/wandering_trader.png");
+    private static final Identifier TEX_WITCH = tex("witch/witch.png");
+    private static final Identifier TEX_PILLAGER = tex("illager/pillager.png");
+    private static final Identifier TEX_VINDICATOR = tex("illager/vindicator.png");
+    private static final Identifier TEX_EVOKER = tex("illager/evoker.png");
+    private static final Identifier TEX_ILLUSIONER = tex("illager/illusioner.png");
     private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
     private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
     private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
@@ -247,7 +256,8 @@ public final class VanillaMobPartCache {
         });
         bake(Genome.ZOMBIE_VILLAGER, () -> {
             registerPlayerSized(context, Genome.ZOMBIE_VILLAGER, ModelLayers.ZOMBIE_VILLAGER, TEX_ZOMBIE_VILLAGER);
-            putZombieVillagerClothes(context);
+            putClothes(Genome.ZOMBIE_VILLAGER, TEX_ZOMBIE_VILLAGER_PLAINS,
+                    (slot, name) -> bakeChild(context, ModelLayers.ZOMBIE_VILLAGER, name));
         });
         bake(Genome.ZOMBIFIED_PIGLIN, () ->
                 registerPlayerSized(context, Genome.ZOMBIFIED_PIGLIN, ModelLayers.ZOMBIFIED_PIGLIN, TEX_ZOMBIFIED_PIGLIN));
@@ -272,6 +282,18 @@ public final class VanillaMobPartCache {
         bake(Genome.ZOMBIE_HORSE, () -> registerEquine(context, Genome.ZOMBIE_HORSE, ModelLayers.ZOMBIE_HORSE, TEX_ZOMBIE_HORSE));
         // The Camel Husk is the Camel's model in another skin
         bake(Genome.CAMEL_HUSK, () -> registerCamel(context, Genome.CAMEL_HUSK, TEX_CAMEL_HUSK));
+        bake(Genome.VILLAGER, () -> {
+            registerRobed(context, Genome.VILLAGER, ModelLayers.VILLAGER, TEX_VILLAGER);
+            putClothes(Genome.VILLAGER, TEX_VILLAGER_PLAINS, (slot, name) -> robedPart(context, ModelLayers.VILLAGER, slot, name));
+        });
+        bake(Genome.WANDERING_TRADER, () ->
+                registerRobed(context, Genome.WANDERING_TRADER, ModelLayers.WANDERING_TRADER, TEX_WANDERING_TRADER));
+        bake(Genome.WITCH, () -> registerRobed(context, Genome.WITCH, ModelLayers.WITCH, TEX_WITCH));
+        bake(Genome.PILLAGER, () -> registerIllager(context, Genome.PILLAGER, ModelLayers.PILLAGER, TEX_PILLAGER));
+        bake(Genome.VINDICATOR, () -> registerIllager(context, Genome.VINDICATOR, ModelLayers.VINDICATOR, TEX_VINDICATOR));
+        bake(Genome.EVOKER, () -> registerIllager(context, Genome.EVOKER, ModelLayers.EVOKER, TEX_EVOKER));
+        // The only illager that wears its hood
+        bake(Genome.ILLUSIONER, () -> registerPlayerSized(context, Genome.ILLUSIONER, ModelLayers.ILLUSIONER, TEX_ILLUSIONER));
         try {
             registerSaddles(context);
         } catch (Throwable t) {
@@ -685,15 +707,17 @@ public final class VanillaMobPartCache {
 
     /**
      * The clothes use the same model as the skin, so they have to be a little larger: at the same size it is up to
-     * chance which of the two shows.
+     * chance which of the two shows. Folded sleeves are stretched to arms like in {@link #registerRobed}.
      */
-    private static void putZombieVillagerClothes(EntityRendererProvider.Context ctx) {
+    private static void putClothes(Genome genome, Identifier tex, BiFunction<BodySlot, String, ModelPart> parts) {
         float s = 1.03f;
+        boolean folded = genome == Genome.VILLAGER;
         HUMANOID_PARTS.forEach((slot, name) -> {
             float x = slot == BodySlot.LEFT_ARM ? 1f : slot == BodySlot.RIGHT_ARM ? -1f : 0f;
             float y = slot == BodySlot.HEAD ? -5f : slot.isArm() ? 4f : 6f;
-            put(Genome.ZOMBIE_VILLAGER, slot, buildAnchored(bakeChild(ctx, ModelLayers.ZOMBIE_VILLAGER, name),
-                    TEX_ZOMBIE_VILLAGER_PLAINS, true, s, s, s, 0f, 0f, 0f, x, y, 0f, x, y, 0f));
+            boolean sleeve = folded && slot.isArm();
+            put(genome, slot, buildAnchored(parts.apply(slot, name), tex, true, s, sleeve ? 1.5f * s : s, s,
+                    0f, 0f, 0f, sleeve ? 6f * x : x, sleeve ? 2f : y, 0f, x, y, 0f));
         });
     }
 
@@ -1098,6 +1122,30 @@ public final class VanillaMobPartCache {
             ResolvedLimb built = buildManual(seg, TEX_ENDER_DRAGON, false, s, s, s, -8f, 0f, 0f, 0f, tailY[i], tailZ[i]);
             put(Genome.ENDER_DRAGON, BodySlot.TAIL, built != null ? built.withAnim(AnimKind.TAIL_CHAIN, i) : null);
         }
+    }
+
+    private static void registerIllager(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        HUMANOID_PARTS.forEach((slot, name) -> put(genome, slot, buildAnchored(hideChildren(bakeChild(ctx, layer, name), "hat"),
+                tex, true, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)));
+    }
+
+    /** Villagers and their like keep their arms folded in one part: its sleeves, half as long again, become the arms. */
+    private static void registerRobed(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        HUMANOID_PARTS.forEach((slot, name) -> {
+            ModelPart part = robedPart(ctx, layer, slot, name);
+            if (slot.isArm()) {
+                float side = slot == BodySlot.LEFT_ARM ? 1f : -1f;
+                put(genome, slot, buildAnchored(part, tex, true, 1f, 1.5f, 1f, 0f, 0f, 0f, 6f * side, -2f, 0f, side, -2f, 0f));
+            } else {
+                put(genome, slot, buildAnchored(part, tex, true, 1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f));
+            }
+        });
+    }
+
+    private static ModelPart robedPart(EntityRendererProvider.Context ctx, ModelLayerLocation layer, BodySlot slot, String name) {
+        return slot.isArm() ? keepCubeAt(bakeChild(ctx, layer, "arms"), slot == BodySlot.LEFT_ARM ? 1 : 0) : bakeChild(ctx, layer, name);
     }
 
     private static void poseDragonLeg(ModelPart root, String tipName, String footName, float tipXRot, float footXRot) {

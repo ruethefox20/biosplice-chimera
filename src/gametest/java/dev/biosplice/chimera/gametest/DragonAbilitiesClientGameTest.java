@@ -1,7 +1,7 @@
 package dev.biosplice.chimera.gametest;
 
 import dev.biosplice.chimera.ChimeraRegistries;
-import dev.biosplice.chimera.client.ClientHeadAbilities;
+import dev.biosplice.chimera.client.ClientAbilities;
 import dev.biosplice.chimera.graft.DragonWings;
 import dev.biosplice.chimera.graft.Genome;
 import dev.biosplice.chimera.graft.Trait;
@@ -120,7 +120,7 @@ public final class DragonAbilitiesClientGameTest implements FabricClientGameTest
             return !pigs.isEmpty() && pigs.get(0).isOnFire();
         });
         check(onFire, "Dragon Breath set the pig in the cone on fire");
-        long remaining = context.computeOnClient(mc -> ClientHeadAbilities.ticksRemaining(mc, Trait.DRAGON_BREATH));
+        long remaining = context.computeOnClient(mc -> ClientAbilities.ticksRemaining(mc, Trait.DRAGON_BREATH));
         check(remaining > 0, "breath cooldown synced to client (remaining=" + remaining + " ticks)");
         server.runCommand("kill @e[type=minecraft:pig]");
     }

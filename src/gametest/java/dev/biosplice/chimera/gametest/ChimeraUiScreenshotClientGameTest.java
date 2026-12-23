@@ -111,8 +111,8 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
             context.setScreen(() -> null);
             effectPreviews(context, server);
 
-            // Layout with all 10 categories, two of which have no genomes yet
-            Map<Genome, Genome.Category> borrowed = Map.of(Genome.GOAT, Genome.Category.HUMANOID, Genome.MULE, Genome.Category.CONSTRUCT);
+            // Layout with all 10 categories, one of which has no genomes yet
+            Map<Genome, Genome.Category> borrowed = Map.of(Genome.MULE, Genome.Category.CONSTRUCT);
             Map<Genome, Genome.Category> own = new EnumMap<>(Genome.class);
             borrowed.keySet().forEach(g -> own.put(g, g.category()));
             try {

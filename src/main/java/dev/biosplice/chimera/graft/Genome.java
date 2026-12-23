@@ -85,7 +85,16 @@ public enum Genome implements StringRepresentable {
     WITHER_SKELETON("wither_skeleton", "Wither Skeleton", "WSK", 0xFF6E6E78, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Wither Skeleton)"),
     SKELETON_HORSE("skeleton_horse", "Skeleton Horse", "SKH", 0xFFC9C9BE, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Skeleton Horse)"),
     ZOMBIE_HORSE("zombie_horse", "Zombie Horse", "ZMH", 0xFF5F9E63, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Zombie Horse)"),
-    CAMEL_HUSK("camel_husk", "Camel Husk", "CMH", 0xFFB99A62, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Camel Husk)");
+    CAMEL_HUSK("camel_husk", "Camel Husk", "CMH", 0xFFB99A62, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Camel Husk)"),
+
+    // Batch 4: villagers and illagers.
+    VILLAGER("villager", "Villager", "VIL", 0xFFB98A6A, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Villager)"),
+    WANDERING_TRADER("wandering_trader", "Wandering Trader", "WTR", 0xFF4A6FB5, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Wandering Trader)"),
+    WITCH("witch", "Witch", "WIT", 0xFF7B4FA0, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Witch)"),
+    PILLAGER("pillager", "Pillager", "PIL", 0xFF8C8F94, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Pillager)"),
+    VINDICATOR("vindicator", "Vindicator", "VIN", 0xFF7C9A9E, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Vindicator)"),
+    EVOKER("evoker", "Evoker", "EVO", 0xFFC9A94A, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Evoker)"),
+    ILLUSIONER("illusioner", "Illusioner", "ILL", 0xFF4F74C9, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Illusioner)");
 
     public enum Category {
         FLIER("Flier"),

@@ -14,7 +14,7 @@
 While BioSplice focuses on full-body creature transformations via its Transformation Pod, BioSplice Chimera lets players take any supported BioSplice **DNA Vial** (`biosplice:dna_vial`) to a **Chimera Station** and splice individual creature traits onto **7 independent body slots** — replacing those specific limbs with scaled, textured parts extracted directly from Minecraft's real vanilla mob models. A player can simultaneously wear, for example, **Wolf Head + Cow Torso + Enderman Left Arm + Ender Dragon Right Arm & Legs + Axolotl Tail**, receiving the combined stat modifiers and mismatched visual anatomy of every active graft.
 
 On top of standard grafting, the mod includes:
-- **54 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
+- **61 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
 - **Chimera Field Manual** (`biosplice_chimera:chimera_manual`) — an in-game visual reference book styled after BioSplice's Lab Manual. Each genome card shows your discovery status (ACTIVE in which slots, spliced before, or dimmed "not yet spliced"), with spliced counts per category and overall. Slot effects sit in an aligned, striped column with your active slots highlighted. Long effects wrap onto a second line, cards grow with their text, and each page holds as many cards as fit. The mouse wheel, arrow keys and Page Up/Down turn pages. Discovery comes from `spliced_history` in the player's Chimera state: every genome ever grafted, including the Ender Dragon. It's backfilled from current grafts and absorbed history for saves created before it existed.
 - **Dark Ooze** — a rare, secret-tier curse mechanic with permanent corruption, passive graft overwrites, an absorbed-form Walkers morph menu (`J`), multi-stage engulfing transformation animations, and a Creative-only purge serum.
 
@@ -49,7 +49,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 | ID / Key | Description |
 |---|---|
 | `biosplice_chimera:chimera_station` | Crafting & grafting station block (2-row 7-slot UI). |
-| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 54 genomes by category. |
+| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 61 genomes by category. |
 | `biosplice_chimera:dragon_egg_vial` | Decaying Ender Dragon DNA vial (swabbed from a placed Dragon Egg). |
 | `biosplice_chimera:dragon_breath_vial` | Permanent 100%-potency Ender Dragon DNA vial (`minecraft:dragon_breath + biosplice:empty_vial`). |
 | `biosplice_chimera:dark_ooze_vial` | Secret curse vial (`slime_ball + soul_sand + nether_star`, stacks to 16). |
@@ -59,7 +59,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 
 ---
 
-## 3. Complete Catalog of All 54 Genomes
+## 3. Complete Catalog of All 61 Genomes
 
 The original 32 genomes only have benefits. Genomes added since (Mule, Trader Llama, Ocelot, Sheep, Mooshroom, Goat, Cave Spider, Glow Squid and all of Undead) have a benefit **and** a drawback in every slot, written as "benefit / drawback". A "-" means the mob has no such body part, so Station and Graft Needle don't offer that slot.
 
@@ -150,6 +150,17 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Zombie Horse** | `biosplice:bio_swab` | Undead ignore you / burns in sunlight without a helmet | +2.5 hearts, Saddle slot / Instant Health harms you, Harming heals | +0.3 knockback / -4% atk speed | +12% jump power / -2% speed | +15% KB resist / -3% speed | Head/Torso/Arms/Legs: Replace; Tail: Additive (tail) |
 | **Camel Husk** | `biosplice:bio_swab` | +0.6 step height / -5% speed | +2 hearts, Saddle slot / Instant Health harms you, Harming heals | +0.3 knockback / -4% atk speed | +0.3 step height / -2% speed | +3 safe fall / -3% speed | Head/Torso/Arms/Legs: Replace; Tail: Additive (tail) |
 
+### Humanoid (7 Genomes)
+| Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
+|---|---|---|---|---|---|---|---|
+| **Villager** | `biosplice:bio_swab` | Villagers charge a fifth less / Illagers and zombies notice you from farther | +1 heart / -4% melee dmg | +8% break speed / -0.4 melee dmg | +3% speed / -5% KB resist | - | Head/Torso/Arms/Legs: Replace (arms cut from the folded sleeves), in plains clothes |
+| **Wandering Trader** | `biosplice:bio_swab` | Invisible while sneaking at night / -1 heart | Llamas ignore you / -1 heart | +0.35 attack reach / -0.4 melee dmg | +5% speed / -5% KB resist | - | Head/Torso/Arms/Legs: Replace (arms cut from the folded sleeves) |
+| **Witch** | `biosplice:bio_swab` | -50% magic dmg taken / -5% atk speed | Short regeneration when hurt / -1.5 hearts | Potion Throw / -0.4 melee dmg | +3% speed / -0.5 safe fall | - | Head/Torso/Arms/Legs: Replace (arms cut from the folded sleeves), with the hat |
+| **Pillager** | `biosplice:bio_swab` | Raiders ignore you / Iron Golems attack you | +1.5 hearts / Villagers refuse to trade with you | +15% arrow dmg / -4% atk speed | +4% speed / -0.5 safe fall | - | Head/Torso/Arms/Legs: Replace |
+| **Vindicator** | `biosplice:bio_swab` | +1.5 melee dmg / Iron Golems attack you | +1.5 hearts / Villagers refuse to trade with you | +1.5 melee dmg / -6% break speed | +5% speed / -5% KB resist | - | Head/Torso/Arms/Legs: Replace |
+| **Evoker** | `biosplice:bio_swab` | Fang Attack / -1.5 hearts | -30% magic dmg taken / Villagers refuse to trade with you | +0.5 attack reach / -0.45 melee dmg | +3% speed / -5% KB resist | - | Head/Torso/Arms/Legs: Replace |
+| **Illusioner** | `biosplice:bio_swab` | Vanish / -1.5 hearts | Blinds attackers when hurt / -1 heart | +15% arrow dmg / -0.4 melee dmg | +5% speed / -0.5 heart | - | Head/Torso/Arms/Legs: Replace, with the hood |
+
 ### Special (2 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
@@ -226,7 +237,7 @@ Because BioSplice has no native Ender Dragon DNA support and the Dragon Egg is a
 All of these are decided on the server and work the same in multiplayer. None of them acts while you are morphed.
 
 - **Goat Charge (Goat Head, key `B`):** a short dash of about 5 blocks where you look. The first creature in the way takes 4 damage and is thrown back. You need solid ground under your feet. 5 s cooldown, shown on the HUD. Other players are only hit where PvP is allowed.
-- **Head Ability key (`B`):** Dragon Breath and Goat Charge share it; the Head graft you wear decides which one it is. The client sends an empty request and the server checks graft, footing and cooldown.
+- **Graft Ability key (`B`):** uses the active ability of your grafts, such as Dragon Breath or Goat Charge. With several, sneak and press it to pick the next one; the HUD shows a bar for each and marks the one picked. The client only names the ability it wants; the server checks graft, morph and cooldown.
 - **Poison on hit (Cave Spider Arms):** your melee hits poison the target for 3 s per grafted arm. Arrows, thorns and the Goat Charge don't. Undead and spiders are immune, as always.
 - **Wall climb (both Cave Spider Legs):** push against a wall to climb it at ladder speed. Falling after letting go hurts as usual. As with ladders, the climbing player's own client moves them; the server applies the same rule and also checks that there is a wall.
 - **Ink burst (Glow Squid Torso):** whoever hurts you from within 6 blocks gets 3 s of Slowness II and Blindness. 10 s cooldown. Blindness only affects players; mobs are just slowed.
@@ -248,6 +259,17 @@ All of these are decided on the server and work the same in multiplayer. None of
 - **Water and rain hurt you (Parched Torso, drawback):** half a heart per second.
 - **Piglins attack you (Wither Skeleton Head, drawback):** adult Piglins within 16 blocks that see you get angry, whatever armor you wear.
 - **Speed on snow or sand (Stray and Parched Legs):** goes by the block under you and lasts through a jump.
+- **Potion Throw (Witch Arm):** throws a splash potion of harming, poison, slowness or weakness, picked at random. 5 s cooldown, shared by both arms.
+- **Fang Attack (Evoker Head):** a line of 8 fangs along the ground in front of you, 10 blocks long. They spare you, and other players while PvP is off. 6 s cooldown.
+- **Vanish (Illusioner Head):** 6 s of invisibility. Mobs within 24 blocks that were after you lose track of you for 3 s, except the Warden and the Wither. 30 s cooldown.
+- **Better trades (Villager Head):** Villagers charge a fifth less, never below one item. Other players are not affected.
+- **Villagers refuse to trade (Pillager, Vindicator and Evoker Torso, drawback):** they shake their head instead. Wandering Traders still trade.
+- **Iron Golems attack you (Pillager and Vindicator Head, drawback):** those within 16 blocks that see you, but not golems that a player built.
+- **Illagers and zombies notice you from farther (Villager Head, drawback):** 1.5 times their usual range, like the Glow Squid Head does for all hostile mobs.
+- **Raiders and llamas ignore you (Pillager Head, Wandering Trader Torso):** same rules as the undead truce; hitting one ends it for 30 s.
+- **Invisible while sneaking at night (Wandering Trader Head):** ends half a second to a second after you stand up.
+- **Magic damage taken (Witch Head, Evoker Torso):** covers what Witches resist, for example potions of harming, Evoker fangs and Guardian beams.
+- **Regeneration or blindness when hurt (Witch Torso, Illusioner Torso):** 5 s of Regeneration for you, or 4 s of Blindness for an attacker within 6 blocks. A blinded mob loses track of you for as long. 10 s cooldown.
 
 ---
 

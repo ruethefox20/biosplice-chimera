@@ -36,6 +36,7 @@ import static dev.biosplice.chimera.graft.Stat.SNOW_SPEED;
 import static dev.biosplice.chimera.graft.Stat.SAND_SPEED;
 import static dev.biosplice.chimera.graft.Stat.PROJECTILE_DAMAGE;
 import static dev.biosplice.chimera.graft.Stat.ARROW_DAMAGE;
+import static dev.biosplice.chimera.graft.Stat.MAGIC_DAMAGE;
 import static dev.biosplice.chimera.graft.Trait.COLD_IMMUNITY;
 import static dev.biosplice.chimera.graft.Trait.CONSPICUOUS;
 import static dev.biosplice.chimera.graft.Trait.DRAGON_BREATH;
@@ -66,6 +67,18 @@ import static dev.biosplice.chimera.graft.Trait.WITHER_IMMUNITY;
 import static dev.biosplice.chimera.graft.Trait.SPORE_BURST;
 import static dev.biosplice.chimera.graft.Trait.PIGLIN_HOSTILITY;
 import static dev.biosplice.chimera.graft.Trait.WATER_HURTS;
+import static dev.biosplice.chimera.graft.Trait.POTION_THROW;
+import static dev.biosplice.chimera.graft.Trait.FANG_ATTACK;
+import static dev.biosplice.chimera.graft.Trait.VANISH;
+import static dev.biosplice.chimera.graft.Trait.BETTER_TRADES;
+import static dev.biosplice.chimera.graft.Trait.VILLAGE_ENEMIES_HUNT;
+import static dev.biosplice.chimera.graft.Trait.NIGHT_CLOAK;
+import static dev.biosplice.chimera.graft.Trait.LLAMA_TRUCE;
+import static dev.biosplice.chimera.graft.Trait.HURT_REGENERATION;
+import static dev.biosplice.chimera.graft.Trait.RAIDER_TRUCE;
+import static dev.biosplice.chimera.graft.Trait.GOLEM_HOSTILITY;
+import static dev.biosplice.chimera.graft.Trait.NO_TRADES;
+import static dev.biosplice.chimera.graft.Trait.BLINDING_BURST;
 
 /**
  * The effect table: what every genome does, one entry each. Arm and leg values are per limb.
@@ -422,6 +435,43 @@ public final class GenomeDefinitions {
                 .row(ARM, ATTACK_KB.of(0.3), ATTACK_SPEED.of(-0.04))
                 .row(LEG, STEP_HEIGHT.of(0.3), MOVE_SPEED.of(-0.02))
                 .row(TAIL, SAFE_FALL.of(3.0), MOVE_SPEED.of(-0.03)));
+
+        // --- Batch 4: villagers and illagers ---
+        define(Genome.VILLAGER, GenomeDefinition.builder(0xFF6B4A38)
+                .row(HEAD, BETTER_TRADES, VILLAGE_ENEMIES_HUNT)
+                .row(TORSO, MAX_HEALTH.of(2.0), ATTACK_DAMAGE_PERCENT.of(-0.04))
+                .row(ARM, MINE_SPEED.of(0.08), ATTACK_DAMAGE.of(-0.4))
+                .row(LEG, MOVE_SPEED.of(0.03), KB_RESIST.of(-0.05)));
+        define(Genome.WANDERING_TRADER, GenomeDefinition.builder(0xFF2C447A)
+                .row(HEAD, NIGHT_CLOAK, MAX_HEALTH.of(-2.0))
+                .row(TORSO, LLAMA_TRUCE, MAX_HEALTH.of(-2.0))
+                .row(ARM, REACH.of(0.35), ATTACK_DAMAGE.of(-0.4))
+                .row(LEG, MOVE_SPEED.of(0.05), KB_RESIST.of(-0.05)));
+        define(Genome.WITCH, GenomeDefinition.builder(0xFF3E2A55)
+                .row(HEAD, MAGIC_DAMAGE.of(-0.5), ATTACK_SPEED.of(-0.05))
+                .row(TORSO, HURT_REGENERATION, MAX_HEALTH.of(-3.0))
+                .row(ARM, POTION_THROW, ATTACK_DAMAGE.of(-0.4))
+                .row(LEG, MOVE_SPEED.of(0.03), SAFE_FALL.of(-0.5)));
+        define(Genome.PILLAGER, GenomeDefinition.builder(0xFF4A3B34)
+                .row(HEAD, RAIDER_TRUCE, GOLEM_HOSTILITY)
+                .row(TORSO, MAX_HEALTH.of(3.0), NO_TRADES)
+                .row(ARM, ARROW_DAMAGE.of(0.15), ATTACK_SPEED.of(-0.04))
+                .row(LEG, MOVE_SPEED.of(0.04), SAFE_FALL.of(-0.5)));
+        define(Genome.VINDICATOR, GenomeDefinition.builder(0xFF3D4F52)
+                .row(HEAD, ATTACK_DAMAGE.of(1.5), GOLEM_HOSTILITY)
+                .row(TORSO, MAX_HEALTH.of(3.0), NO_TRADES)
+                .row(ARM, ATTACK_DAMAGE.of(1.5), MINE_SPEED.of(-0.06))
+                .row(LEG, MOVE_SPEED.of(0.05), KB_RESIST.of(-0.05)));
+        define(Genome.EVOKER, GenomeDefinition.builder(0xFF3A3A40)
+                .row(HEAD, FANG_ATTACK, MAX_HEALTH.of(-3.0))
+                .row(TORSO, MAGIC_DAMAGE.of(-0.3), NO_TRADES)
+                .row(ARM, REACH.of(0.5), ATTACK_DAMAGE.of(-0.45))
+                .row(LEG, MOVE_SPEED.of(0.03), KB_RESIST.of(-0.05)));
+        define(Genome.ILLUSIONER, GenomeDefinition.builder(0xFF26396E)
+                .row(HEAD, VANISH, MAX_HEALTH.of(-3.0))
+                .row(TORSO, BLINDING_BURST, MAX_HEALTH.of(-2.0))
+                .row(ARM, ARROW_DAMAGE.of(0.15), ATTACK_DAMAGE.of(-0.4))
+                .row(LEG, MOVE_SPEED.of(0.05), MAX_HEALTH.of(-1.0)));
 
         for (Genome genome : Genome.values()) {
             if (!BY_GENOME.containsKey(genome)) {
