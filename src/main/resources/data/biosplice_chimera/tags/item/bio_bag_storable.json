@@ -1,0 +1,14 @@
+{
+  "values": [
+    "biosplice:dna_vial",
+    "biosplice:spliced_dna_vial",
+    "biosplice:empty_vial",
+    "biosplice:dirty_vial",
+    "biosplice:wasted_vial",
+    "biosplice_chimera:dragon_egg_vial",
+    "biosplice_chimera:dragon_breath_vial",
+    "biosplice_chimera:dark_ooze_vial",
+    "biosplice_chimera:white_ooze_vial",
+    "biosplice_chimera:filled_graft_needle"
+  ]
+}

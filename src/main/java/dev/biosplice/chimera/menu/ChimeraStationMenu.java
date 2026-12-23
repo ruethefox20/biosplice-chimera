@@ -5,6 +5,7 @@ import dev.biosplice.chimera.compat.ChimeraGuard;
 import dev.biosplice.chimera.graft.ChimeraEffectHandler;
 import dev.biosplice.chimera.graft.ChimeraEffects;
 import dev.biosplice.chimera.graft.Genome;
+import dev.biosplice.chimera.graft.GraftService;
 import dev.biosplice.chimera.item.DarkOozeVialItem;
 import dev.biosplice.chimera.item.DragonVialItem;
 import dev.biosplice.chimera.state.BodySlot;
@@ -197,23 +198,10 @@ public final class ChimeraStationMenu extends AbstractContainerMenu {
 
         // Ender Dragon Vial (dragon_egg_vial with decaying potency OR stabilized dragon_breath_vial)
         if (isDragonVial(vialStack)) {
-            long gameTime = player.level().getGameTime();
-            int potency = DragonVialItem.computePotency(vialStack, gameTime);
+            int potency = DragonVialItem.computePotency(vialStack, player.level().getGameTime());
             this.inputContainer.setItem(SLOT_VIAL, new ItemStack(BioSpliceRegistries.DIRTY_VIAL));
             this.broadcastChanges();
-
-            ChimeraState current = ChimeraRegistries.getState(player);
-            boolean replaced = current.has(slot);
-            ChimeraState updated = current.withGraft(slot, new GraftEntry(Genome.ENDER_DRAGON, gameTime, potency));
-            player.setAttached(ChimeraRegistries.CHIMERA_STATE, updated);
-            ChimeraEffectHandler.validateEquipmentForTorso(player, updated);
-            ChimeraEffectHandler.reconcilePlayerState(player, false);
-
-            player.sendOverlayMessage(
-                    Component.literal((replaced ? "Re-grafted " : "Grafted ") + "Ender Dragon ("
-                                    + potency + "% potency) into " + slot.displayName() + "!")
-                            .withStyle(ChatFormatting.LIGHT_PURPLE)
-            );
+            GraftService.applyGraft(player, slot, Genome.ENDER_DRAGON, potency);
             return;
         }
 
@@ -252,19 +240,7 @@ public final class ChimeraStationMenu extends AbstractContainerMenu {
         // Turn the used BioSplice DNA Vial into a BioSplice Dirty Bio-Vial (consistent with BioSplice machines)
         this.inputContainer.setItem(SLOT_VIAL, new ItemStack(BioSpliceRegistries.DIRTY_VIAL));
         this.broadcastChanges();
-
-        ChimeraState current = ChimeraRegistries.getState(player);
-        boolean replaced = current.has(slot);
-        ChimeraState updated = current.withGraft(slot, new GraftEntry(genome, player.level().getGameTime()));
-        player.setAttached(ChimeraRegistries.CHIMERA_STATE, updated);
-        ChimeraEffectHandler.validateEquipmentForTorso(player, updated);
-        ChimeraEffectHandler.reconcilePlayerState(player, false);
-
-        player.sendOverlayMessage(
-                Component.literal((replaced ? "Re-grafted " : "Grafted ") + genome.displayName() + " into "
-                                + slot.displayName() + ": " + ChimeraEffects.describe(slot, genome))
-                        .withStyle(ChatFormatting.AQUA)
-        );
+        GraftService.applyGraft(player, slot, genome, GraftEntry.MAX_POTENCY);
     }
 
     /**

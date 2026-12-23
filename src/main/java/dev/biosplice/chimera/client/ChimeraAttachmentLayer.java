@@ -80,7 +80,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
                 ClientOozeTransition.sample(player.getId(), chimeraState.dominantCorruption(), dominantVariant);
         int visualCorruption = transition.visualCorruption();
         OozeVariant visualVariant = transition.variant();
-        if (chimeraState.isEmpty() && visualCorruption <= 0) {
+        if (chimeraState.isEmpty() && visualCorruption <= 0 && ClientNeedleInjection.sample(player.getId()) == null) {
             return;
         }
 
@@ -159,6 +159,28 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             submitOozeTargetAnatomy(poseStack, collector, model, transition.targetGenome(),
                     transition.anatomyScale(), visualVariant, packedLight);
         }
+
+        // 4. Graft Needle injection pulse: genome-coloured glow on the injected limb, rippling into the torso
+        ClientNeedleInjection.Sample injection = ClientNeedleInjection.sample(player.getId());
+        if (injection != null) {
+            RenderType glow = RenderTypes.entityTranslucent(WHITE_TEXTURE);
+            ModelPart limb = partForSlot(model, injection.slot());
+            submitOozeWavePart(poseStack, collector, glow, limb, injection.slotGlow(), 0, injection.rgb(), packedLight);
+            if (limb != model.body) {
+                submitOozeWavePart(poseStack, collector, glow, model.body, injection.torsoGlow(), 0, injection.rgb(), packedLight);
+            }
+        }
+    }
+
+    private static ModelPart partForSlot(PlayerModel model, BodySlot slot) {
+        return switch (slot) {
+            case HEAD -> model.head;
+            case LEFT_ARM -> model.leftArm;
+            case RIGHT_ARM -> model.rightArm;
+            case LEFT_LEG -> model.leftLeg;
+            case RIGHT_LEG -> model.rightLeg;
+            case TORSO, TAIL -> model.body;
+        };
     }
 
     private static void submitOozeTargetAnatomy(

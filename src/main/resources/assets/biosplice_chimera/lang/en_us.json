@@ -9,5 +9,11 @@
   "item.biosplice_chimera.dragon_egg_vial": "Dragon Egg DNA Vial",
   "item.biosplice_chimera.dragon_breath_vial": "Stabilized Dragon Breath Vial",
   "key.biosplice_chimera.ooze_morph": "Dark Ooze: Absorbed Forms Menu",
-  "key.biosplice_chimera.dragon_breath": "Dragon Breath"
+  "key.biosplice_chimera.dragon_breath": "Dragon Breath",
+  "item.biosplice_chimera.graft_needle": "Graft Needle",
+  "item.biosplice_chimera.filled_graft_needle": "Loaded Graft Needle",
+  "item.biosplice_chimera.filled_graft_needle.genome": "Graft Needle (%s)",
+  "item.biosplice_chimera.bio_bag": "Portable Bio Bag",
+  "container.biosplice_chimera.bio_bag": "Portable Bio Bag",
+  "screen.biosplice_chimera.graft_needle": "Graft Needle"
 }

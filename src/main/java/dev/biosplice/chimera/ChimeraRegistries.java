@@ -19,6 +19,16 @@ import dev.biosplice.chimera.network.ChimeraOozeMorphPayload;
 import dev.biosplice.chimera.network.ChimeraOozeTransitionPayload;
 import dev.biosplice.chimera.network.ChimeraPurgePayload;
 import dev.biosplice.chimera.network.ChimeraUnequipPayload;
+import dev.biosplice.chimera.network.ChimeraNeedleInjectPayload;
+import dev.biosplice.chimera.network.ChimeraInjectionFxPayload;
+import dev.biosplice.chimera.graft.Genome;
+import dev.biosplice.chimera.graft.NeedleInjection;
+import dev.biosplice.chimera.item.BioBagItem;
+import dev.biosplice.chimera.item.FilledGraftNeedleItem;
+import dev.biosplice.chimera.item.GraftNeedleItem;
+import dev.biosplice.chimera.menu.BioBagMenu;
+import dev.biosplice.chimera.recipe.NeedleFillRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import dev.biosplice.chimera.state.ChimeraState;
 import dev.biosplice.chimera.state.OozeVariant;
 import dev.biosplice.dna.DnaVialComponent;
@@ -155,10 +165,69 @@ public final class ChimeraRegistries {
                     .craftRemainder(BioSpliceRegistries.DIRTY_VIAL), false)
     );
 
+    /** Genome loaded into a {@code filled_graft_needle}. */
+    public static final DataComponentType<Genome> NEEDLE_GENOME = Registry.register(
+            BuiltInRegistries.DATA_COMPONENT_TYPE,
+            id("needle_genome"),
+            DataComponentType.<Genome>builder()
+                    .persistent(Genome.CODEC)
+                    .networkSynchronized(Genome.STREAM_CODEC)
+                    .build()
+    );
+
+    /** Remaining coolant ticks in a Portable Bio Bag. */
+    public static final DataComponentType<Integer> BIO_BAG_COOLANT = Registry.register(
+            BuiltInRegistries.DATA_COMPONENT_TYPE,
+            id("bio_bag_coolant"),
+            DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build()
+    );
+
+    public static final ResourceKey<Item> GRAFT_NEEDLE_KEY =
+            ResourceKey.create(Registries.ITEM, id("graft_needle"));
+
+    public static final Item GRAFT_NEEDLE = Registry.register(
+            BuiltInRegistries.ITEM,
+            GRAFT_NEEDLE_KEY,
+            new GraftNeedleItem(new Item.Properties().setId(GRAFT_NEEDLE_KEY).stacksTo(16))
+    );
+
+    public static final ResourceKey<Item> FILLED_GRAFT_NEEDLE_KEY =
+            ResourceKey.create(Registries.ITEM, id("filled_graft_needle"));
+
+    public static final Item FILLED_GRAFT_NEEDLE = Registry.register(
+            BuiltInRegistries.ITEM,
+            FILLED_GRAFT_NEEDLE_KEY,
+            new FilledGraftNeedleItem(new Item.Properties().setId(FILLED_GRAFT_NEEDLE_KEY).stacksTo(1))
+    );
+
+    public static final ResourceKey<Item> BIO_BAG_KEY =
+            ResourceKey.create(Registries.ITEM, id("bio_bag"));
+
+    public static final Item BIO_BAG = Registry.register(
+            BuiltInRegistries.ITEM,
+            BIO_BAG_KEY,
+            new BioBagItem(new Item.Properties().setId(BIO_BAG_KEY).stacksTo(1))
+    );
+
+    public static final RecipeSerializer<NeedleFillRecipe> NEEDLE_FILL_SERIALIZER = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            id("needle_fill"),
+            NeedleFillRecipe.SERIALIZER
+    );
+
     public static final MenuType<ChimeraStationMenu> CHIMERA_STATION_MENU = Registry.register(
             BuiltInRegistries.MENU,
             id("chimera_station"),
             new MenuType<>(ChimeraStationMenu::new, FeatureFlags.VANILLA_SET)
+    );
+
+    public static final MenuType<BioBagMenu> BIO_BAG_MENU = Registry.register(
+            BuiltInRegistries.MENU,
+            id("bio_bag"),
+            new MenuType<>(BioBagMenu::new, FeatureFlags.VANILLA_SET)
     );
 
     /**
@@ -285,6 +354,13 @@ public final class ChimeraRegistries {
         PayloadTypeRegistry.serverboundPlay().register(DragonBreathPayload.TYPE, DragonBreathPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ChimeraOozeTransitionPayload.TYPE, ChimeraOozeTransitionPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(DragonBreathCooldownPayload.TYPE, DragonBreathCooldownPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ChimeraNeedleInjectPayload.TYPE, ChimeraNeedleInjectPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ChimeraInjectionFxPayload.TYPE, ChimeraInjectionFxPayload.STREAM_CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(ChimeraNeedleInjectPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
+            context.server().execute(() -> NeedleInjection.handle(player, payload.hand(), payload.slot()));
+        });
 
         ServerPlayNetworking.registerGlobalReceiver(ChimeraGraftPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
@@ -340,6 +416,8 @@ public final class ChimeraRegistries {
             output.accept(DARK_OOZE_VIAL);
             output.accept(WHITE_OOZE_VIAL);
             output.accept(DARK_OOZE_CLEANSER);
+            output.accept(GRAFT_NEEDLE);
+            output.accept(BIO_BAG);
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
                 .register(output -> output.accept(CHIMERA_STATION_ITEM));

@@ -3,6 +3,8 @@ package dev.biosplice.chimera.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.biosplice.chimera.ChimeraRegistries;
 import dev.biosplice.chimera.item.ChimeraManualItem;
+import dev.biosplice.chimera.item.FilledGraftNeedleItem;
+import dev.biosplice.chimera.network.ChimeraInjectionFxPayload;
 import dev.biosplice.chimera.network.ChimeraOozeTransitionPayload;
 import dev.biosplice.chimera.network.ChimeraUnequipPayload;
 import dev.biosplice.chimera.network.DragonBreathCooldownPayload;
@@ -32,7 +34,9 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MenuScreens.register(ChimeraRegistries.CHIMERA_STATION_MENU, ChimeraStationScreen::new);
+        MenuScreens.register(ChimeraRegistries.BIO_BAG_MENU, BioBagScreen::new);
         ChimeraManualItem.clientOpener = () -> Minecraft.getInstance().setScreenAndShow(new ChimeraManualScreen());
+        FilledGraftNeedleItem.clientOpener = hand -> Minecraft.getInstance().setScreenAndShow(new ChimeraNeedleScreen(hand));
         HudElementRegistry.addLast(ChimeraRegistries.id("chimera_hud"), new ChimeraHudOverlay());
 
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, helper, context) -> {
@@ -57,8 +61,13 @@ public final class BioSpliceChimeraClient implements ClientModInitializer {
                 context.client().execute(() -> ClientDragonAbilities.onCooldownSync(
                         payload.readyAtGameTime(), payload.totalTicks())));
 
+        ClientPlayNetworking.registerGlobalReceiver(ChimeraInjectionFxPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> ClientNeedleInjection.start(
+                        payload.entityId(), payload.slot(), payload.genome(), payload.durationTicks())));
+
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientOozeTransition.clear();
+            ClientNeedleInjection.clear();
             ClientDragonAbilities.reset();
         });
 
