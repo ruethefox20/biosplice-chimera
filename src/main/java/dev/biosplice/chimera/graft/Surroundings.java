@@ -4,13 +4,19 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.CaveVines;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -24,6 +30,9 @@ public final class Surroundings {
     private static final int EFFECT_TICKS = 45;
     private static final int BLOCK_RADIUS = 5;
     public static final int DRY_OUT_TICKS = 1200;
+    public static final int POLLINATE_INTERVAL_TICKS = 100;
+    private static final int POLLINATE_RADIUS = 4;
+    private static final int POLLINATE_TRIES = 12;
 
     /** Ticks since the player was last wet. */
     private static final Map<UUID, Integer> DRY = new HashMap<>();
@@ -44,6 +53,9 @@ public final class Surroundings {
         if (traits.contains(Trait.CORAL_GRACE) && player.isInWater()
                 && isNear(player, s -> s.is(BlockTags.CORALS) || s.is(BlockTags.WALL_CORALS) || s.is(BlockTags.CORAL_BLOCKS))) {
             give(player, MobEffects.DOLPHINS_GRACE);
+        }
+        if (tick % POLLINATE_INTERVAL_TICKS == 0 && traits.contains(Trait.POLLINATE)) {
+            pollinate(player);
         }
         if (traits.contains(Trait.SOUL_FIRE_FEAR) && isNear(player, s -> s.is(BlockTags.PIGLIN_REPELLENTS))
                 || traits.contains(Trait.WARPED_FEAR) && isNear(player, s -> s.is(BlockTags.HOGLIN_REPELLENTS))
@@ -79,5 +91,28 @@ public final class Surroundings {
     private static boolean isCold(ServerPlayer player) {
         BlockPos pos = player.blockPosition();
         return player.isInPowderSnow || player.level().getBiome(pos).value().coldEnoughToSnow(pos, player.level().getSeaLevel());
+    }
+
+    /** One crop nearby grows by one stage, as when a bee with nectar flies over it. */
+    private static void pollinate(ServerPlayer player) {
+        ServerLevel level = player.level();
+        for (int i = 0; i < POLLINATE_TRIES; i++) {
+            BlockPos pos = player.blockPosition().offset(
+                    player.getRandom().nextIntBetweenInclusive(-POLLINATE_RADIUS, POLLINATE_RADIUS),
+                    player.getRandom().nextIntBetweenInclusive(-1, 1),
+                    player.getRandom().nextIntBetweenInclusive(-POLLINATE_RADIUS, POLLINATE_RADIUS));
+            BlockState state = level.getBlockState(pos);
+            if (!state.is(BlockTags.BEE_GROWABLES) || state.getBlock() instanceof CaveVines) {
+                continue; // the age of cave vines is about length, not ripeness
+            }
+            for (Property<?> property : state.getProperties()) {
+                if (property instanceof IntegerProperty age && age.getName().equals("age")
+                        && state.getValue(age) < Collections.max(age.getPossibleValues())) {
+                    level.setBlockAndUpdate(pos, state.setValue(age, state.getValue(age) + 1));
+                    level.levelEvent(LevelEvent.PARTICLES_BEE_GROWTH, pos, 0);
+                    return;
+                }
+            }
+        }
     }
 }

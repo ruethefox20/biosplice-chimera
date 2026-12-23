@@ -1,6 +1,6 @@
 # Genome expansion plan
 
-Status: **approved, including all four recommendations in section 8**. Batches 0 to 6 are done.
+Status: **approved, including all four recommendations in section 8**. Batches 0 to 7 are done.
 
 Sources: the entity registry, default attributes and baked model layers were dumped from the Minecraft 26.3 jar this
 project builds against. BioSplice behaviour was read from `deps/compile/biosplice-0.1.0+26.3.jar`.
@@ -219,6 +219,11 @@ Changed while building:
 | Breeze | Projectile deflection chance / -1 heart | Wind burst, active / -1.5 hearts | - | +0.08 jump, +2 safe fall / -8% knockback resist | - | A, N3, N7, N9 | L |
 | Ghast | Fireball, active / -2 hearts | Fire resistance / +30% projectile dmg taken | +0.5 reach / -0.5 dmg | -12% gravity / -3% speed | -20% gravity / -5% knockback resist | A, E, N3, N7 | L |
 | Happy Ghast | +1 reach / -5% attack speed | Slow Falling while sneaking / -6% speed | +0.5 reach / -0.5 dmg | -12% gravity / -3% speed | -20% gravity / -4% speed | A, E | M |
+
+Changed while building:
+
+- Ghast and Happy Ghast Arms lose 0.45 damage instead of 0.5, for the bare-handed damage rule from Batch 3.
+- The Breeze Torso keeps the player's own body visible: the mob has only three circling rods there.
 
 ### Batch 8: constructs and cubes (6)
 

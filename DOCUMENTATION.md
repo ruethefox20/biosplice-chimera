@@ -14,7 +14,7 @@
 While BioSplice focuses on full-body creature transformations via its Transformation Pod, BioSplice Chimera lets players take any supported BioSplice **DNA Vial** (`biosplice:dna_vial`) to a **Chimera Station** and splice individual creature traits onto **7 independent body slots** — replacing those specific limbs with scaled, textured parts extracted directly from Minecraft's real vanilla mob models. A player can simultaneously wear, for example, **Wolf Head + Cow Torso + Enderman Left Arm + Ender Dragon Right Arm & Legs + Axolotl Tail**, receiving the combined stat modifiers and mismatched visual anatomy of every active graft.
 
 On top of standard grafting, the mod includes:
-- **74 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
+- **79 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
 - **Chimera Field Manual** (`biosplice_chimera:chimera_manual`) — an in-game visual reference book styled after BioSplice's Lab Manual. Each genome card shows your discovery status (ACTIVE in which slots, spliced before, or dimmed "not yet spliced"), with spliced counts per category and overall. Slot effects sit in an aligned, striped column with your active slots highlighted. Long effects wrap onto a second line, cards grow with their text, and each page holds as many cards as fit. The mouse wheel, arrow keys and Page Up/Down turn pages. Discovery comes from `spliced_history` in the player's Chimera state: every genome ever grafted, including the Ender Dragon. It's backfilled from current grafts and absorbed history for saves created before it existed.
 - **Dark Ooze** — a rare, secret-tier curse mechanic with permanent corruption, passive graft overwrites, an absorbed-form Walkers morph menu (`J`), multi-stage engulfing transformation animations, and a Creative-only purge serum.
 
@@ -49,7 +49,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 | ID / Key | Description |
 |---|---|
 | `biosplice_chimera:chimera_station` | Crafting & grafting station block (2-row 7-slot UI). |
-| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 74 genomes by category. |
+| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 79 genomes by category. |
 | `biosplice_chimera:dragon_egg_vial` | Decaying Ender Dragon DNA vial (swabbed from a placed Dragon Egg). |
 | `biosplice_chimera:dragon_breath_vial` | Permanent 100%-potency Ender Dragon DNA vial (`minecraft:dragon_breath + biosplice:empty_vial`). |
 | `biosplice_chimera:dark_ooze_vial` | Secret curse vial (`slime_ball + soul_sand + nether_star`, stacks to 16). |
@@ -59,7 +59,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 
 ---
 
-## 3. Complete Catalog of All 74 Genomes
+## 3. Complete Catalog of All 79 Genomes
 
 The original 32 genomes only have benefits. Genomes added since (Mule, Trader Llama, Ocelot, Sheep, Mooshroom, Goat, Cave Spider, Glow Squid and all of Undead) have a benefit **and** a drawback in every slot, written as "benefit / drawback". A "-" means the mob has no such body part, so Station and Graft Needle don't offer that slot.
 
@@ -68,7 +68,7 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 - **Additive (Mob Part):** Keeps the vanilla player limb visible and attaches the real vanilla mob `ModelPart` (used for 0px-thick 2D planes like Axolotl/Bat fins & wings, tiny limbs like Parrot talons, or limbless mobs like Guardian spikes & Blaze rods).
 - **Additive (Geo):** Keeps the vanilla player limb visible and renders a lightweight geometric fallback from `ChimeraAttachmentGeometry` (used for mobs with no vanilla tail part, or Option A Ender Dragon horns).
 
-### Flier (5 Genomes)
+### Flier (10 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Bat** | `biosplice:bat_wing` | Echolocation (mobs within 16 blocks glow periodically) | -25% fall dmg, -10% gravity | +0.35 reach, +5% atk speed | -25% fall dmg, sneak slow-fall | -20% gravity, -25% fall dmg | Head/Torso: Replace; Arms/Legs/Tail: Additive (2D wings & feet) |
@@ -76,6 +76,11 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Allay** | `biosplice:allay_dust` | -75% fall dmg, +0.5 reach | -25% fall dmg, -10% gravity | +0.35 reach, +5% atk speed | +5% speed, +2 safe fall | -25% gravity, +3 safe fall | Head/Torso/Arms: Replace; Legs/Tail: Additive (wing wisps) |
 | **Chicken** | `minecraft:feather` | -75% fall dmg, +0.5 reach | -25% fall dmg, -10% gravity | +0.35 reach, +5% atk speed | +5% speed, +2 safe fall | -25% gravity, +3 safe fall | Head/Torso/Arms/Legs: Replace; Tail: Additive (Geo feather fan) |
 | **Blaze** | `minecraft:blaze_rod` | -75% fall dmg, -60% burn time | -25% fall dmg, -40% burn time | +1 melee dmg, +5% atk speed | +5% speed, +2 safe fall | -25% gravity, +3 safe fall, +1.5 dmg | Head: Replace; Torso/Arms/Legs/Tail: Additive (floating flame rods) |
+| **Bee** | `biosplice:bio_swab` | Helps nearby crops grow / -1 heart | -15% gravity / -1 heart | - | +2 safe fall / -2% speed | Poison on hit / each sting costs you half a heart | Head/Torso: Replace (face with antennae; striped body with wings); Legs: Additive; Tail: Additive (stinger) |
+| **Phantom** | `biosplice:bio_swab` | Night Vision / burns in sunlight without a helmet | Weak glide / -2 hearts | - | - | -20% gravity / -10% KB resist | Head: Replace; Torso: Replace, with moving wings; Tail: Additive (tail) |
+| **Breeze** | `biosplice:bio_swab` | Deflects some projectiles / -1 heart | Wind Burst / -1.5 hearts | - | +19% jump power, +2 safe fall / -8% KB resist | - | Head: Replace; Torso: Additive (three rods); Legs: Replace (translucent wind) |
+| **Ghast** | `biosplice:bio_swab` | Fireball / -2 hearts | Fire Resistance / +30% projectile dmg taken | +0.5 attack reach / -0.45 melee dmg | -12% gravity / -3% speed | -20% gravity / -5% KB resist | Head/Torso: Replace (shrunken body); Arms/Legs: Replace (tentacles); Tail: Additive (tentacle) |
+| **Happy Ghast** | `biosplice:bio_swab` | +1 attack reach / -5% atk speed | Slow Falling while sneaking / -6% speed | +0.5 attack reach / -0.45 melee dmg | -12% gravity / -3% speed | -20% gravity / -4% speed | Head/Torso: Replace (shrunken body); Arms/Legs: Replace (tentacles); Tail: Additive (tentacle) |
 
 ### Swimmer (13 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
@@ -296,6 +301,13 @@ All of these are decided on the server and work the same in multiplayer. None of
 - **Walk on lava (both Strider Legs):** you stand on still lava, half a block deep like a Strider, without burning. Flowing lava and going deeper still burn.
 - **Roar (Ravager Head):** throws everyone within 6 blocks back, without damage. Spares your pets, and other players while PvP is off. 10 s cooldown.
 - **Sniff Out Seeds (Sniffer Head):** digs up what a Sniffer would. You must stand on ground where Sniffers dig, such as dirt, grass or moss. 5 min cooldown.
+- **Helps nearby crops grow (Bee Head):** about every 5 s one crop within 4 blocks grows by one stage. Works on what bees pollinate, except cave vines.
+- **Poison sting (Bee Tail):** poison on hit, but every hit costs you half a heart. It never takes the last one.
+- **Weak glide (Phantom Torso):** jump in mid-air to glide, as with an elytra. Slower than the Dragon's wings (0.6 blocks/tick), always sinking, and without a takeoff. Rockets work, up to 1 block/tick.
+- **Deflects some projectiles (Breeze Head):** a 30% chance to send one back.
+- **Wind Burst (Breeze Torso):** shoots a wind charge like the item. Shot at the ground, it lifts you without fall damage. 3 s cooldown.
+- **Fireball (Ghast Head):** hurts what it hits. It breaks no blocks and lights no fires. 4 s cooldown.
+- **Slow Falling while sneaking (Happy Ghast Torso):** in the air only.
 
 ---
 

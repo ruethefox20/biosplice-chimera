@@ -111,7 +111,14 @@ public enum Genome implements StringRepresentable {
     ZOGLIN("zoglin", "Zoglin", "ZOG", 0xFFD9857F, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Zoglin)"),
     STRIDER("strider", "Strider", "STR", 0xFFA8413F, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Strider)"),
     RAVAGER("ravager", "Ravager", "RAV", 0xFF7D8481, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Ravager)"),
-    SNIFFER("sniffer", "Sniffer", "SNF", 0xFFA8322D, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Sniffer)");
+    SNIFFER("sniffer", "Sniffer", "SNF", 0xFFA8322D, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Sniffer)"),
+
+    // Batch 7: flyers.
+    BEE("bee", "Bee", "BEE", 0xFFF0B93A, Category.FLIER, "biosplice:bio_swab", "Bio-Swab (Bee)"),
+    PHANTOM("phantom", "Phantom", "PHA", 0xFF5668A8, Category.FLIER, "biosplice:bio_swab", "Bio-Swab (Phantom)"),
+    BREEZE("breeze", "Breeze", "BRZ", 0xFF9FA8E0, Category.FLIER, "biosplice:bio_swab", "Bio-Swab (Breeze)"),
+    GHAST("ghast", "Ghast", "GHA", 0xFFE8E8E8, Category.FLIER, "biosplice:bio_swab", "Bio-Swab (Ghast)"),
+    HAPPY_GHAST("happy_ghast", "Happy Ghast", "HGH", 0xFFD8E4E8, Category.FLIER, "biosplice:bio_swab", "Bio-Swab (Happy Ghast)");
 
     public enum Category {
         FLIER("Flier"),

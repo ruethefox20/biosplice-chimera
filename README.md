@@ -2,7 +2,7 @@
 
 > **Disclaimer:** **BioSplice: Chimera** is an **unofficial, independent addon** for **BioSplice** (a separate mod by its respective authors). This repository contains only original addon code and assets — it does **not** include or redistribute any BioSplice, Walkers, Pehkui, AzureLib, or CraftedCore code or assets.
 
-A Fabric **Minecraft 26.3** addon mod (`biosplice_chimera`) that extends BioSplice's DNA economy with **modular 7-slot creature limb grafting** (`Head`, `Torso`, `Left Arm`, `Right Arm`, `Left Leg`, `Right Leg`, `Tail`), true vanilla mob limb replacement with procedural secondary animation, a dedicated **Equipment** slot (Saddle), **74 craftable/obtainable genomes** (including a boss-tier decaying Ender Dragon genome), an in-game **Chimera Field Manual**, and two permanent **Ooze** curse variants (**Dark Ooze** & **White Ooze**) with absorbed-form Walkers transformations.
+A Fabric **Minecraft 26.3** addon mod (`biosplice_chimera`) that extends BioSplice's DNA economy with **modular 7-slot creature limb grafting** (`Head`, `Torso`, `Left Arm`, `Right Arm`, `Left Leg`, `Right Leg`, `Tail`), true vanilla mob limb replacement with procedural secondary animation, a dedicated **Equipment** slot (Saddle), **79 craftable/obtainable genomes** (including a boss-tier decaying Ender Dragon genome), an in-game **Chimera Field Manual**, and two permanent **Ooze** curse variants (**Dark Ooze** & **White Ooze**) with absorbed-form Walkers transformations.
 
 For full feature documentation, genome tables, and architecture notes, see **[DOCUMENTATION.md](DOCUMENTATION.md)**.
 

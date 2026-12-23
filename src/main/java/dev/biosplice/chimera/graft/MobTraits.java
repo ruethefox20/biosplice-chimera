@@ -24,6 +24,7 @@ import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
@@ -46,6 +47,8 @@ public final class MobTraits {
     private static final int UNHAPPY_TICKS = 40;
 
     private static final int CLOAK_INTERVAL_TICKS = 10;
+    private static final int FLOAT_INTERVAL_TICKS = 5;
+    public static final float DEFLECT_CHANCE = 0.3f;
 
     public static final int WATER_HURT_INTERVAL_TICKS = 20;
     public static final float WATER_HURT_DAMAGE = 1.0f;
@@ -133,6 +136,14 @@ public final class MobTraits {
     public static boolean isRefusedBarter(Player player) {
         return !player.isSpectator() && ChimeraEffects.count(ChimeraRegistries.getState(player), Trait.NO_BARTER) > 0
                 && !ChimeraGuard.isSuppressed(player);
+    }
+
+    // --- Projectiles ---------------------------------------------------------
+
+    /** Whether this projectile, about to hit the player, bounces off instead. */
+    public static boolean deflects(ServerPlayer player, Projectile projectile) {
+        return projectile.getOwner() != player && ChimeraEffects.count(ChimeraRegistries.getState(player), Trait.DEFLECTION) > 0
+                && !ChimeraGuard.isSuppressed(player) && player.getRandom().nextFloat() < DEFLECT_CHANCE;
     }
 
     // --- Lava ----------------------------------------------------------------
@@ -224,6 +235,9 @@ public final class MobTraits {
         if (tick % CLOAK_INTERVAL_TICKS == 0 && traits.contains(Trait.NIGHT_CLOAK)
                 && player.isShiftKeyDown() && player.level().isDarkOutside()) {
             player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, CLOAK_INTERVAL_TICKS * 2, 0, true, false, true));
+        }
+        if (tick % FLOAT_INTERVAL_TICKS == 0 && traits.contains(Trait.SNEAK_FLOAT) && player.isShiftKeyDown() && !player.onGround()) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, FLOAT_INTERVAL_TICKS * 3, 0, true, false, true));
         }
         endEffect(player, MobEffects.POISON);
         endEffect(player, MobEffects.WITHER);

@@ -94,6 +94,13 @@ import static dev.biosplice.chimera.graft.Trait.COLD_SLOWS;
 import static dev.biosplice.chimera.graft.Trait.LAVA_WALK;
 import static dev.biosplice.chimera.graft.Trait.ROAR;
 import static dev.biosplice.chimera.graft.Trait.SNIFF;
+import static dev.biosplice.chimera.graft.Trait.POLLINATE;
+import static dev.biosplice.chimera.graft.Trait.STING_COST;
+import static dev.biosplice.chimera.graft.Trait.WEAK_GLIDE;
+import static dev.biosplice.chimera.graft.Trait.DEFLECTION;
+import static dev.biosplice.chimera.graft.Trait.WIND_BURST;
+import static dev.biosplice.chimera.graft.Trait.FIREBALL;
+import static dev.biosplice.chimera.graft.Trait.SNEAK_FLOAT;
 
 /**
  * The effect table: what every genome does, one entry each. Arm and leg values are per limb.
@@ -552,6 +559,33 @@ public final class GenomeDefinitions {
                 .row(TORSO, MAX_HEALTH.of(6.0), MOVE_SPEED.of(-0.08))
                 .row(ARM, MINE_SPEED.of(0.08), ATTACK_SPEED.of(-0.05))
                 .row(LEG, STEP_HEIGHT.of(0.3), MOVE_SPEED.of(-0.04)));
+
+        // --- Batch 7: flyers ---
+        define(Genome.BEE, GenomeDefinition.builder(0xFF43301C)
+                .row(HEAD, POLLINATE, MAX_HEALTH.of(-2.0))
+                .row(TORSO, GRAVITY.of(-0.15), MAX_HEALTH.of(-2.0))
+                .row(LEG, SAFE_FALL.of(2.0), MOVE_SPEED.of(-0.02))
+                .row(TAIL, POISON_HIT, STING_COST));
+        define(Genome.PHANTOM, GenomeDefinition.builder(0xFF88FF00)
+                .row(HEAD, NIGHT_VISION, SUN_BURN)
+                .row(TORSO, WEAK_GLIDE, MAX_HEALTH.of(-4.0))
+                .row(TAIL, GRAVITY.of(-0.2), KB_RESIST.of(-0.1)));
+        define(Genome.BREEZE, GenomeDefinition.builder(0xFF5A5FA8)
+                .row(HEAD, DEFLECTION, MAX_HEALTH.of(-2.0))
+                .row(TORSO, WIND_BURST, MAX_HEALTH.of(-3.0))
+                .row(LEG, JUMP.of(0.08), SAFE_FALL.of(2.0), KB_RESIST.of(-0.08)));
+        define(Genome.GHAST, GenomeDefinition.builder(0xFFB53A3A)
+                .row(HEAD, FIREBALL, MAX_HEALTH.of(-4.0))
+                .row(TORSO, FIRE_RESISTANCE, PROJECTILE_DAMAGE.of(0.3))
+                .row(ARM, REACH.of(0.5), ATTACK_DAMAGE.of(-0.45))
+                .row(LEG, GRAVITY.of(-0.12), MOVE_SPEED.of(-0.03))
+                .row(TAIL, GRAVITY.of(-0.2), KB_RESIST.of(-0.05)));
+        define(Genome.HAPPY_GHAST, GenomeDefinition.builder(0xFF9AB4C0)
+                .row(HEAD, REACH.of(1.0), ATTACK_SPEED.of(-0.05))
+                .row(TORSO, SNEAK_FLOAT, MOVE_SPEED.of(-0.06))
+                .row(ARM, REACH.of(0.5), ATTACK_DAMAGE.of(-0.45))
+                .row(LEG, GRAVITY.of(-0.12), MOVE_SPEED.of(-0.03))
+                .row(TAIL, GRAVITY.of(-0.2), MOVE_SPEED.of(-0.04)));
 
         for (Genome genome : Genome.values()) {
             if (!BY_GENOME.containsKey(genome)) {

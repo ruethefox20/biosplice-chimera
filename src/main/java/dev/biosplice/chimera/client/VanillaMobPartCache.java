@@ -74,7 +74,11 @@ public final class VanillaMobPartCache {
                     centerX, centerY, centerZ, targetX, targetY, targetZ, animKind, chainIndex, leftEar, rightEar, -1);
         }
 
-        /** Colors a gray texture (ARGB). */
+        boolean isTranslucent() {
+            return tint >>> 24 != 0xFF;
+        }
+
+        /** Colors a gray texture, or makes any see-through (ARGB). */
         ResolvedLimb withTint(int argb) {
             return new ResolvedLimb(part, texture, hidePlayerPart,
                     scaleX, scaleY, scaleZ, rotXDeg, rotYDeg, rotZDeg,
@@ -119,6 +123,8 @@ public final class VanillaMobPartCache {
             poseStack.translate(-centerX * px, -centerY * px, -centerZ * px);
         }
     }
+
+    private static final int WIND_TINT = 0xD0FFFFFF;
 
     // Verified MC 26.3 vanilla entity textures
     private static final Identifier TEX_AXOLOTL = tex("axolotl/axolotl_lucy.png");
@@ -201,6 +207,12 @@ public final class VanillaMobPartCache {
     private static final Identifier TEX_STRIDER = tex("strider/strider.png");
     private static final Identifier TEX_RAVAGER = tex("illager/ravager.png");
     private static final Identifier TEX_SNIFFER = tex("sniffer/sniffer.png");
+    private static final Identifier TEX_BEE = tex("bee/bee.png");
+    private static final Identifier TEX_PHANTOM = tex("phantom/phantom.png");
+    private static final Identifier TEX_BREEZE = tex("breeze/breeze.png");
+    private static final Identifier TEX_BREEZE_WIND = tex("breeze/breeze_wind.png");
+    private static final Identifier TEX_GHAST = tex("ghast/ghast.png");
+    private static final Identifier TEX_HAPPY_GHAST = tex("ghast/happy_ghast.png");
     private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
     private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
     private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
@@ -345,6 +357,11 @@ public final class VanillaMobPartCache {
         bake(Genome.STRIDER, () -> registerStrider(context));
         bake(Genome.RAVAGER, () -> registerRavager(context));
         bake(Genome.SNIFFER, () -> registerSniffer(context));
+        bake(Genome.BEE, () -> registerBee(context));
+        bake(Genome.PHANTOM, () -> registerPhantom(context));
+        bake(Genome.BREEZE, () -> registerBreeze(context));
+        bake(Genome.GHAST, () -> registerGhast(context, Genome.GHAST, ModelLayers.GHAST, TEX_GHAST));
+        bake(Genome.HAPPY_GHAST, () -> registerGhast(context, Genome.HAPPY_GHAST, ModelLayers.HAPPY_GHAST, TEX_HAPPY_GHAST, "body"));
         try {
             registerSaddles(context);
         } catch (Throwable t) {
@@ -1332,6 +1349,81 @@ public final class VanillaMobPartCache {
             String name = (left ? "left_" : "right_") + (slot.isArm() ? "front_leg" : "hind_leg");
             put(g, slot, buildManual(bakeChild(ctx, layer, "bone", name), TEX_SNIFFER, true,
                     0.62f, 1.2f, 0.55f, 0f, 0f, 0f, slot.isArm() ? (left ? 1f : -1f) : 0f, slot.isArm() ? 4f : 6f, 0f));
+        }
+    }
+
+    private static void registerBee(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.BEE;
+        ModelLayerLocation layer = ModelLayers.BEE;
+        // The whole bee is one box: its face, with the antennae, is the Head and its striped back the Torso
+        put(g, BodySlot.HEAD, buildAnchored(hideChildren(bakeChild(ctx, layer, "bone", "body"), "stinger"), TEX_BEE, true,
+                1.18f, 1.15f, 0.82f, 0f, 0f, 0f, 0f, -0.5f, 0f, 0f, -4f, 0f));
+        ModelPart body = hideChildren(bakeChild(ctx, layer, "bone"), "front_legs", "middle_legs", "back_legs");
+        hideChildren(body.getChild("body"), "stinger", "left_antenna", "right_antenna");
+        put(g, BodySlot.TORSO, buildAnchored(body, TEX_BEE, true,
+                1.2f, 0.75f, 1.2f, -90f, 0f, 0f, 0f, -0.5f, 0f, 0f, 6f, 0f));
+        for (BodySlot slot : List.of(BodySlot.LEFT_LEG, BodySlot.RIGHT_LEG)) {
+            put(g, slot, buildManual(bakeChild(ctx, layer, "bone", "middle_legs"), TEX_BEE, false,
+                    0.55f, 1.6f, 1f, 0f, 0f, 0f, 0f, 8f, -2.4f));
+        }
+        put(g, BodySlot.TAIL, buildManual(bakeChild(ctx, layer, "bone", "body", "stinger"), TEX_BEE, false,
+                2.5f, 2.5f, 2.5f, -15f, 0f, 0f, 0f, 10f, 4.5f));
+    }
+
+    private static void registerPhantom(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.PHANTOM;
+        ModelLayerLocation layer = ModelLayers.PHANTOM;
+        put(g, BodySlot.HEAD, buildManual(bakeChild(ctx, layer, "body", "head"), TEX_PHANTOM, true,
+                1.2f, 2.3f, 1.5f, 0f, 0f, 0f, 0f, -3.8f, 0f));
+        put(g, BodySlot.TORSO, buildManual(keepOnlyFirstCube(bakeChild(ctx, layer, "body")), TEX_PHANTOM, true,
+                1.65f, 1.6f, 1.34f, -90f, 0f, 0f, 0f, 6f, 0f));
+        // Upright on the back, unfolding to the sides
+        for (boolean left : new boolean[]{true, false}) {
+            put(g, BodySlot.TORSO, buildAnchored(bakeChild(ctx, layer, "body", left ? "left_wing_base" : "right_wing_base"), TEX_PHANTOM, true,
+                    0.8f, 0.8f, 0.9f, -90f, 0f, 0f, 0f, 1f, 0f, left ? 1.5f : -1.5f, 1.5f, 3f)
+                    .withAnim(left ? AnimKind.WING_LEFT : AnimKind.WING_RIGHT, 0));
+        }
+        put(g, BodySlot.TAIL, buildAnchored(bakeChild(ctx, layer, "body", "tail_base"), TEX_PHANTOM, false,
+                1.1f, 1.1f, 1.1f, -20f, 0f, 0f, -0.5f, 1f, 0f, 0f, 10.5f, 2f));
+    }
+
+    private static void registerBreeze(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.BREEZE;
+        put(g, BodySlot.HEAD, buildAnchored(hideChildren(bakeChild(ctx, ModelLayers.BREEZE, "body", "head"), "eyes"), TEX_BREEZE, true,
+                1f, 1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f));
+        // Three rods that circle where the mob has no body; here they circle the player's own
+        put(g, BodySlot.TORSO, buildPosed(bakeChild(ctx, ModelLayers.BREEZE, "body", "rods"), TEX_BREEZE, false,
+                1.25f, 1.2f, 1.25f, 0f, 0f, 0f, 0f, 6f, 0f));
+        for (BodySlot slot : List.of(BodySlot.LEFT_LEG, BodySlot.RIGHT_LEG)) {
+            put(g, slot, buildManual(keepOnlyFirstCube(bakeChild(ctx, ModelLayers.BREEZE_WIND, "wind_body", "wind_bottom")),
+                    TEX_BREEZE_WIND, true, 0.8f, 1.7f, 0.8f, 0f, 0f, 0f, 0f, 6f, 0f).withTint(WIND_TINT));
+        }
+    }
+
+    /** @param tentacles path of the part that holds the tentacles */
+    private static void registerGhast(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex, String... tentacles) {
+        put(genome, BodySlot.HEAD, buildManual(keepOnlyFirstCube(bakeChild(ctx, layer, "body")), tex, true,
+                0.54f, 0.54f, 0.54f, 0f, 0f, 0f, 0f, -4.1f, 0f));
+        put(genome, BodySlot.TORSO, buildManual(keepOnlyFirstCube(bakeChild(ctx, layer, "body")), tex, true,
+                0.52f, 0.76f, 0.32f, 0f, 0f, 0f, 0f, 6f, 0f));
+        for (BodySlot slot : List.of(BodySlot.LEFT_ARM, BodySlot.RIGHT_ARM, BodySlot.LEFT_LEG, BodySlot.RIGHT_LEG, BodySlot.TAIL)) {
+            // The five longest of the Happy Ghast, long ones of the Ghast
+            String name = "tentacle" + switch (slot) {
+                case LEFT_ARM -> 1;
+                case RIGHT_ARM -> 5;
+                case LEFT_LEG -> 6;
+                case RIGHT_LEG -> 7;
+                default -> 8;
+            };
+            ModelPart part = bakeChild(ctx, layer, tentacles.length == 0 ? new String[]{name} : new String[]{tentacles[0], name});
+            float[] b = computeBoundsPx(part);
+            if (slot == BodySlot.TAIL) {
+                put(genome, slot, buildManual(part, tex, false, 1.2f, 9f / (b[4] - b[1]), 1.2f, 50f, 0f, 0f, 0f, 12.5f, 5f));
+            } else {
+                float side = slot == BodySlot.LEFT_ARM ? 1f : slot == BodySlot.RIGHT_ARM ? -1f : 0f;
+                put(genome, slot, buildManual(part, tex, true, 1.8f, 12f / (b[4] - b[1]), 1.8f, 0f, 0f, 0f, side, slot.isArm() ? 4f : 6f, 0f));
+            }
         }
     }
 

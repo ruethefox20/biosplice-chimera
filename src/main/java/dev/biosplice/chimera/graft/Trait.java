@@ -69,7 +69,14 @@ public enum Trait implements GraftEffect {
     COLD_SLOWS("cold slows you", true),
     LAVA_WALK("walk on lava with both legs"),
     ROAR("Roar"),
-    SNIFF("Sniff Out Seeds");
+    SNIFF("Sniff Out Seeds"),
+    POLLINATE("helps nearby crops grow"),
+    STING_COST("each sting costs you half a heart", true),
+    WEAK_GLIDE("weak glide"),
+    DEFLECTION("deflects some projectiles"),
+    WIND_BURST("Wind Burst"),
+    FIREBALL("Fireball"),
+    SNEAK_FLOAT("Slow Falling while sneaking");
 
     private final String english;
     private final boolean drawback;

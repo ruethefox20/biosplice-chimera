@@ -420,10 +420,13 @@ public final class MobTraitsMultiplayerClientGameTest extends MultiplayerGameTes
         check(context.computeOnClient(mc -> mc.player.isOnFire()), "the client sees the fire too");
         context.takeScreenshot("multiplayer_sunburn");
         server.runCommand("setblock 0 " + (floor + 4) + " 0 minecraft:stone");
+        context.waitTicks(20); // sky light is updated on another thread; until then the player can still catch fire
         server.runOnServer(srv -> player(srv).clearFire());
         check(!burnsWithin(150), "no burning under a roof");
         server.runCommand("setblock 0 " + (floor + 4) + " 0 minecraft:air");
         server.runCommand("time set midnight");
+        context.waitTicks(5);
+        server.runOnServer(srv -> player(srv).clearFire());
         check(!burnsWithin(150), "no burning at night");
         server.runCommand("time set noon");
     }

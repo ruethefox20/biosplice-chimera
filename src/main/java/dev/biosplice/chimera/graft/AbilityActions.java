@@ -23,6 +23,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -168,5 +170,23 @@ final class AbilityActions {
 
     static boolean canSniffHere(Player player) {
         return player.onGround() && player.getBlockStateOn().is(BlockTags.SNIFFER_DIGGABLE_BLOCK);
+    }
+
+    /** The player's own wind charge: shot at the ground it lifts them, like the item. */
+    static boolean windBurst(ServerPlayer player, float power) {
+        WindCharge charge = new WindCharge(player, player.level(), player.getX(), player.getEyeY(), player.getZ());
+        charge.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0f, 1.5f, 0.0f);
+        player.level().addFreshEntity(charge);
+        play(player, SoundEvents.BREEZE_SHOOT, 1.0f);
+        return true;
+    }
+
+    /** Hurts what it hits. An explosion power of 0 leaves blocks alone and sets nothing on fire around it. */
+    static boolean fireball(ServerPlayer player, float power) {
+        LargeFireball fireball = new LargeFireball(player.level(), player, player.getLookAngle(), 0);
+        fireball.setPos(player.getEyePosition().add(player.getLookAngle()).subtract(0.0, fireball.getBbHeight() / 2.0, 0.0));
+        player.level().addFreshEntity(fireball);
+        play(player, SoundEvents.GHAST_SHOOT, 1.0f);
+        return true;
     }
 }

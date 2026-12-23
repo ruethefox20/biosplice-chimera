@@ -102,6 +102,9 @@ public abstract class MultiplayerGameTest implements FabricClientGameTest {
     }
 
     protected void clear() {
+        if (!server.computeOnServer(srv -> player(srv).isAlive())) {
+            throw new AssertionError("the player died in the part before; failed so far: " + this.failures);
+        }
         server.runCommand("kill @e[type=!minecraft:player]");
         server.runOnServer(srv -> {
             ServerPlayer p = player(srv);
