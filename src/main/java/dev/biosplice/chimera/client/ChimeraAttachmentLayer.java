@@ -94,6 +94,8 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         // A worn mob head / Dragon Head covers the head, so the additive Dragon horns would poke through it
         boolean headCovered = isWearingMobHead(player);
         boolean hurt = state.hasRedOverlay;
+        // A Figura avatar that hides the vanilla head brings its own, so a Head graft would clip through it
+        boolean figuraHidesHead = FiguraCompat.isHeadHiddenByFigura(player);
 
         // 1. True vanilla mob limb replacements (when cached) + fallback static/animated attachments
         if (!chimeraState.isEmpty()) {
@@ -104,6 +106,9 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             for (BodySlot slot : BodySlot.values()) {
                 GraftEntry entry = chimeraState.get(slot);
                 if (entry == null) {
+                    continue;
+                }
+                if (slot == BodySlot.HEAD && figuraHidesHead) {
                     continue;
                 }
                 List<VanillaMobPartCache.ResolvedLimb> mobLimbs = VanillaMobPartCache.getAll(slot, entry.genome());
@@ -158,7 +163,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         // 3. Stage 2-3 ooze-forming target anatomy preview (grows Head + Tail silhouettes out of ooze)
         if (transition.anatomyScale() > 0.02f && transition.targetGenome() != null) {
             submitOozeTargetAnatomy(poseStack, collector, model, transition.targetGenome(),
-                    transition.anatomyScale(), visualVariant, packedLight);
+                    transition.anatomyScale(), visualVariant, figuraHidesHead, packedLight);
         }
 
         // 4. Graft Needle injection pulse: genome-coloured glow on the injected limb, rippling into the torso
@@ -191,6 +196,7 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
             Genome target,
             float scale,
             OozeVariant variant,
+            boolean figuraHidesHead,
             int packedLight
     ) {
         RenderType translucent = RenderTypes.entityTranslucent(WHITE_TEXTURE);
@@ -200,6 +206,9 @@ public final class ChimeraAttachmentLayer extends RenderLayer<AvatarRenderState,
         Map<ChimeraAttachmentGeometry.Anchor, List<ChimeraAttachmentGeometry.Box>> byAnchor =
                 new EnumMap<>(ChimeraAttachmentGeometry.Anchor.class);
         for (BodySlot previewSlot : new BodySlot[]{ BodySlot.HEAD, BodySlot.TAIL }) {
+            if (previewSlot == BodySlot.HEAD && figuraHidesHead) {
+                continue;
+            }
             for (ChimeraAttachmentGeometry.Box box : ChimeraAttachmentGeometry.boxesFor(previewSlot, target)) {
                 byAnchor.computeIfAbsent(box.anchor(), k -> new ArrayList<>()).add(box);
             }
