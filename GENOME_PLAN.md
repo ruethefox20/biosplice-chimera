@@ -1,6 +1,6 @@
 # Genome expansion plan
 
-Status: **approved, including all four recommendations in section 8**. Batches 0 to 7 are done.
+Status: **approved, including all four recommendations in section 8**. Batches 0 to 8 are done.
 
 Sources: the entity registry, default attributes and baked model layers were dumped from the Minecraft 26.3 jar this
 project builds against. BioSplice behaviour was read from `deps/compile/biosplice-0.1.0+26.3.jar`.
@@ -235,6 +235,12 @@ Changed while building:
 | Silverfish | +10% mining speed / -1 heart | +15% sneak speed / -1.5 hearts | - | - | +1 dmg / -0.5 heart | A | S |
 | Magma Cube | Fire resistance / -5% attack speed | +2 armor / water hurts | Ignite on hit / -5% attack speed | +0.06 jump, +2 safe fall / -2% speed | -40% fall dmg / -4% speed | A, E, N1, N5, N9 | M |
 | Sulfur Cube | -50% explosion knockback / -5% attack speed | Bouncy landing / +30% explosion dmg taken | +0.4 knockback / -0.5 dmg | +0.05 jump / less grip | -40% fall dmg / -4% speed | A, N3, N9 | M |
+
+Changed while building:
+
+- The Copper Golem graft keeps its shiny look while it oxidizes; only the speed changes.
+- The Snow Golem Head shows the face under the pumpkin.
+- Snow Golem, Copper Golem and Sulfur Cube Arms lose 0.4 damage instead of 0.5, for the bare-handed damage rule from Batch 3.
 
 ### Batch 9: bosses and oddities (5)
 

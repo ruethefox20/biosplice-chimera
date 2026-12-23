@@ -76,7 +76,12 @@ public enum Trait implements GraftEffect {
     DEFLECTION("deflects some projectiles"),
     WIND_BURST("Wind Burst"),
     FIREBALL("Fireball"),
-    SNEAK_FLOAT("Slow Falling while sneaking");
+    SNEAK_FLOAT("Slow Falling while sneaking"),
+    HEAT_HURTS("heat hurts you", true),
+    SNOW_TRAIL("leaves a trail of snow"),
+    SNOWBALLS("Throw Snowballs"),
+    LIGHTNING_MAGNET("lightning seeks you", true),
+    IGNITE_HIT("sets targets on fire");
 
     private final String english;
     private final boolean drawback;

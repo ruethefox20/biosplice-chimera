@@ -17,7 +17,8 @@
       "dev.biosplice.chimera.gametest.VillagersMultiplayerClientGameTest",
       "dev.biosplice.chimera.gametest.AquaticMultiplayerClientGameTest",
       "dev.biosplice.chimera.gametest.BeastsMultiplayerClientGameTest",
-      "dev.biosplice.chimera.gametest.FlyersMultiplayerClientGameTest"
+      "dev.biosplice.chimera.gametest.FlyersMultiplayerClientGameTest",
+      "dev.biosplice.chimera.gametest.ConstructsMultiplayerClientGameTest"
     ]
   },
   "depends": {

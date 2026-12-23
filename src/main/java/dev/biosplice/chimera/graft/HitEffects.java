@@ -34,6 +34,9 @@ public final class HitEffects {
     /** A bee dies of its sting; this never kills. */
     public static final float STING_COST = 1.0f;
 
+    /** Per limb. */
+    public static final int IGNITE_TICKS = 60;
+
     private HitEffects() {
     }
 
@@ -48,6 +51,10 @@ public final class HitEffects {
         }
         if (ChimeraEffects.count(ChimeraRegistries.getState(attacker), Trait.STING_COST) > 0 && attacker.getHealth() > STING_COST) {
             attacker.hurtServer(attacker.level(), attacker.damageSources().generic(), STING_COST);
+        }
+        int burning = ChimeraEffects.count(ChimeraRegistries.getState(attacker), Trait.IGNITE_HIT);
+        if (burning > 0) {
+            victim.igniteForTicks(IGNITE_TICKS * burning);
         }
         for (Hit hit : HITS) {
             int limbs = ChimeraEffects.count(ChimeraRegistries.getState(attacker), hit.trait());

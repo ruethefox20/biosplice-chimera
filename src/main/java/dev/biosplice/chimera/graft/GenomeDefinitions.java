@@ -39,6 +39,11 @@ import static dev.biosplice.chimera.graft.Stat.ARROW_DAMAGE;
 import static dev.biosplice.chimera.graft.Stat.MAGIC_DAMAGE;
 import static dev.biosplice.chimera.graft.Stat.BODY_SIZE;
 import static dev.biosplice.chimera.graft.Stat.OVERWORLD_DAMAGE;
+import static dev.biosplice.chimera.graft.Stat.OXIDIZED_SPEED;
+import static dev.biosplice.chimera.graft.Stat.BLAST_KB_RESIST;
+import static dev.biosplice.chimera.graft.Stat.BOUNCE;
+import static dev.biosplice.chimera.graft.Stat.GRIP;
+import static dev.biosplice.chimera.graft.Stat.EXPLOSION_DAMAGE;
 import static dev.biosplice.chimera.graft.Trait.COLD_IMMUNITY;
 import static dev.biosplice.chimera.graft.Trait.CONSPICUOUS;
 import static dev.biosplice.chimera.graft.Trait.DRAGON_BREATH;
@@ -101,6 +106,11 @@ import static dev.biosplice.chimera.graft.Trait.DEFLECTION;
 import static dev.biosplice.chimera.graft.Trait.WIND_BURST;
 import static dev.biosplice.chimera.graft.Trait.FIREBALL;
 import static dev.biosplice.chimera.graft.Trait.SNEAK_FLOAT;
+import static dev.biosplice.chimera.graft.Trait.HEAT_HURTS;
+import static dev.biosplice.chimera.graft.Trait.SNOW_TRAIL;
+import static dev.biosplice.chimera.graft.Trait.SNOWBALLS;
+import static dev.biosplice.chimera.graft.Trait.LIGHTNING_MAGNET;
+import static dev.biosplice.chimera.graft.Trait.IGNITE_HIT;
 
 /**
  * The effect table: what every genome does, one entry each. Arm and leg values are per limb.
@@ -586,6 +596,38 @@ public final class GenomeDefinitions {
                 .row(ARM, REACH.of(0.5), ATTACK_DAMAGE.of(-0.45))
                 .row(LEG, GRAVITY.of(-0.12), MOVE_SPEED.of(-0.03))
                 .row(TAIL, GRAVITY.of(-0.2), MOVE_SPEED.of(-0.04)));
+
+        // --- Batch 8: constructs and cubes ---
+        define(Genome.IRON_GOLEM, GenomeDefinition.builder(0xFF7A8F4A)
+                .row(HEAD, TOUGHNESS.of(2.0), ATTACK_SPEED.of(-0.08))
+                .row(TORSO, ARMOR.of(5.0), MOVE_SPEED.of(-0.1))
+                .row(ARM, ATTACK_DAMAGE.of(2.0), LAUNCH_HIT, ATTACK_SPEED.of(-0.08))
+                .row(LEG, KB_RESIST.of(0.2), MOVE_SPEED.of(-0.05)));
+        define(Genome.SNOW_GOLEM, GenomeDefinition.builder(0xFFE3901D)
+                .row(HEAD, COLD_IMMUNITY, HEAT_HURTS)
+                .row(TORSO, SNOW_TRAIL, HEAT_HURTS, WATER_HURTS)
+                .row(ARM, SNOWBALLS, ATTACK_DAMAGE.of(-0.4)));
+        define(Genome.COPPER_GOLEM, GenomeDefinition.builder(0xFF52A284)
+                .row(HEAD, REACH.of(0.5), LIGHTNING_MAGNET)
+                .row(TORSO, ARMOR.of(2.0), OXIDIZED_SPEED.of(-0.09))
+                .row(ARM, MINE_SPEED.of(0.08), ATTACK_DAMAGE.of(-0.4))
+                .row(LEG, STEP_HEIGHT.of(0.2), MOVE_SPEED.of(-0.02)));
+        define(Genome.SILVERFISH, GenomeDefinition.builder(0xFF4F5A5C)
+                .row(HEAD, MINE_SPEED.of(0.1), MAX_HEALTH.of(-2.0))
+                .row(TORSO, SNEAK_SPEED.of(0.15), MAX_HEALTH.of(-3.0))
+                .row(TAIL, ATTACK_DAMAGE.of(1.0), MAX_HEALTH.of(-1.0)));
+        define(Genome.MAGMA_CUBE, GenomeDefinition.builder(0xFF3B1410)
+                .row(HEAD, FIRE_RESISTANCE, ATTACK_SPEED.of(-0.05))
+                .row(TORSO, ARMOR.of(2.0), WATER_HURTS)
+                .row(ARM, IGNITE_HIT, ATTACK_SPEED.of(-0.05))
+                .row(LEG, JUMP.of(0.06), SAFE_FALL.of(2.0), MOVE_SPEED.of(-0.02))
+                .row(TAIL, FALL_DAMAGE.of(-0.4), MOVE_SPEED.of(-0.04)));
+        define(Genome.SULFUR_CUBE, GenomeDefinition.builder(0xFF9C8F2E)
+                .row(HEAD, BLAST_KB_RESIST.of(0.5), ATTACK_SPEED.of(-0.05))
+                .row(TORSO, BOUNCE.of(0.6), EXPLOSION_DAMAGE.of(0.3))
+                .row(ARM, ATTACK_KB.of(0.4), ATTACK_DAMAGE.of(-0.4))
+                .row(LEG, JUMP.of(0.05), GRIP.of(-0.25))
+                .row(TAIL, FALL_DAMAGE.of(-0.4), MOVE_SPEED.of(-0.04)));
 
         for (Genome genome : Genome.values()) {
             if (!BY_GENOME.containsKey(genome)) {

@@ -29,6 +29,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -47,6 +50,10 @@ public final class MobTraits {
     private static final int UNHAPPY_TICKS = 40;
 
     private static final int CLOAK_INTERVAL_TICKS = 10;
+    /** In biomes where a Snow Golem melts. Fire Resistance helps, as it does the golem. */
+    public static final int HEAT_INTERVAL_TICKS = 40;
+    private static final float HEAT_DAMAGE = 1.0f;
+    public static final int LIGHTNING_RANGE = 32;
     private static final int FLOAT_INTERVAL_TICKS = 5;
     public static final float DEFLECT_CHANCE = 0.3f;
 
@@ -146,6 +153,37 @@ public final class MobTraits {
                 && !ChimeraGuard.isSuppressed(player) && player.getRandom().nextFloat() < DEFLECT_CHANCE;
     }
 
+    // --- Snow and lightning --------------------------------------------------
+
+    /** Like a Snow Golem: one layer where the player walks, if mobs may change blocks and the player may build. */
+    private static void leaveSnow(ServerPlayer player) {
+        ServerLevel level = player.level();
+        if (!player.onGround() || player.isSpectator() || !player.mayBuild() || !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+            return;
+        }
+        BlockPos pos = player.blockPosition();
+        BlockState snow = Blocks.SNOW.defaultBlockState();
+        if (level.getBlockState(pos).isAir() && snow.canSurvive(level, pos)) {
+            level.setBlockAndUpdate(pos, snow);
+            level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, snow));
+        }
+    }
+
+    /** Where lightning about to strike near {@code pos} goes instead, or {@code null}. */
+    public static BlockPos lightningTarget(ServerLevel level, BlockPos pos) {
+        ServerPlayer nearest = null;
+        for (ServerPlayer player : level.players()) {
+            BlockPos at = player.blockPosition();
+            if (player.isAlive() && !player.isSpectator() && Math.max(Math.abs(at.getX() - pos.getX()), Math.abs(at.getZ() - pos.getZ())) <= LIGHTNING_RANGE
+                    && ChimeraEffects.count(ChimeraRegistries.getState(player), Trait.LIGHTNING_MAGNET) > 0
+                    && !ChimeraGuard.isSuppressed(player) && level.canSeeSky(at)
+                    && (nearest == null || at.distSqr(pos) < nearest.blockPosition().distSqr(pos))) {
+                nearest = player;
+            }
+        }
+        return nearest == null ? null : nearest.blockPosition();
+    }
+
     // --- Lava ----------------------------------------------------------------
 
     /** Needs both legs. Asked on both sides, because players move on their own client. */
@@ -238,6 +276,13 @@ public final class MobTraits {
         }
         if (tick % FLOAT_INTERVAL_TICKS == 0 && traits.contains(Trait.SNEAK_FLOAT) && player.isShiftKeyDown() && !player.onGround()) {
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, FLOAT_INTERVAL_TICKS * 3, 0, true, false, true));
+        }
+        if (tick % HEAT_INTERVAL_TICKS == 0 && traits.contains(Trait.HEAT_HURTS)
+                && player.level().environmentAttributes().getValue(EnvironmentAttributes.SNOW_GOLEM_MELTS, player.position())) {
+            player.hurtServer(player.level(), player.damageSources().onFire(), HEAT_DAMAGE);
+        }
+        if (traits.contains(Trait.SNOW_TRAIL)) {
+            leaveSnow(player);
         }
         endEffect(player, MobEffects.POISON);
         endEffect(player, MobEffects.WITHER);

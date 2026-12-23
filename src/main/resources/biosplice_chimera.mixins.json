@@ -9,6 +9,7 @@
     "LivingEntityDragonGlideMixin",
     "LivingEntityMobTraitsMixin",
     "PiglinBarterMixin",
+    "ServerLevelLightningMixin",
     "VillagerPricesMixin"
   ],
   "injectors": {

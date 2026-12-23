@@ -18,6 +18,9 @@ public final class DamageStats {
             if (source.is(DamageTypeTags.IS_PROJECTILE)) {
                 factor += ChimeraEffects.total(player, Stat.PROJECTILE_DAMAGE);
             }
+            if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+                factor += ChimeraEffects.total(player, Stat.EXPLOSION_DAMAGE);
+            }
             if (source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
                 factor += ChimeraEffects.total(player, Stat.MAGIC_DAMAGE);
             }

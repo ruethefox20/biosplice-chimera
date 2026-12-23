@@ -25,7 +25,6 @@ import net.minecraft.world.SimpleMenuProvider;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -59,9 +58,13 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
                         .withoutSlot(BodySlot.TORSO);
                 p.setAttached(ChimeraRegistries.CHIMERA_STATE, s);
             });
-            context.waitTicks(5);
-            check(context.computeOnClient(mc -> ChimeraRegistries.getState(mc.player).hasEverSpliced(Genome.ENDER_DRAGON)),
-                    "Dragon stays 'ever spliced' after removal, synced to the client");
+            // The server can stall for a moment right after joining, so wait for the packet rather than a fixed time
+            boolean synced = false;
+            for (int i = 0; i < 100 && !synced; i++) {
+                context.waitTick();
+                synced = context.computeOnClient(mc -> ChimeraRegistries.getState(mc.player).hasEverSpliced(Genome.ENDER_DRAGON));
+            }
+            check(synced, "Dragon stays 'ever spliced' after removal, synced to the client");
 
             // Representative state: Wolf + Fox active, Bat/Axolotl/Spider spliced before, Dragon spliced before
             ChimeraState infected = new ChimeraState(
@@ -111,21 +114,12 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
             context.setScreen(() -> null);
             effectPreviews(context, server);
 
-            // Layout with all 10 categories, one of which has no genomes yet
-            Map<Genome, Genome.Category> borrowed = Map.of(Genome.MULE, Genome.Category.CONSTRUCT);
-            Map<Genome, Genome.Category> own = new EnumMap<>(Genome.class);
-            borrowed.keySet().forEach(g -> own.put(g, g.category()));
-            try {
-                borrowed.forEach(ChimeraUiScreenshotClientGameTest::setCategory);
-                context.setScreen(ChimeraManualScreen::new);
-                context.waitTicks(2);
-                clickSidebar(context, 9, 10);
-                context.waitTicks(3);
-                context.takeScreenshot("ui_field_manual_ten_categories");
-                context.setScreen(() -> null);
-            } finally {
-                own.forEach(ChimeraUiScreenshotClientGameTest::setCategory);
-            }
+            context.setScreen(ChimeraManualScreen::new);
+            context.waitTicks(2);
+            clickSidebar(context, 9, 10);
+            context.waitTicks(3);
+            context.takeScreenshot("ui_field_manual_ten_categories");
+            context.setScreen(() -> null);
         }
     }
 
@@ -263,16 +257,6 @@ public final class ChimeraUiScreenshotClientGameTest implements FabricClientGame
         context.waitTicks(1);
         context.getInput().pressMouse(0);
         context.waitTicks(1);
-    }
-
-    private static void setCategory(Genome genome, Genome.Category category) {
-        try {
-            Field field = Genome.class.getDeclaredField("category");
-            field.setAccessible(true);
-            field.set(genome, category);
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError(e);
-        }
     }
 
     private static void check(boolean ok, String what) {

@@ -51,6 +51,7 @@ public final class ActiveAbilities {
         ABILITIES.put(Trait.SNIFF, new Ability(6000, AbilityActions::sniff));
         ABILITIES.put(Trait.WIND_BURST, new Ability(60, AbilityActions::windBurst));
         ABILITIES.put(Trait.FIREBALL, new Ability(80, AbilityActions::fireball));
+        ABILITIES.put(Trait.SNOWBALLS, new Ability(10, AbilityActions::snowball));
     }
 
     private ActiveAbilities() {

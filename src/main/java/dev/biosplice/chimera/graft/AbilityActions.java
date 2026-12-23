@@ -25,6 +25,7 @@ import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -187,6 +188,12 @@ final class AbilityActions {
         fireball.setPos(player.getEyePosition().add(player.getLookAngle()).subtract(0.0, fireball.getBbHeight() / 2.0, 0.0));
         player.level().addFreshEntity(fireball);
         play(player, SoundEvents.GHAST_SHOOT, 1.0f);
+        return true;
+    }
+
+    static boolean snowball(ServerPlayer player, float power) {
+        Projectile.spawnProjectileFromRotation(Snowball::new, player.level(), new ItemStack(Items.SNOWBALL), player, 0.0f, 1.5f, 1.0f);
+        play(player, SoundEvents.SNOWBALL_THROW, 0.5f);
         return true;
     }
 }

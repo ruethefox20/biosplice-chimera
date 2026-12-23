@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.Supplier;
 
 /**
  * Bakes vanilla mob {@link ModelPart}s directly from MC 26.3's {@link ModelLayers} without needing live entities,
@@ -213,6 +214,13 @@ public final class VanillaMobPartCache {
     private static final Identifier TEX_BREEZE_WIND = tex("breeze/breeze_wind.png");
     private static final Identifier TEX_GHAST = tex("ghast/ghast.png");
     private static final Identifier TEX_HAPPY_GHAST = tex("ghast/happy_ghast.png");
+    private static final Identifier TEX_IRON_GOLEM = tex("iron_golem/iron_golem.png");
+    private static final Identifier TEX_SNOW_GOLEM = tex("snow_golem/snow_golem.png");
+    private static final Identifier TEX_COPPER_GOLEM = tex("copper_golem/copper_golem.png");
+    private static final Identifier TEX_SILVERFISH = tex("silverfish/silverfish.png");
+    private static final Identifier TEX_MAGMA_CUBE = tex("slime/magmacube.png");
+    private static final Identifier TEX_SULFUR_CUBE_INNER = tex("sulfur_cube/sulfur_cube_inner.png");
+    private static final Identifier TEX_SULFUR_CUBE_OUTER = tex("sulfur_cube/sulfur_cube_outer.png");
     private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
     private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
     private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
@@ -362,6 +370,15 @@ public final class VanillaMobPartCache {
         bake(Genome.BREEZE, () -> registerBreeze(context));
         bake(Genome.GHAST, () -> registerGhast(context, Genome.GHAST, ModelLayers.GHAST, TEX_GHAST));
         bake(Genome.HAPPY_GHAST, () -> registerGhast(context, Genome.HAPPY_GHAST, ModelLayers.HAPPY_GHAST, TEX_HAPPY_GHAST, "body"));
+        bake(Genome.IRON_GOLEM, () -> registerIronGolem(context));
+        bake(Genome.SNOW_GOLEM, () -> registerSnowGolem(context));
+        bake(Genome.COPPER_GOLEM, () -> registerCopperGolem(context));
+        bake(Genome.SILVERFISH, () -> registerSilverfish(context));
+        bake(Genome.MAGMA_CUBE, () -> putCube(Genome.MAGMA_CUBE, () -> bakeRoot(context, ModelLayers.MAGMA_CUBE), TEX_MAGMA_CUBE, 8f, 1f, -1));
+        bake(Genome.SULFUR_CUBE, () -> {
+            putCube(Genome.SULFUR_CUBE, () -> bakeChild(context, ModelLayers.SULFUR_CUBE_INNER, "cube"), TEX_SULFUR_CUBE_INNER, 16f, 0.88f, -1);
+            putCube(Genome.SULFUR_CUBE, () -> bakeChild(context, ModelLayers.SULFUR_CUBE, "cube"), TEX_SULFUR_CUBE_OUTER, 18f, 1f, WIND_TINT);
+        });
         try {
             registerSaddles(context);
         } catch (Throwable t) {
@@ -1424,6 +1441,83 @@ public final class VanillaMobPartCache {
                 float side = slot == BodySlot.LEFT_ARM ? 1f : slot == BodySlot.RIGHT_ARM ? -1f : 0f;
                 put(genome, slot, buildManual(part, tex, true, 1.8f, 12f / (b[4] - b[1]), 1.8f, 0f, 0f, 0f, side, slot.isArm() ? 4f : 6f, 0f));
             }
+        }
+    }
+
+    private static void registerIronGolem(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.IRON_GOLEM;
+        ModelLayerLocation layer = ModelLayers.IRON_GOLEM;
+        put(g, BodySlot.HEAD, buildManual(bakeChild(ctx, layer, "head"), TEX_IRON_GOLEM, true,
+                1f, 0.95f, 1f, 0f, 0f, 0f, 0f, -4.7f, -0.5f));
+        put(g, BodySlot.TORSO, buildManual(bakeChild(ctx, layer, "body"), TEX_IRON_GOLEM, true,
+                0.6f, 0.71f, 0.55f, 0f, 0f, 0f, 0f, 6f, 0f));
+        putLimbs(ctx, g, layer, TEX_IRON_GOLEM, "left_arm", "right_arm", "left_leg", "right_leg",
+                1.1f, 0.42f, 0.8f, 0.7f, 0.75f, 0.85f);
+    }
+
+    private static void registerSnowGolem(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.SNOW_GOLEM;
+        ModelLayerLocation layer = ModelLayers.SNOW_GOLEM;
+        put(g, BodySlot.HEAD, buildManual(bakeChild(ctx, layer, "head"), TEX_SNOW_GOLEM, true,
+                1.08f, 1.08f, 1.08f, 0f, 0f, 0f, 0f, -4f, 0f));
+        put(g, BodySlot.TORSO, buildManual(bakeChild(ctx, layer, "upper_body"), TEX_SNOW_GOLEM, true,
+                0.92f, 1.26f, 0.62f, 0f, 0f, 0f, 0f, 6f, 0f));
+        // Sticks that point sideways, turned down
+        for (BodySlot slot : List.of(BodySlot.LEFT_ARM, BodySlot.RIGHT_ARM)) {
+            float side = slot == BodySlot.LEFT_ARM ? 1f : -1f;
+            put(g, slot, buildManual(bakeChild(ctx, layer, side > 0 ? "left_arm" : "right_arm"), TEX_SNOW_GOLEM, true,
+                    1.05f, 1.4f, 1.4f, 0f, 0f, 90f, side, 4f, 0f));
+        }
+    }
+
+    private static void registerCopperGolem(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.COPPER_GOLEM;
+        ModelLayerLocation layer = ModelLayers.COPPER_GOLEM;
+        put(g, BodySlot.HEAD, buildAnchored(bakeChild(ctx, layer, "body", "head"), TEX_COPPER_GOLEM, true,
+                1.05f, 1.4f, 0.85f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, -0.2f, 0f));
+        put(g, BodySlot.TORSO, buildManual(keepOnlyFirstCube(bakeChild(ctx, layer, "body")), TEX_COPPER_GOLEM, true,
+                1.05f, 2f, 0.85f, 0f, 0f, 0f, 0f, 6f, 0f));
+        for (BodySlot slot : List.of(BodySlot.LEFT_ARM, BodySlot.RIGHT_ARM)) {
+            float side = slot == BodySlot.LEFT_ARM ? 1f : -1f;
+            put(g, slot, buildManual(bakeChild(ctx, layer, "body", side > 0 ? "left_arm" : "right_arm"), TEX_COPPER_GOLEM, true,
+                    1.3f, 1.2f, 1.05f, 0f, 0f, 0f, side, 4f, 0f));
+        }
+        put(g, BodySlot.LEFT_LEG, buildManual(bakeChild(ctx, layer, "left_leg"), TEX_COPPER_GOLEM, true,
+                1f, 2.4f, 1f, 0f, 0f, 0f, 0f, 6f, 0f));
+        put(g, BodySlot.RIGHT_LEG, buildManual(bakeChild(ctx, layer, "right_leg"), TEX_COPPER_GOLEM, true,
+                1f, 2.4f, 1f, 0f, 0f, 0f, 0f, 6f, 0f));
+    }
+
+    private static void registerSilverfish(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.SILVERFISH;
+        ModelLayerLocation layer = ModelLayers.SILVERFISH;
+        put(g, BodySlot.HEAD, buildPosed(group(ctx, layer, "segment0", "segment1"), TEX_SILVERFISH, true,
+                1.9f, 2.5f, 2f, 0f, 0f, 0f, 0f, -3.8f, 0f));
+        // Back outwards, with the bristles standing off to the sides
+        ModelPart torso = group(ctx, layer, "segment2", "segment3", "layer0", "layer1");
+        // The body tapers to half its width here, which would leave the player's hips bare
+        torso.getChild("segment3").xScale = 1.9f;
+        put(g, BodySlot.TORSO, buildPosed(torso, TEX_SILVERFISH, true,
+                1.35f, 0.9f, 2f, -90f, 0f, 0f, 0f, 9f, 0f));
+        put(g, BodySlot.TAIL, buildPosed(group(ctx, layer, "segment4", "segment5", "segment6"), TEX_SILVERFISH, false,
+                1.4f, 1.4f, 1.4f, -20f, 0f, 0f, 0f, 10.5f, 5f));
+    }
+
+    /** A cube mob has no limbs, so the whole cube takes the shape of each part. */
+    private static void putCube(Genome g, Supplier<ModelPart> cube, Identifier tex, float size, float s, int tint) {
+        for (BodySlot slot : BodySlot.values()) {
+            float w = switch (slot) {
+                case HEAD -> 8.6f;
+                case TORSO -> 8.4f;
+                case TAIL -> 4f;
+                default -> 4.4f;
+            };
+            float h = slot == BodySlot.HEAD ? 8.6f : slot == BodySlot.TAIL ? 4f : 12.2f;
+            float d = slot == BodySlot.HEAD ? 8.6f : slot == BodySlot.TAIL ? 5f : 4.6f;
+            float x = slot == BodySlot.LEFT_ARM ? 1f : slot == BodySlot.RIGHT_ARM ? -1f : 0f;
+            float y = slot == BodySlot.HEAD ? -4f : slot == BodySlot.TAIL ? 10.2f : slot.isArm() ? 4f : 6f;
+            put(g, slot, withTint(buildPosed(cube.get(), tex, slot != BodySlot.TAIL,
+                    w * s / size, h * s / size, d * s / size, 0f, 0f, 0f, x, y, slot == BodySlot.TAIL ? 4f : 0f), tint));
         }
     }
 

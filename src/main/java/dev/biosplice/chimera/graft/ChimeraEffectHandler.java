@@ -216,7 +216,8 @@ public final class ChimeraEffectHandler {
                     }
                     Identifier id = modifierId(slot, entry.genome(), mod);
                     wanted.computeIfAbsent(mod.attribute(), a -> new HashMap<>())
-                            .put(id, new AttributeModifier(id, mod.amount() * entry.potencyMultiplier(), mod.operation()));
+                            .put(id, new AttributeModifier(id,
+                                    mod.amount() * entry.potencyMultiplier() * mod.stat().shareFor(player, entry), mod.operation()));
                 }
             });
         }

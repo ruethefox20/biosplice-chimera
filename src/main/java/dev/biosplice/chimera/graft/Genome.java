@@ -118,7 +118,15 @@ public enum Genome implements StringRepresentable {
     PHANTOM("phantom", "Phantom", "PHA", 0xFF5668A8, Category.FLIER, "biosplice:bio_swab", "Bio-Swab (Phantom)"),
     BREEZE("breeze", "Breeze", "BRZ", 0xFF9FA8E0, Category.FLIER, "biosplice:bio_swab", "Bio-Swab (Breeze)"),
     GHAST("ghast", "Ghast", "GHA", 0xFFE8E8E8, Category.FLIER, "biosplice:bio_swab", "Bio-Swab (Ghast)"),
-    HAPPY_GHAST("happy_ghast", "Happy Ghast", "HGH", 0xFFD8E4E8, Category.FLIER, "biosplice:bio_swab", "Bio-Swab (Happy Ghast)");
+    HAPPY_GHAST("happy_ghast", "Happy Ghast", "HGH", 0xFFD8E4E8, Category.FLIER, "biosplice:bio_swab", "Bio-Swab (Happy Ghast)"),
+
+    // Batch 8: constructs and cubes.
+    IRON_GOLEM("iron_golem", "Iron Golem", "IGM", 0xFFDBD5CB, Category.CONSTRUCT, "biosplice:bio_swab", "Bio-Swab (Iron Golem)"),
+    SNOW_GOLEM("snow_golem", "Snow Golem", "SGM", 0xFFF2FBFB, Category.CONSTRUCT, "biosplice:bio_swab", "Bio-Swab (Snow Golem)"),
+    COPPER_GOLEM("copper_golem", "Copper Golem", "CGM", 0xFFD07E5C, Category.CONSTRUCT, "biosplice:bio_swab", "Bio-Swab (Copper Golem)"),
+    SILVERFISH("silverfish", "Silverfish", "SVF", 0xFF8E9A9C, Category.AMBUSHER, "biosplice:bio_swab", "Bio-Swab (Silverfish)"),
+    MAGMA_CUBE("magma_cube", "Magma Cube", "MGC", 0xFFD9622B, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Magma Cube)"),
+    SULFUR_CUBE("sulfur_cube", "Sulfur Cube", "SUL", 0xFFD9CF52, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Sulfur Cube)");
 
     public enum Category {
         FLIER("Flier"),

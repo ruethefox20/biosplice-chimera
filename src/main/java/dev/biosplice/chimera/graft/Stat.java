@@ -1,5 +1,6 @@
 package dev.biosplice.chimera.graft;
 
+import dev.biosplice.chimera.state.GraftEntry;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -48,10 +49,20 @@ public enum Stat {
     SAND_SPEED(Attributes.MOVEMENT_SPEED, "sand_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed on sand"),
     BODY_SIZE(Attributes.SCALE, "body_size", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s size"),
     OVERWORLD_DAMAGE(Attributes.ATTACK_DAMAGE, "overworld_damage", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s melee dmg in the Overworld"),
+    /** Full amount after {@link #OXIDATION_TICKS}, in three steps. */
+    OXIDIZED_SPEED(Attributes.MOVEMENT_SPEED, "oxidized_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed once oxidized"),
+    BLAST_KB_RESIST(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, "blast_kb_resist", Operation.ADD_VALUE, Unit.PERCENT, "%s blast KB resist"),
+    BOUNCE(Attributes.BOUNCINESS, "bounce", Operation.ADD_VALUE, Unit.PERCENT, "%s bounce when landing"),
+    GRIP(Attributes.FRICTION_MODIFIER, "grip", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s grip on the ground"),
     /** This and the following have no attribute; {@link DamageStats} applies them. */
     PROJECTILE_DAMAGE("projectile_damage", "%s projectile dmg taken"),
     ARROW_DAMAGE("arrow_damage", "%s arrow dmg"),
-    MAGIC_DAMAGE("magic_damage", "%s magic dmg taken");
+    MAGIC_DAMAGE("magic_damage", "%s magic dmg taken"),
+    EXPLOSION_DAMAGE("explosion_damage", "%s explosion dmg taken");
+
+    /** Three Minecraft days. */
+    public static final long OXIDATION_TICKS = 72000L;
+    private static final int OXIDATION_STAGES = 3;
 
     private enum Unit {
         NUMBER(1.0),
@@ -102,6 +113,15 @@ public enum Stat {
 
     public Operation operation() {
         return this.operation;
+    }
+
+    /** Share of the amount that counts at the moment, for stats that change as the graft ages. */
+    double shareFor(LivingEntity entity, GraftEntry graft) {
+        if (this != OXIDIZED_SPEED) {
+            return 1.0;
+        }
+        long age = entity.level().getGameTime() - graft.graftedAtTick();
+        return Math.clamp(age * OXIDATION_STAGES / OXIDATION_TICKS, 0, OXIDATION_STAGES) / (double) OXIDATION_STAGES;
     }
 
     /** False while the player's surroundings switch this stat off. */
