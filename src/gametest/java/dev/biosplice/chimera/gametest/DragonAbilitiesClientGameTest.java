@@ -62,6 +62,9 @@ public final class DragonAbilitiesClientGameTest implements FabricClientGameTest
 
             checkRecipe(world);
             checkBreath(context, world);
+            checkLaunchReachesClient(context, world);
+            graftDragonEverywhere(world);
+            context.waitTicks(20);
             checkTakeoff(context, world);
             checkHighGlideCapsAndFireworks(context, world);
             checkHornsHiddenUnderDragonHead(context, world);
@@ -120,6 +123,51 @@ public final class DragonAbilitiesClientGameTest implements FabricClientGameTest
         long remaining = context.computeOnClient(mc -> ClientHeadAbilities.ticksRemaining(mc, Trait.DRAGON_BREATH));
         check(remaining > 0, "breath cooldown synced to client (remaining=" + remaining + " ticks)");
         server.runCommand("kill @e[type=minecraft:pig]");
+    }
+
+    /** Players move on their own client, so the launch only happens if the server's velocity gets there. */
+    private static void checkLaunchReachesClient(ClientGameTestContext context, TestSingleplayerContext world) {
+        double[] plain = sprintJump(context, world, ChimeraState.EMPTY);
+        // Wings alone: no Leg grafts that raise the jump itself
+        double[] winged = sprintJump(context, world, ChimeraState.EMPTY.withGraft(BodySlot.TORSO,
+                new GraftEntry(Genome.ENDER_DRAGON, 0L, GraftEntry.MAX_POTENCY)));
+        check(plain[0] < 0.42 + EPS, String.format("plain sprint-jump rises at most at jump speed (%.3f b/t)", plain[0]));
+        check(winged[0] > 0.45, String.format("client receives the upward launch (%.3f b/t, plain jump %.3f)", winged[0], plain[0]));
+        check(winged[1] > plain[1] + 0.15,
+                String.format("client receives the forward launch (%.3f b/t, plain jump %.3f)", winged[1], plain[1]));
+        check(winged[2] > plain[2] + 1.0,
+                String.format("wings lift the player higher than a plain jump (+%.2f blocks, plain jump +%.2f)", winged[2], plain[2]));
+    }
+
+    /** Fastest rise and horizontal speed on the client before the wings open, then the peak height. */
+    private static double[] sprintJump(ClientGameTestContext context, TestSingleplayerContext world, ChimeraState state) {
+        world.getServer().runOnServer(srv -> srv.getPlayerList().getPlayers().get(0)
+                .setAttached(ChimeraRegistries.CHIMERA_STATE, state));
+        context.waitTicks(20);
+        double startY = context.computeOnClient(mc -> mc.player.getY());
+        context.getInput().holdKey(options -> options.keyUp);
+        context.getInput().holdKey(options -> options.keySprint);
+        context.waitTicks(10);
+        context.getInput().holdKey(options -> options.keyJump);
+        double rise = 0;
+        double forward = 0;
+        double peak = 0;
+        for (int i = 0; i < 25; i++) {
+            context.waitTick();
+            if (i == 2) {
+                context.getInput().releaseKey(options -> options.keyJump);
+            }
+            Vec3 v = context.computeOnClient(mc -> mc.player.getDeltaMovement());
+            if (!context.computeOnClient(mc -> mc.player.isFallFlying())) {
+                rise = Math.max(rise, v.y);
+                forward = Math.max(forward, v.horizontalDistance());
+            }
+            peak = Math.max(peak, context.computeOnClient(mc -> mc.player.getY()) - startY);
+        }
+        context.getInput().releaseKey(options -> options.keyUp);
+        context.getInput().releaseKey(options -> options.keySprint);
+        context.waitTicks(60); // land
+        return new double[]{rise, forward, peak};
     }
 
     private static void checkTakeoff(ClientGameTestContext context, TestSingleplayerContext world) {
