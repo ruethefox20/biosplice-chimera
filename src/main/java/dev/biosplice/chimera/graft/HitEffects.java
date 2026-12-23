@@ -10,6 +10,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.List;
 
@@ -28,6 +29,8 @@ public final class HitEffects {
 
     private static final List<Hit> HITS = List.of(POISON, HUNGER, SLOWNESS, WEAKNESS, WITHER);
 
+    private static final double LAUNCH_SPEED = 0.45;
+
     private HitEffects() {
     }
 
@@ -37,11 +40,23 @@ public final class HitEffects {
                 || !source.is(DamageTypeTags.IS_PLAYER_ATTACK) || ChimeraGuard.isSuppressed(attacker)) {
             return;
         }
+        if (ChimeraEffects.count(ChimeraRegistries.getState(attacker), Trait.LAUNCH_HIT) > 0) {
+            launch(victim);
+        }
         for (Hit hit : HITS) {
             int limbs = ChimeraEffects.count(ChimeraRegistries.getState(attacker), hit.trait());
             if (limbs > 0) {
                 victim.addEffect(new MobEffectInstance(hit.effect(), hit.ticks() * limbs), attacker);
             }
+        }
+    }
+
+    /** Up, on top of the usual knockback. Resistance to knockback counts. */
+    private static void launch(LivingEntity victim) {
+        double speed = LAUNCH_SPEED * (1.0 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+        if (speed > 0.0) {
+            victim.push(0.0, speed, 0.0);
+            victim.syncVelocity = true;
         }
     }
 }

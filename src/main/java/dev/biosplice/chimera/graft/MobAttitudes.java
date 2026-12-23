@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
@@ -48,6 +49,8 @@ public final class MobAttitudes {
             new Truce(Trait.UNDEAD_TRUCE, mob -> mob.is(EntityTypeTags.UNDEAD) && !(mob instanceof WitherBoss)),
             new Truce(Trait.ZOMBIFIED_PIGLIN_TRUCE, mob -> mob instanceof ZombifiedPiglin),
             new Truce(Trait.RAIDER_TRUCE, mob -> mob.is(EntityTypeTags.RAIDERS)),
+            // Not the Brutes, which don't care about gold armor either
+            new Truce(Trait.PIGLIN_TRUCE, mob -> mob instanceof Piglin),
             new Truce(Trait.LLAMA_TRUCE, mob -> mob instanceof Llama),
     };
 
@@ -62,6 +65,8 @@ public final class MobAttitudes {
             new Hunt(Trait.VILLAGE_ENEMIES_HUNT, mob -> isAlwaysHostile(mob)
                     && (mob.is(EntityTypeTags.ILLAGER) || mob.is(EntityTypeTags.ZOMBIES)), MobAttitudes::enlargedRange),
             new Hunt(Trait.GOLEM_HOSTILITY, mob -> mob instanceof IronGolem, mob -> HUNT_RANGE),
+            new Hunt(Trait.NEUTRAL_HOSTILITY, mob -> mob instanceof NeutralMob && !(mob instanceof TamableAnimal pet && pet.isTame()),
+                    mob -> HUNT_RANGE),
     };
 
     /** Times the mob's own follow range. */

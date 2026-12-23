@@ -38,6 +38,7 @@ import static dev.biosplice.chimera.graft.Stat.PROJECTILE_DAMAGE;
 import static dev.biosplice.chimera.graft.Stat.ARROW_DAMAGE;
 import static dev.biosplice.chimera.graft.Stat.MAGIC_DAMAGE;
 import static dev.biosplice.chimera.graft.Stat.BODY_SIZE;
+import static dev.biosplice.chimera.graft.Stat.OVERWORLD_DAMAGE;
 import static dev.biosplice.chimera.graft.Trait.COLD_IMMUNITY;
 import static dev.biosplice.chimera.graft.Trait.CONSPICUOUS;
 import static dev.biosplice.chimera.graft.Trait.DRAGON_BREATH;
@@ -83,6 +84,16 @@ import static dev.biosplice.chimera.graft.Trait.BLINDING_BURST;
 import static dev.biosplice.chimera.graft.Trait.UNDERWATER_DASH;
 import static dev.biosplice.chimera.graft.Trait.DRIES_OUT;
 import static dev.biosplice.chimera.graft.Trait.CORAL_GRACE;
+import static dev.biosplice.chimera.graft.Trait.PIGLIN_TRUCE;
+import static dev.biosplice.chimera.graft.Trait.SOUL_FIRE_FEAR;
+import static dev.biosplice.chimera.graft.Trait.NO_BARTER;
+import static dev.biosplice.chimera.graft.Trait.LAUNCH_HIT;
+import static dev.biosplice.chimera.graft.Trait.WARPED_FEAR;
+import static dev.biosplice.chimera.graft.Trait.NEUTRAL_HOSTILITY;
+import static dev.biosplice.chimera.graft.Trait.COLD_SLOWS;
+import static dev.biosplice.chimera.graft.Trait.LAVA_WALK;
+import static dev.biosplice.chimera.graft.Trait.ROAR;
+import static dev.biosplice.chimera.graft.Trait.SNIFF;
 
 /**
  * The effect table: what every genome does, one entry each. Arm and leg values are per limb.
@@ -505,6 +516,42 @@ public final class GenomeDefinitions {
         define(Genome.ZOMBIE_NAUTILUS, GenomeDefinition.builder(0xFF8C8166)
                 .row(HEAD, UNDEAD_TRUCE, SUN_BURN)
                 .row(TORSO, ARMOR.of(2.0), MAX_HEALTH.of(2.0), UNDEAD_HEALING));
+
+        // --- Batch 6: Nether and heavy beasts ---
+        define(Genome.PIGLIN, GenomeDefinition.builder(0xFF6B4A2E)
+                .row(HEAD, PIGLIN_TRUCE, SOUL_FIRE_FEAR)
+                .row(TORSO, MAX_HEALTH.of(2.0), OVERWORLD_DAMAGE.of(-0.1))
+                .row(ARM, ATTACK_DAMAGE.of(1.0), ATTACK_SPEED.of(-0.04))
+                .row(LEG, MOVE_SPEED.of(0.04), KB_RESIST.of(-0.05)));
+        define(Genome.PIGLIN_BRUTE, GenomeDefinition.builder(0xFFD9B23C)
+                .row(HEAD, ATTACK_DAMAGE.of(1.5), NO_BARTER)
+                .row(TORSO, MAX_HEALTH.of(6.0), MOVE_SPEED.of(-0.06))
+                .row(ARM, ATTACK_DAMAGE.of(1.5), ATTACK_SPEED.of(-0.06))
+                .row(LEG, KB_RESIST.of(0.1), MOVE_SPEED.of(-0.03)));
+        define(Genome.HOGLIN, GenomeDefinition.builder(0xFF7A4B3A)
+                .row(HEAD, LAUNCH_HIT, WARPED_FEAR)
+                .row(TORSO, MAX_HEALTH.of(5.0), MOVE_SPEED.of(-0.06))
+                .row(ARM, ATTACK_KB.of(0.5), ATTACK_SPEED.of(-0.05))
+                .row(LEG, KB_RESIST.of(0.12), MOVE_SPEED.of(-0.03)));
+        define(Genome.ZOGLIN, GenomeDefinition.builder(0xFF6F8A55)
+                .row(HEAD, ATTACK_DAMAGE.of(2.0), NEUTRAL_HOSTILITY)
+                .row(TORSO, FIRE_RESISTANCE, UNDEAD_HEALING)
+                .row(ARM, ATTACK_DAMAGE.of(1.0), ATTACK_SPEED.of(-0.05))
+                .row(LEG, KB_RESIST.of(0.1), MOVE_SPEED.of(-0.03)));
+        define(Genome.STRIDER, GenomeDefinition.builder(0xFF5B4A4C)
+                .row(HEAD, BURN_TIME.of(-0.6), COLD_SLOWS)
+                .row(TORSO, FIRE_RESISTANCE, WATER_HURTS)
+                .row(LEG, LAVA_WALK, MOVE_SPEED.of(-0.04)));
+        define(Genome.RAVAGER, GenomeDefinition.builder(0xFF4B4F52)
+                .row(HEAD, ROAR, ATTACK_SPEED.of(-0.1))
+                .row(TORSO, MAX_HEALTH.of(8.0), MOVE_SPEED.of(-0.1))
+                .row(ARM, ATTACK_DAMAGE.of(1.5), ATTACK_SPEED.of(-0.08))
+                .row(LEG, KB_RESIST.of(0.15), MOVE_SPEED.of(-0.05)));
+        define(Genome.SNIFFER, GenomeDefinition.builder(0xFF3E7A52)
+                .row(HEAD, SNIFF, MOVE_SPEED.of(-0.08))
+                .row(TORSO, MAX_HEALTH.of(6.0), MOVE_SPEED.of(-0.08))
+                .row(ARM, MINE_SPEED.of(0.08), ATTACK_SPEED.of(-0.05))
+                .row(LEG, STEP_HEIGHT.of(0.3), MOVE_SPEED.of(-0.04)));
 
         for (Genome genome : Genome.values()) {
             if (!BY_GENOME.containsKey(genome)) {

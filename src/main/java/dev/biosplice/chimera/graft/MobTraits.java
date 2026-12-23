@@ -12,6 +12,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffect;
@@ -19,11 +20,16 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Set;
 
@@ -47,6 +53,9 @@ public final class MobTraits {
     public static final int REGEN_INTERVAL_TICKS = 100;
     public static final int REGEN_MIN_FOOD = 14;
 
+    private static final double LAVA_STANDING_DEPTH = 0.5;
+    public static final VoxelShape LAVA_SURFACE = Block.column(16.0, 0.0, 16.0 * LAVA_STANDING_DEPTH);
+
     private MobTraits() {
     }
 
@@ -63,7 +72,10 @@ public final class MobTraits {
         });
         HurtBursts.init();
         Surroundings.init();
-        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> refuseTrade(player, entity));
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            InteractionResult result = refuseTrade(player, entity);
+            return result == InteractionResult.PASS ? refuseBarter(player, entity, player.getItemInHand(hand)) : result;
+        });
     }
 
     /** True if the graft in {@code slot} has the trait. Ignores morphing. */
@@ -105,6 +117,36 @@ public final class MobTraits {
             villager.makeSound(SoundEvents.VILLAGER_NO);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private static InteractionResult refuseBarter(Player player, Entity entity, ItemStack held) {
+        if (!(entity instanceof Piglin piglin) || !piglin.isAdult() || !held.is(PiglinAi.BARTERING_ITEM) || !isRefusedBarter(player)) {
+            return InteractionResult.PASS;
+        }
+        if (!player.level().isClientSide()) {
+            piglin.makeSound(SoundEvents.PIGLIN_JEALOUS);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Also asked about gold that lies on the ground, for whoever threw it. */
+    public static boolean isRefusedBarter(Player player) {
+        return !player.isSpectator() && ChimeraEffects.count(ChimeraRegistries.getState(player), Trait.NO_BARTER) > 0
+                && !ChimeraGuard.isSuppressed(player);
+    }
+
+    // --- Lava ----------------------------------------------------------------
+
+    /** Needs both legs. Asked on both sides, because players move on their own client. */
+    public static boolean canWalkOnLava(Player player) {
+        ChimeraState state = ChimeraRegistries.getState(player);
+        return slotHas(state, BodySlot.LEFT_LEG, Trait.LAVA_WALK) && slotHas(state, BodySlot.RIGHT_LEG, Trait.LAVA_WALK)
+                && !ChimeraGuard.isSuppressed(player);
+    }
+
+    /** The feet sink in half a block, like a Strider's, and that doesn't burn. Being deeper in does. */
+    public static boolean standsOnLava(Player player) {
+        return player.getFluidHeight(FluidTags.LAVA) <= LAVA_STANDING_DEPTH && canWalkOnLava(player);
     }
 
     // --- Sunlight ------------------------------------------------------------

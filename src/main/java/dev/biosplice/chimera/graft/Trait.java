@@ -59,7 +59,17 @@ public enum Trait implements GraftEffect {
     BLINDING_BURST("blinds attackers when hurt"),
     UNDERWATER_DASH("Underwater Dash"),
     DRIES_OUT("dries out on land (Slowness)", true),
-    CORAL_GRACE("Dolphin's Grace near coral");
+    CORAL_GRACE("Dolphin's Grace near coral"),
+    PIGLIN_TRUCE("Piglins ignore you"),
+    SOUL_FIRE_FEAR("soul fire scares you (Slowness)", true),
+    NO_BARTER("Piglins won't barter with you", true),
+    LAUNCH_HIT("hits throw the target up"),
+    WARPED_FEAR("warped fungus scares you (Slowness)", true),
+    NEUTRAL_HOSTILITY("neutral mobs attack you", true),
+    COLD_SLOWS("cold slows you", true),
+    LAVA_WALK("walk on lava with both legs"),
+    ROAR("Roar"),
+    SNIFF("Sniff Out Seeds");
 
     private final String english;
     private final boolean drawback;

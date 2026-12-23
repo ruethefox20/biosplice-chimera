@@ -3,17 +3,24 @@ package dev.biosplice.chimera.graft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
@@ -23,6 +30,11 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
@@ -34,6 +46,8 @@ final class AbilityActions {
     static final int VANISH_TICKS = 120;
     private static final double VANISH_RADIUS = 24.0;
     private static final double DASH_SPEED = 1.3;
+    private static final double ROAR_RADIUS = 6.0;
+    private static final double ROAR_SPEED = 1.3;
 
     /** What a Witch throws at its enemies. */
     private static final List<Holder<Potion>> THROWN_POTIONS =
@@ -110,5 +124,49 @@ final class AbilityActions {
         player.level().sendParticles(ParticleTypes.BUBBLE, player.getX(), player.getY(0.5), player.getZ(), 20, 0.3, 0.3, 0.3, 0.1);
         play(player, SoundEvents.DOLPHIN_SWIM, 1.0f);
         return true;
+    }
+
+    /** Everyone around the player who isn't one of theirs. Players count only where PvP is allowed. */
+    private static List<LivingEntity> opponents(ServerPlayer player, double radius) {
+        return player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius), other -> other != player
+                && other.isAlive() && !other.isSpectator() && !other.isPassengerOfSameVehicle(player)
+                && player.distanceTo(other) <= radius && player.hasLineOfSight(other)
+                && !(other instanceof Player victim && !player.canHarmPlayer(victim))
+                && !(other instanceof OwnableEntity pet && pet.getOwner() == player));
+    }
+
+    /** Throws everyone nearby back, without damage. */
+    static boolean roar(ServerPlayer player, float power) {
+        for (LivingEntity other : opponents(player, ROAR_RADIUS)) {
+            double speed = ROAR_SPEED * (1.0 - other.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+            Vec3 away = other.position().subtract(player.position()).multiply(1.0, 0.0, 1.0).normalize();
+            if (speed > 0.0) {
+                other.push(away.x * speed, speed * 0.3, away.z * speed);
+                other.syncVelocity = true;
+            }
+        }
+        player.level().sendParticles(ParticleTypes.POOF, player.getX(), player.getY(0.5), player.getZ(), 40, 1.5, 0.5, 1.5, 0.15);
+        play(player, SoundEvents.RAVAGER_ROAR, 1.0f);
+        return true;
+    }
+
+    /** What a Sniffer would dig up here. Needs the same ground. */
+    static boolean sniff(ServerPlayer player, float power) {
+        ServerLevel level = player.level();
+        if (!canSniffHere(player)) {
+            return false;
+        }
+        LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, player.position())
+                .withParameter(LootContextParams.THIS_ENTITY, player).create(LootContextParamSets.GIFT);
+        Vec3 front = player.position().add(player.getForward().multiply(1.0, 0.0, 1.0).normalize().scale(0.7));
+        level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.SNIFFER_DIGGING).getRandomItems(params, stack ->
+                level.addFreshEntity(new ItemEntity(level, front.x, front.y + 0.2, front.z, stack)));
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, player.getBlockStateOn()), front.x, front.y, front.z, 30, 0.2, 0.1, 0.2, 0.0);
+        play(player, SoundEvents.SNIFFER_DROP_SEED, 1.0f);
+        return true;
+    }
+
+    static boolean canSniffHere(Player player) {
+        return player.onGround() && player.getBlockStateOn().is(BlockTags.SNIFFER_DIGGABLE_BLOCK);
     }
 }

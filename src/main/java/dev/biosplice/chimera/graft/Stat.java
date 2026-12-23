@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -46,6 +47,7 @@ public enum Stat {
     SNOW_SPEED(Attributes.MOVEMENT_SPEED, "snow_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed on snow"),
     SAND_SPEED(Attributes.MOVEMENT_SPEED, "sand_speed", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s speed on sand"),
     BODY_SIZE(Attributes.SCALE, "body_size", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s size"),
+    OVERWORLD_DAMAGE(Attributes.ATTACK_DAMAGE, "overworld_damage", Operation.ADD_MULTIPLIED_BASE, Unit.PERCENT, "%s melee dmg in the Overworld"),
     /** This and the following have no attribute; {@link DamageStats} applies them. */
     PROJECTILE_DAMAGE("projectile_damage", "%s projectile dmg taken"),
     ARROW_DAMAGE("arrow_damage", "%s arrow dmg"),
@@ -108,6 +110,7 @@ public enum Stat {
             case LAND_SPEED -> !entity.isInWater();
             case SNOW_SPEED -> isOver(entity, BlockTags.SNOW);
             case SAND_SPEED -> isOver(entity, BlockTags.SAND);
+            case OVERWORLD_DAMAGE -> entity.level().dimension() == Level.OVERWORLD;
             default -> true;
         };
     }

@@ -14,7 +14,7 @@
 While BioSplice focuses on full-body creature transformations via its Transformation Pod, BioSplice Chimera lets players take any supported BioSplice **DNA Vial** (`biosplice:dna_vial`) to a **Chimera Station** and splice individual creature traits onto **7 independent body slots** — replacing those specific limbs with scaled, textured parts extracted directly from Minecraft's real vanilla mob models. A player can simultaneously wear, for example, **Wolf Head + Cow Torso + Enderman Left Arm + Ender Dragon Right Arm & Legs + Axolotl Tail**, receiving the combined stat modifiers and mismatched visual anatomy of every active graft.
 
 On top of standard grafting, the mod includes:
-- **67 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
+- **74 craftable/obtainable genomes** (covering BioSplice's custom mob-part drops, vanilla-drop `MobDnaProfile` mobs, Bio-Swab mobs such as Fox, Goat and the zombies, and a boss-tier Ender Dragon genome with a unique potency/decay mechanic).
 - **Chimera Field Manual** (`biosplice_chimera:chimera_manual`) — an in-game visual reference book styled after BioSplice's Lab Manual. Each genome card shows your discovery status (ACTIVE in which slots, spliced before, or dimmed "not yet spliced"), with spliced counts per category and overall. Slot effects sit in an aligned, striped column with your active slots highlighted. Long effects wrap onto a second line, cards grow with their text, and each page holds as many cards as fit. The mouse wheel, arrow keys and Page Up/Down turn pages. Discovery comes from `spliced_history` in the player's Chimera state: every genome ever grafted, including the Ender Dragon. It's backfilled from current grafts and absorbed history for saves created before it existed.
 - **Dark Ooze** — a rare, secret-tier curse mechanic with permanent corruption, passive graft overwrites, an absorbed-form Walkers morph menu (`J`), multi-stage engulfing transformation animations, and a Creative-only purge serum.
 
@@ -49,7 +49,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 | ID / Key | Description |
 |---|---|
 | `biosplice_chimera:chimera_station` | Crafting & grafting station block (2-row 7-slot UI). |
-| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 67 genomes by category. |
+| `biosplice_chimera:chimera_manual` | Right-click Field Manual (`minecraft:book + biosplice:empty_vial`) browsing all 74 genomes by category. |
 | `biosplice_chimera:dragon_egg_vial` | Decaying Ender Dragon DNA vial (swabbed from a placed Dragon Egg). |
 | `biosplice_chimera:dragon_breath_vial` | Permanent 100%-potency Ender Dragon DNA vial (`minecraft:dragon_breath + biosplice:empty_vial`). |
 | `biosplice_chimera:dark_ooze_vial` | Secret curse vial (`slime_ball + soul_sand + nether_star`, stacks to 16). |
@@ -59,7 +59,7 @@ Every player has **7 independent graft slots** stored in a synced Fabric Data At
 
 ---
 
-## 3. Complete Catalog of All 67 Genomes
+## 3. Complete Catalog of All 74 Genomes
 
 The original 32 genomes only have benefits. Genomes added since (Mule, Trader Llama, Ocelot, Sheep, Mooshroom, Goat, Cave Spider, Glow Squid and all of Undead) have a benefit **and** a drawback in every slot, written as "benefit / drawback". A "-" means the mob has no such body part, so Station and Graft Needle don't offer that slot.
 
@@ -125,7 +125,7 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Endermite** | `biosplice:endermite_shell` | +12% atk speed, +0.5 reach | +0.5 heart, +6% speed, +15% sneak | +1 melee dmg, +6% atk speed | +5% speed, +12.5% sneak | +1.5 dmg, -35% fall dmg | Head/Torso: Replace; Arms/Legs/Tail: Additive (carapace segments) |
 | **Cave Spider** | `biosplice:bio_swab` | Night Vision / -1 heart | +15% sneak / -1 heart | Poison on hit / -0.25 dmg | Wall climb with both legs / -0.5 heart | +1 dmg / -0.5 heart | Head/Torso/Arms/Legs: Replace (arachnid legs); Tail: Additive (abdomen) |
 
-### Default / Misc (7 Genomes)
+### Default / Misc (11 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Cow** | `minecraft:beef` | +1 max heart | +2 hearts, +20% KB resist | +1 melee dmg, +0.3 KB | +12.5% KB resist, +10% terrain speed | +1.5 dmg, +1 heart | Head/Torso\*/Arms/Legs: Replace; Tail: Additive (Geo tufted tail) |
@@ -135,10 +135,14 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Slime** | `minecraft:slime_ball` | +1 heart, -60% fall dmg | +1 heart, -40% fall dmg | +1 melee dmg, +0.3 KB | +12.5% KB resist, +0.05 jump, +2 safe fall | +1.5 dmg, +1 heart | Head/Torso: Replace; Arms/Legs/Tail: Additive (slime cubes) |
 | **Sheep** | `biosplice:bio_swab` | Cold immunity / -0.25 reach | +2 hearts, cold immunity / +50% burn time | +0.3 KB / -0.25 dmg | +10% terrain speed / -2% speed | +2 safe fall / +15% burn time | Head/Torso/Arms/Legs: Replace, with a wool layer; Tail: Additive (Geo stub) |
 | **Mooshroom** | `biosplice:bio_swab` | +1 heart / -5% atk speed | Slow regeneration when fed / -6% speed | +0.75 dmg / -4% atk speed | +10% KB resist / -3% speed | +1 heart / -3% speed | Head/Torso/Arms/Legs: Replace, with red mushrooms; Tail: Additive (Geo tufted tail) |
+| **Hoglin** | `biosplice:bio_swab` | Hits throw the target up / warped fungus scares you (Slowness) | +2.5 hearts / -6% speed | +0.5 knockback / -5% atk speed | +12% KB resist / -3% speed | - | Head/Torso/Arms/Legs: Replace |
+| **Strider** | `biosplice:bio_swab` | -60% burn time / cold slows you | Fire Resistance / water and rain hurt you | - | Walk on lava with both legs / -4% speed | - | Head/Torso/Legs: Replace (the box of the body serves as both Head and Torso) |
+| **Ravager** | `biosplice:bio_swab` | Roar / -10% atk speed | +4 hearts / -10% speed | +1.5 melee dmg / -8% atk speed | +15% KB resist / -5% speed | - | Head/Torso/Arms/Legs: Replace |
+| **Sniffer** | `biosplice:bio_swab` | Sniff Out Seeds / -8% speed | +3 hearts / -8% speed | +8% break speed / -5% atk speed | +0.3 step height / -4% speed | - | Head/Torso/Arms/Legs: Replace |
 
 \* *Cow Torso strips the secondary udder cube cleanly — see Section 6.*
 
-### Undead (14 Genomes)
+### Undead (15 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Zombie** | `biosplice:bio_swab` | Undead ignore you / burns in sunlight without a helmet | +3 hearts / undead healing | +1 melee dmg / -5% atk speed | +12% KB resist / -3% speed | - | Head/Torso/Arms/Legs: Replace |
@@ -155,8 +159,9 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Skeleton Horse** | `biosplice:bio_swab` | Undead ignore you / -1 heart | Water Breathing, Saddle slot / -1.5 hearts | +0.3 knockback / -0.25 melee dmg | +8% speed / -0.5 heart | +3 safe fall / -5% KB resist | Head/Torso/Arms/Legs: Replace; Tail: Additive (Geo stub, the vanilla tail is invisible) |
 | **Zombie Horse** | `biosplice:bio_swab` | Undead ignore you / burns in sunlight without a helmet | +2.5 hearts, Saddle slot / Instant Health harms you, Harming heals | +0.3 knockback / -4% atk speed | +12% jump power / -2% speed | +15% KB resist / -3% speed | Head/Torso/Arms/Legs: Replace; Tail: Additive (tail) |
 | **Camel Husk** | `biosplice:bio_swab` | +0.6 step height / -5% speed | +2 hearts, Saddle slot / Instant Health harms you, Harming heals | +0.3 knockback / -4% atk speed | +0.3 step height / -2% speed | +3 safe fall / -3% speed | Head/Torso/Arms/Legs: Replace; Tail: Additive (tail) |
+| **Zoglin** | `biosplice:bio_swab` | +2 melee dmg / neutral mobs attack you | Fire Resistance / Instant Health harms you, Harming heals | +1 melee dmg / -5% atk speed | +10% KB resist / -3% speed | - | Head/Torso/Arms/Legs: Replace |
 
-### Humanoid (7 Genomes)
+### Humanoid (9 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
 |---|---|---|---|---|---|---|---|
 | **Villager** | `biosplice:bio_swab` | Villagers charge a fifth less / Illagers and zombies notice you from farther | +1 heart / -4% melee dmg | +8% break speed / -0.4 melee dmg | +3% speed / -5% KB resist | - | Head/Torso/Arms/Legs: Replace (arms cut from the folded sleeves), in plains clothes |
@@ -166,6 +171,8 @@ The original 32 genomes only have benefits. Genomes added since (Mule, Trader Ll
 | **Vindicator** | `biosplice:bio_swab` | +1.5 melee dmg / Iron Golems attack you | +1.5 hearts / Villagers refuse to trade with you | +1.5 melee dmg / -6% break speed | +5% speed / -5% KB resist | - | Head/Torso/Arms/Legs: Replace |
 | **Evoker** | `biosplice:bio_swab` | Fang Attack / -1.5 hearts | -30% magic dmg taken / Villagers refuse to trade with you | +0.5 attack reach / -0.45 melee dmg | +3% speed / -5% KB resist | - | Head/Torso/Arms/Legs: Replace |
 | **Illusioner** | `biosplice:bio_swab` | Vanish / -1.5 hearts | Blinds attackers when hurt / -1 heart | +15% arrow dmg / -0.4 melee dmg | +5% speed / -0.5 heart | - | Head/Torso/Arms/Legs: Replace, with the hood |
+| **Piglin** | `biosplice:bio_swab` | Piglins ignore you / soul fire scares you (Slowness) | +1 heart / -10% melee dmg in the Overworld | +1 melee dmg / -4% atk speed | +4% speed / -5% KB resist | - | Head/Torso/Arms/Legs: Replace |
+| **Piglin Brute** | `biosplice:bio_swab` | +1.5 melee dmg / Piglins won't barter with you | +3 hearts / -6% speed | +1.5 melee dmg / -6% atk speed | +10% KB resist / -3% speed | - | Head/Torso/Arms/Legs: Replace |
 
 ### Special (2 Genomes)
 | Genome | DNA Source | Head | Torso | Arm (each) | Leg (each) | Tail | Visual Approach |
@@ -280,6 +287,15 @@ All of these are decided on the server and work the same in multiplayer. None of
 - **Dolphin's Grace near coral (Tropical Fish Torso):** in water with living coral, or a living coral block, within 5 blocks.
 - **Underwater Dash (Nautilus Torso):** a dash of about 6 blocks where you look, only in water. 3 s cooldown.
 - **Smaller body (Tadpole Torso):** a fifth smaller in every direction, hitbox and eye height included.
+- **Piglins ignore you (Piglin Head):** same rules as the undead truce. Brutes attack anyway.
+- **Piglins won't barter (Piglin Brute Head, drawback):** they refuse gold from your hand and leave gold you threw on the ground.
+- **Hits throw the target up (Hoglin Head):** your melee hits, less the target's knockback resistance.
+- **Neutral mobs attack you (Zoglin Head, drawback):** wolves, polar bears, bees, Endermen, Iron Golems and so on within 16 blocks that see you. Not tamed pets, and not golems that a player built.
+- **Soul fire or warped fungus scares you, cold slows you (Piglin, Hoglin and Strider Head, drawbacks):** Slowness while such a block is within 5 blocks, or in biomes where it snows and in powder snow. The blocks are those that Piglins and Hoglins themselves avoid.
+- **Less melee damage in the Overworld (Piglin Torso, drawback):** normal in the Nether and the End.
+- **Walk on lava (both Strider Legs):** you stand on still lava, half a block deep like a Strider, without burning. Flowing lava and going deeper still burn.
+- **Roar (Ravager Head):** throws everyone within 6 blocks back, without damage. Spares your pets, and other players while PvP is off. 10 s cooldown.
+- **Sniff Out Seeds (Sniffer Head):** digs up what a Sniffer would. You must stand on ground where Sniffers dig, such as dirt, grass or moss. 5 min cooldown.
 
 ---
 

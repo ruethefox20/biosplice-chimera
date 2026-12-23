@@ -1,6 +1,6 @@
 # Genome expansion plan
 
-Status: **approved, including all four recommendations in section 8**. Batches 0 to 5 are done.
+Status: **approved, including all four recommendations in section 8**. Batches 0 to 6 are done.
 
 Sources: the entity registry, default attributes and baked model layers were dumped from the Minecraft 26.3 jar this
 project builds against. BioSplice behaviour was read from `deps/compile/biosplice-0.1.0+26.3.jar`.
@@ -204,6 +204,11 @@ Changed while building:
 | Strider | -60% burn time / cold slows you | Fire resistance / water hurts | - | Walk on lava (both legs) / -4% speed off lava | - | A, E, N5, N8 | L |
 | Ravager | Roar that knocks back / -10% attack speed | +4 hearts / -10% speed | +1.5 dmg / -8% attack speed | +15% knockback resist / -5% speed | - | A, N7 | L |
 | Sniffer | Sniff out seeds, active / -8% speed | +3 hearts / -8% speed | +8% mining speed / -5% attack speed | +0.3 step / -4% speed | - | A, N7 | L |
+
+Changed while building:
+
+- "Weakens in the Overworld" is 10% less melee damage there.
+- "All mobs are hostile" (Zoglin Head) covers neutral mobs. Passive mobs have no attack to use.
 
 ### Batch 7: flyers (5)
 

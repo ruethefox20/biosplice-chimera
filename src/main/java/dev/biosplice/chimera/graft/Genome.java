@@ -102,7 +102,16 @@ public enum Genome implements StringRepresentable {
     TADPOLE("tadpole", "Tadpole", "TAD", 0xFF7A5B45, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Tadpole)"),
     TURTLE("turtle", "Turtle", "TUR", 0xFF5DA24A, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Turtle)"),
     NAUTILUS("nautilus", "Nautilus", "NAU", 0xFFC9705A, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Nautilus)"),
-    ZOMBIE_NAUTILUS("zombie_nautilus", "Zombie Nautilus", "ZNA", 0xFF5F8F7A, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Zombie Nautilus)");
+    ZOMBIE_NAUTILUS("zombie_nautilus", "Zombie Nautilus", "ZNA", 0xFF5F8F7A, Category.SWIMMER, "biosplice:bio_swab", "Bio-Swab (Zombie Nautilus)"),
+
+    // Batch 6: Nether and heavy beasts.
+    PIGLIN("piglin", "Piglin", "PGL", 0xFFE8A27C, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Piglin)"),
+    PIGLIN_BRUTE("piglin_brute", "Piglin Brute", "PBT", 0xFFB5784F, Category.HUMANOID, "biosplice:bio_swab", "Bio-Swab (Piglin Brute)"),
+    HOGLIN("hoglin", "Hoglin", "HOG", 0xFFC77A5C, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Hoglin)"),
+    ZOGLIN("zoglin", "Zoglin", "ZOG", 0xFFD9857F, Category.UNDEAD, "biosplice:bio_swab", "Bio-Swab (Zoglin)"),
+    STRIDER("strider", "Strider", "STR", 0xFFA8413F, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Strider)"),
+    RAVAGER("ravager", "Ravager", "RAV", 0xFF7D8481, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Ravager)"),
+    SNIFFER("sniffer", "Sniffer", "SNF", 0xFFA8322D, Category.DEFAULT_MISC, "biosplice:bio_swab", "Bio-Swab (Sniffer)");
 
     public enum Category {
         FLIER("Flier"),

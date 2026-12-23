@@ -84,7 +84,8 @@ class GenomeDefinitionTest {
     void humanoidsHaveNoTail() {
         for (Genome g : List.of(Genome.ZOMBIE, Genome.HUSK, Genome.DROWNED, Genome.ZOMBIE_VILLAGER, Genome.ZOMBIFIED_PIGLIN, Genome.GIANT,
                 Genome.SKELETON, Genome.STRAY, Genome.BOGGED, Genome.PARCHED, Genome.WITHER_SKELETON,
-                Genome.VILLAGER, Genome.WANDERING_TRADER, Genome.WITCH, Genome.PILLAGER, Genome.VINDICATOR, Genome.EVOKER, Genome.ILLUSIONER)) {
+                Genome.VILLAGER, Genome.WANDERING_TRADER, Genome.WITCH, Genome.PILLAGER, Genome.VINDICATOR, Genome.EVOKER, Genome.ILLUSIONER,
+                Genome.PIGLIN, Genome.PIGLIN_BRUTE, Genome.HOGLIN, Genome.ZOGLIN, Genome.RAVAGER, Genome.SNIFFER)) {
             for (BodySlot slot : BodySlot.values()) {
                 assertEquals(slot != BodySlot.TAIL, ChimeraEffects.supports(slot, g), g + " " + slot);
             }

@@ -194,6 +194,13 @@ public final class VanillaMobPartCache {
     private static final Identifier TEX_TURTLE = tex("turtle/turtle.png");
     private static final Identifier TEX_NAUTILUS = tex("nautilus/nautilus.png");
     private static final Identifier TEX_ZOMBIE_NAUTILUS = tex("nautilus/zombie_nautilus.png");
+    private static final Identifier TEX_PIGLIN = tex("piglin/piglin.png");
+    private static final Identifier TEX_PIGLIN_BRUTE = tex("piglin/piglin_brute.png");
+    private static final Identifier TEX_HOGLIN = tex("hoglin/hoglin.png");
+    private static final Identifier TEX_ZOGLIN = tex("hoglin/zoglin.png");
+    private static final Identifier TEX_STRIDER = tex("strider/strider.png");
+    private static final Identifier TEX_RAVAGER = tex("illager/ravager.png");
+    private static final Identifier TEX_SNIFFER = tex("sniffer/sniffer.png");
     private static final Identifier TEX_PIG_SADDLE = tex("equipment/pig_saddle/saddle.png");
     private static final Identifier TEX_HORSE_SADDLE = tex("equipment/horse_saddle/saddle.png");
     private static final Identifier TEX_ENDER_DRAGON = tex("enderdragon/dragon.png");
@@ -330,6 +337,14 @@ public final class VanillaMobPartCache {
         bake(Genome.NAUTILUS, () -> registerNautilus(context, Genome.NAUTILUS, ModelLayers.NAUTILUS, TEX_NAUTILUS));
         bake(Genome.ZOMBIE_NAUTILUS, () ->
                 registerNautilus(context, Genome.ZOMBIE_NAUTILUS, ModelLayers.ZOMBIE_NAUTILUS, TEX_ZOMBIE_NAUTILUS));
+        bake(Genome.PIGLIN, () -> registerPlayerSized(context, Genome.PIGLIN, ModelLayers.PIGLIN, TEX_PIGLIN));
+        bake(Genome.PIGLIN_BRUTE, () ->
+                registerPlayerSized(context, Genome.PIGLIN_BRUTE, ModelLayers.PIGLIN_BRUTE, TEX_PIGLIN_BRUTE));
+        bake(Genome.HOGLIN, () -> registerHoglin(context, Genome.HOGLIN, ModelLayers.HOGLIN, TEX_HOGLIN));
+        bake(Genome.ZOGLIN, () -> registerHoglin(context, Genome.ZOGLIN, ModelLayers.ZOGLIN, TEX_ZOGLIN));
+        bake(Genome.STRIDER, () -> registerStrider(context));
+        bake(Genome.RAVAGER, () -> registerRavager(context));
+        bake(Genome.SNIFFER, () -> registerSniffer(context));
         try {
             registerSaddles(context);
         } catch (Throwable t) {
@@ -1269,6 +1284,55 @@ public final class VanillaMobPartCache {
 
     private static ResolvedLimb withTint(ResolvedLimb limb, int tint) {
         return limb == null ? null : limb.withTint(tint);
+    }
+
+    private static void registerHoglin(
+            EntityRendererProvider.Context ctx, Genome genome, ModelLayerLocation layer, Identifier tex) {
+        put(genome, BodySlot.HEAD, buildPosed(bakeChild(ctx, layer, "head"), tex, true,
+                0.62f, 0.95f, 0.5f, 12f, 0f, 0f, 0f, -4.5f, -1f));
+        // Bodies along Z stand up with the chest at the top and the spine at the back
+        put(genome, BodySlot.TORSO, buildAnchored(bakeChild(ctx, layer, "body"), tex, true,
+                0.55f, 0.45f, 0.46f, -90f, 0f, 0f, 0f, 0f, 0f, 0f, 6f, 0f));
+        putQuadrupedLimbs(ctx, genome, layer, tex, 0.75f, 0.86f, 0.75f, 0.88f, 1.09f, 0.88f);
+    }
+
+    private static void registerStrider(EntityRendererProvider.Context ctx) {
+        // The mob is a head on legs: the same box serves as Head, with its bristles, and as Torso
+        put(Genome.STRIDER, BodySlot.HEAD, buildManual(bakeChild(ctx, ModelLayers.STRIDER, "body"), TEX_STRIDER, true,
+                0.55f, 0.57f, 0.55f, 0f, 0f, 0f, 0f, -4f, 0f));
+        put(Genome.STRIDER, BodySlot.TORSO,
+                buildManual(keepOnlyFirstCube(bakeChild(ctx, ModelLayers.STRIDER, "body")), TEX_STRIDER, true,
+                        0.52f, 0.86f, 0.33f, 0f, 0f, 0f, 0f, 6f, 0f));
+        for (BodySlot slot : List.of(BodySlot.LEFT_LEG, BodySlot.RIGHT_LEG)) {
+            put(Genome.STRIDER, slot, buildManual(bakeChild(ctx, ModelLayers.STRIDER, slot == BodySlot.LEFT_LEG ? "left_leg" : "right_leg"),
+                    TEX_STRIDER, true, 1f, 0.75f, 1f, 0f, 0f, 0f, 0f, 6f, 0f));
+        }
+    }
+
+    private static void registerRavager(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.RAVAGER;
+        ModelLayerLocation layer = ModelLayers.RAVAGER;
+        put(g, BodySlot.HEAD, buildPosed(bakeChild(ctx, layer, "neck", "head"), TEX_RAVAGER, true,
+                0.54f, 0.48f, 0.5f, 0f, 0f, 0f, 0f, -5f, -0.5f));
+        put(g, BodySlot.TORSO, buildPosed(bakeChild(ctx, layer, "body"), TEX_RAVAGER, true,
+                0.64f, 0.42f, 0.32f, 0f, 0f, 0f, 0f, 6f, 0f));
+        putLimbs(ctx, g, layer, TEX_RAVAGER, "left_front_leg", "right_front_leg", "left_hind_leg", "right_hind_leg",
+                0.55f, 0.325f, 0.55f, 0.55f, 0.325f, 0.55f);
+    }
+
+    private static void registerSniffer(EntityRendererProvider.Context ctx) {
+        Genome g = Genome.SNIFFER;
+        ModelLayerLocation layer = ModelLayers.SNIFFER;
+        put(g, BodySlot.HEAD, buildPosed(bakeChild(ctx, layer, "bone", "body", "head"), TEX_SNIFFER, true,
+                0.64f, 0.46f, 0.55f, 0f, 0f, 0f, 0f, -4.5f, -0.5f));
+        put(g, BodySlot.TORSO, buildPosed(hideChildren(bakeChild(ctx, layer, "bone", "body"), "head"), TEX_SNIFFER, true,
+                0.37f, 0.24f, 0.3f, -90f, 0f, 0f, 0f, 6f, 0f));
+        for (BodySlot slot : List.of(BodySlot.LEFT_ARM, BodySlot.RIGHT_ARM, BodySlot.LEFT_LEG, BodySlot.RIGHT_LEG)) {
+            boolean left = slot == BodySlot.LEFT_ARM || slot == BodySlot.LEFT_LEG;
+            String name = (left ? "left_" : "right_") + (slot.isArm() ? "front_leg" : "hind_leg");
+            put(g, slot, buildManual(bakeChild(ctx, layer, "bone", name), TEX_SNIFFER, true,
+                    0.62f, 1.2f, 0.55f, 0f, 0f, 0f, slot.isArm() ? (left ? 1f : -1f) : 0f, slot.isArm() ? 4f : 6f, 0f));
+        }
     }
 
     private static void poseDragonLeg(ModelPart root, String tipName, String footName, float tipXRot, float footXRot) {

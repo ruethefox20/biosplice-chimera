@@ -5,11 +5,14 @@ import dev.biosplice.chimera.graft.MobAttitudes;
 import dev.biosplice.chimera.graft.MobTraits;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -53,6 +56,21 @@ public abstract class LivingEntityMobTraitsMixin {
     private void biospliceChimera$immunity(MobEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ() && (Object) this instanceof Player player && MobTraits.isImmuneTo(player, effect.getEffect())) {
             cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "canStandOnFluid", at = @At("RETURN"), cancellable = true)
+    private void biospliceChimera$walkOnLava(FluidState fluid, CallbackInfoReturnable<Boolean> cir) {
+        if (!cir.getReturnValueZ() && fluid.is(FluidTags.LAVA) && (Object) this instanceof Player player && MobTraits.canWalkOnLava(player)) {
+            cir.setReturnValue(true);
+        }
+    }
+
+    /** Vanilla gives only Striders a surface to stand on. Which fluid it is for is up to {@code canStandOnFluid}. */
+    @Inject(method = "getLiquidCollisionShape", at = @At("RETURN"), cancellable = true)
+    private void biospliceChimera$lavaSurface(CallbackInfoReturnable<VoxelShape> cir) {
+        if ((Object) this instanceof Player player && MobTraits.canWalkOnLava(player)) {
+            cir.setReturnValue(MobTraits.LAVA_SURFACE);
         }
     }
 

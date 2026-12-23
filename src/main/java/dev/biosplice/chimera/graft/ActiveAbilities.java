@@ -47,6 +47,8 @@ public final class ActiveAbilities {
         ABILITIES.put(Trait.FANG_ATTACK, new Ability(120, AbilityActions::fangAttack));
         ABILITIES.put(Trait.VANISH, new Ability(600, AbilityActions::vanish));
         ABILITIES.put(Trait.UNDERWATER_DASH, new Ability(60, AbilityActions::dash));
+        ABILITIES.put(Trait.ROAR, new Ability(200, AbilityActions::roar));
+        ABILITIES.put(Trait.SNIFF, new Ability(6000, AbilityActions::sniff));
     }
 
     private ActiveAbilities() {
@@ -59,6 +61,11 @@ public final class ActiveAbilities {
 
     private static boolean isAbility(Trait trait) {
         return trait == Trait.DRAGON_BREATH || trait == Trait.RAM_CHARGE || ABILITIES.containsKey(trait);
+    }
+
+    /** Whether the ground is right for {@link Trait#SNIFF}; the client uses it to explain a refusal. */
+    public static boolean canSniffHere(Player player) {
+        return AbilityActions.canSniffHere(player);
     }
 
     public static int cooldownTicks(Trait ability) {

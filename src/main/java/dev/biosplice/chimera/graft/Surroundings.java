@@ -45,6 +45,11 @@ public final class Surroundings {
                 && isNear(player, s -> s.is(BlockTags.CORALS) || s.is(BlockTags.WALL_CORALS) || s.is(BlockTags.CORAL_BLOCKS))) {
             give(player, MobEffects.DOLPHINS_GRACE);
         }
+        if (traits.contains(Trait.SOUL_FIRE_FEAR) && isNear(player, s -> s.is(BlockTags.PIGLIN_REPELLENTS))
+                || traits.contains(Trait.WARPED_FEAR) && isNear(player, s -> s.is(BlockTags.HOGLIN_REPELLENTS))
+                || traits.contains(Trait.COLD_SLOWS) && isCold(player)) {
+            give(player, MobEffects.SLOWNESS);
+        }
     }
 
     private static void dryOut(ServerPlayer player, boolean canDryOut) {
@@ -68,5 +73,11 @@ public final class Surroundings {
             }
         }
         return false;
+    }
+
+    /** Where it snows instead of raining, and in powder snow. */
+    private static boolean isCold(ServerPlayer player) {
+        BlockPos pos = player.blockPosition();
+        return player.isInPowderSnow || player.level().getBiome(pos).value().coldEnoughToSnow(pos, player.level().getSeaLevel());
     }
 }
